@@ -17,20 +17,20 @@ type Turn = { role: 'user' | 'assistant'; content: string }
 
 const EXAMPLES = [
   'I own a roofing company',
-  'I sell skincare on Shopify',
-  'I manage OnlyFans creators',
-  'I run a dropshipping store',
-  "I'm starting my own agency",
-  'We sell B2B data',
+  "I'm a financial advisor",
+  'I run a medical clinic',
+  'I own an HVAC company',
   'I run a med spa',
-  'I have a food truck',
+  "I'm a personal injury lawyer",
+  'I own a dental practice',
+  'I run a cleaning company',
 ]
 const CHIPS: [label: string, question: string][] = [
   ['Roofing company', 'I own a roofing company.'],
-  ['Shopify brand', 'I run a Shopify brand selling physical products.'],
-  ['Creator agency', 'I manage OnlyFans and social media creators.'],
-  ['Dropshipping', 'I run a dropshipping store.'],
-  ['Starting an agency', "I'm starting my own marketing agency and need clients."],
+  ['Financial advisor', "I'm a financial advisor looking for more qualified clients."],
+  ['Medical clinic', 'I run a medical clinic and want more patient bookings.'],
+  ['Med spa', 'I run a med spa.'],
+  ['Home services', 'I own a home services company (HVAC, plumbing, cleaning).'],
 ]
 const MAX_QUESTIONS = 7
 
