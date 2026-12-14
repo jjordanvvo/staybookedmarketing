@@ -29,7 +29,7 @@ export default function NotFound() {
             The link may be old or mistyped. Here's where you can go from here.
           </p>
           <div className="notfound-ctas">
-            <a className="contact-book-btn" href="/book">Book a Free Strategy Call</a>
+            <a className="contact-book-btn btn-tan" href="/book">Book a Free Strategy Call</a>
             <Link className="notfound-home" to="/">Back to the homepage</Link>
           </div>
         </div>

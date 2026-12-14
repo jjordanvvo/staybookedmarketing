@@ -11,8 +11,8 @@ import { useEffect, useRef } from 'react'
  * Pauses offscreen and in background tabs; reduced motion gets the full tree.
  */
 
-const BG: [number, number, number] = [207 / 255, 180 / 255, 142 / 255] // --logo-fill
-const INK: [number, number, number] = [20 / 255, 20 / 255, 20 / 255]
+const BG: [number, number, number] = [245 / 255, 239 / 255, 226 / 255] // --page-bg cream #F5EFE2 (12/13)
+const INK: [number, number, number] = [84 / 255, 52 / 255, 28 / 255] // bark brown #54341C (12/13: real tree colours)
 const GOLD: [number, number, number] = [1, 0.93, 0.78]
 
 // One loop, in seconds
@@ -83,7 +83,9 @@ void main(){
   float tip = smoothstep(uGrow - 0.07, uGrow - 0.005, g) * grown;
   float ink = a * grown * uFade;
 
-  vec3 col = mix(uBg, uInk, ink);
+  // bark is brown; leaf dots (node) are green, deeper where the blue channel is lower
+  vec3 leafC = mix(vec3(0.16, 0.34, 0.14), vec3(0.36, 0.58, 0.24), smoothstep(0.55, 1.0, node));
+  vec3 col = mix(uBg, mix(uInk, leafC, step(0.4, node)), ink);
   col += uGold * tip * a * uFade * 0.95;
 
   // while the tree holds, light runs from the root out to the tips
@@ -99,7 +101,13 @@ void main(){
 
   // fade into the copy on the left and the sky at the top; the corner stays hard
   float edge = smoothstep(0.0, 0.28, vUv.x) * smoothstep(1.0, 0.9, vUv.y);
-  gl_FragColor = vec4(mix(uBg, col, edge), 1.0);
+  // transparent where nothing is drawn, so the paper texture behind the
+  // canvas shows through; the rgb is un-composited so the result over the
+  // cream matches the old opaque output (12/13)
+  vec3 outc = mix(uBg, col, edge);
+  float al = clamp(length(outc - uBg) * 3.0, 0.0, 1.0);
+  vec3 rgb = al > 0.003 ? clamp((outc - uBg * (1.0 - al)) / al, 0.0, 1.0) : outc;
+  gl_FragColor = vec4(rgb, al);
 }`
 
 type Seg = { x1: number; y1: number; x2: number; y2: number; w: number; s: number }
@@ -182,12 +190,22 @@ function drawTree(W: number, H: number, dpr: number): HTMLCanvasElement {
     g.stroke()
   }
   for (const t of tips) {
-    if (!t.big && rnd() > 0.05) continue
+    // leaves: most twig tips carry one, each a small pointed oval at its own angle.
+    // Blue (150-255) sets how light the green is.
+    if (!t.big && rnd() > 0.8) continue
     const gv = Math.round(Math.min(1, t.s / maxS) * 255)
-    g.fillStyle = `rgb(255,${gv},255)`
+    const shade = Math.round(150 + rnd() * 105)
+    g.fillStyle = `rgb(255,${gv},${shade})`
+    const len = (t.big ? 7.5 : 4.2 + rnd() * 3) * dpr
+    g.save()
+    g.translate(rootX + t.x * k, rootY + t.y * k)
+    g.rotate(rnd() * Math.PI * 2)
     g.beginPath()
-    g.arc(rootX + t.x * k, rootY + t.y * k, (t.big ? 4.2 : 2.6 + rnd() * 1.2) * dpr, 0, Math.PI * 2)
+    g.moveTo(0, 0)
+    g.quadraticCurveTo(len * 0.5, -len * 0.42, len, 0)
+    g.quadraticCurveTo(len * 0.5, len * 0.42, 0, 0)
     g.fill()
+    g.restore()
   }
   return c
 }

@@ -43,7 +43,7 @@ export default function Hero({ revealed = true, intro = false }: HeroProps) {
             StayBooked makes growing your business look easy.
           </motion.h1>
           <motion.div className="hero-ctas" {...enter(0.18)}>
-            <a className="contact-book-btn hero-pitch-btn anim-btn" href="/book">
+            <a className="contact-book-btn btn-tan hero-pitch-btn anim-btn" href="/book">
               <AnimatedLabel>Book a Free Strategy Call</AnimatedLabel>
             </a>
             <a className="hero-phone" href="tel:+18134805818">

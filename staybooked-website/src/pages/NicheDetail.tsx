@@ -130,7 +130,7 @@ export default function NicheDetail() {
             Book a free strategy call and we&apos;ll show you exactly how this system books {niche.books[0].toLowerCase()} for {niche.examples.toLowerCase()}.
           </RevealItem>
           <RevealItem as="div" className="hc-ctas" delay={0.2}>
-            <a className="contact-book-btn anim-btn" href="/book">
+            <a className="contact-book-btn btn-tan anim-btn" href="/book">
               <AnimatedLabel>Book a Free Strategy Call</AnimatedLabel>
             </a>
             <Link className="contact-book-btn" to="/#industries">See every niche</Link>

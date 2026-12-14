@@ -24,7 +24,7 @@ export default function Contact({ children }: { children?: ReactNode }) {
               whileTap gives a confident press; hover lift + fill live in CSS. */}
           <RevealItem
             as="a"
-            className="contact-book-btn anim-btn"
+            className="contact-book-btn btn-tan anim-btn"
             href="/book"
             whileTap={reduce ? undefined : { scale: 0.98 }}
           >

@@ -198,7 +198,7 @@ export default function FreeCall() {
           </motion.p>
 
           <motion.a
-            className="contact-book-btn lp-cta-hero"
+            className="contact-book-btn btn-tan lp-cta-hero"
             href="/book"
             initial={reduce ? false : { opacity: 0, y: 20, scale: 0.94 }}
             animate={{ opacity: 1, y: 0, scale: 1 }}
@@ -292,7 +292,7 @@ export default function FreeCall() {
           </RevealItem>
           <RevealItem
             as="a"
-            className="contact-book-btn lp-cta-large"
+            className="contact-book-btn btn-tan lp-cta-large"
             href="/book"
             delay={0.2}
           >

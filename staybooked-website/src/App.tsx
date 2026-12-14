@@ -9,7 +9,6 @@ import Healthcare from '@/pages/Healthcare'
 import NicheDetail from '@/pages/NicheDetail'
 import Book from '@/pages/Book'
 import Analytics from '@/components/Analytics'
-import ChatWidget from '@/components/ChatWidget'
 import Team from '@/pages/Team'
 import NotFound from '@/pages/NotFound'
 import System from '@/pages/System'
@@ -46,7 +45,6 @@ export default function App() {
       <SmoothScroll />
       <ScrollToTop />
       <Analytics />
-      <ChatWidget />
       <Routes>
         <Route path="/" element={<Home />} />
         <Route path="/privacy" element={<Privacy />} />

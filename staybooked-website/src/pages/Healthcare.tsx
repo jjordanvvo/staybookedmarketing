@@ -145,7 +145,7 @@ export default function Healthcare() {
           </RevealItem>
           <RevealItem as="div" className="hc-ctas" delay={0.2}>
             <Link className="contact-book-btn anim-btn" to="/free-call"><AnimatedLabel>See the program</AnimatedLabel></Link>
-            <a className="contact-book-btn anim-btn" href="/book">
+            <a className="contact-book-btn btn-tan anim-btn" href="/book">
               <AnimatedLabel>Book a Free Strategy Call</AnimatedLabel>
             </a>
           </RevealItem>
