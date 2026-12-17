@@ -1,0 +1,60 @@
+# StayBooked video ad
+
+A 32 second motion ad in the house style: dark UI, tan and cream accents, DM Serif Display captions. It shows the full StayBooked flow: an ad gets the click, a lead comes in, most businesses make them wait (sourced 74% stat), StayBooked replies within minutes, the job lands on the calendar, from Instagram, Facebook and Google. It ends on the SBM logo, "We don't chase leads. We book them." and a Book a free strategy call button.
+
+## Files
+
+| File | Size | Use it for |
+|------|------|-----------|
+| `staybooked-ad-9x16.mp4` | 1080x1920 | Instagram and Facebook Reels and Stories, YouTube Shorts, Google Demand Gen and Performance Max (vertical) |
+| `staybooked-ad-1x1.mp4` | 1080x1080 | Instagram and Facebook feed, Google Demand Gen (square) |
+| `staybooked-ad-16x9.mp4` | 1920x1080 | YouTube in-stream, Google Video and Performance Max (landscape) |
+
+All three are H.264, 30 fps, AAC stereo audio, 32 seconds. The 9:16 cut keeps captions and key UI clear of the Reels top and bottom overlays. Every line is on screen as a caption, so the ad still works with the sound off.
+
+## Timeline
+
+| Time | Scene | Caption |
+|------|-------|---------|
+| 0:00 | Light tunnel, cursor clicks "Get a free quote" | Your ads get the click. |
+| 0:03 | Tilted campaign dashboard, Instagram / Facebook / Google rows, new lead toasts | Leads start coming in. |
+| 0:08 | Lead card with a "No reply" timer, 74% stat with source | Then most businesses make them wait. |
+| 0:11 | Text thread, reply typed and sent, "Replied in 0:47" | We reply to every lead within minutes. |
+| 0:18 | Calendar, booking dropped into Tue 10 AM, annotations draw in | And book them on your calendar. |
+| 0:23 | Search for "ac repair near me", sponsored result, three "Booked" cards | From Instagram, Facebook and Google. |
+| 0:27 | Tan end card: logo, tagline, CTA, staybookedmarketing.com | |
+
+The campaign numbers, "Coastal Air", "Sarah M." and the 0:47 reply time are illustrative demo data, not client results. The 74% figure is from the Blazeo 2026 Speed-to-Lead Benchmark Report (the same source as `SPEED_EVIDENCE` on the site) and is cited on screen.
+
+## Ad copy to pair with it
+
+**Meta (Instagram and Facebook)**
+- Primary text: Most service businesses take more than five minutes to answer a new lead. By then the customer has called someone else. We run your ads, reply to every lead within minutes, and book them straight onto your calendar.
+- Headline: We don't chase leads. We book them.
+- Description: Founded by Stanford graduates
+- Call to action button: Book Now (or Learn More)
+
+**Google (YouTube, Demand Gen, Performance Max)**
+- Headlines (30 chars max): We Book Your Leads For You / Ads That Fill Your Calendar / Reply To Every Lead Fast / Book a Free Strategy Call
+- Long headline: We run your ads, reply to every lead and book them on your calendar
+- Descriptions (90 chars max): We run your ads and reply to every new lead within minutes. / Founded by Stanford graduates. Book a free strategy call today.
+- Call to action: Book now
+
+## Editing and re-rendering
+
+The video is generated from code in `source/`:
+
+- `ad.html`: the whole animation. Captions are in `CAPS`, each scene is a `renderS*` function, and the timeline is in seconds. Open it in a browser with `?w=1080&h=1920&t=14` to see any frame.
+- `render.js`: renders frames with Playwright and pipes them to ffmpeg.
+- `audio.py`: synthesizes the music bed and the sound effects (typing, pops, chime, whooshes) at the cue times `ad.html` exports.
+
+```
+cd marketing-videos/source
+npm i playwright @fontsource/dm-sans @fontsource/dm-serif-display
+node render.js 1080 1920 raw_9x16.mp4        # also: 1080 1080, 1920 1080
+python3 audio.py audio_cues.json soundtrack.wav
+ffmpeg -i raw_9x16.mp4 -i soundtrack.wav -map 0:v -map 1:a -c:v libx264 -crf 20 -pix_fmt yuv420p \
+  -c:a aac -b:a 192k -shortest -movflags +faststart ../staybooked-ad-9x16.mp4
+```
+
+`audio.py` needs numpy. Rendering one format takes about 10 minutes.

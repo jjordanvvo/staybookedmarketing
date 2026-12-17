@@ -1,0 +1,411 @@
+<!DOCTYPE html>
+<html><head><meta charset="utf-8">
+<style>
+@font-face{font-family:'DM Sans';font-weight:400;src:url(node_modules/@fontsource/dm-sans/files/dm-sans-latin-400-normal.woff2)}
+@font-face{font-family:'DM Sans';font-weight:500;src:url(node_modules/@fontsource/dm-sans/files/dm-sans-latin-500-normal.woff2)}
+@font-face{font-family:'DM Sans';font-weight:700;src:url(node_modules/@fontsource/dm-sans/files/dm-sans-latin-700-normal.woff2)}
+@font-face{font-family:'Serif';font-style:normal;src:url(node_modules/@fontsource/dm-serif-display/files/dm-serif-display-latin-400-normal.woff2)}
+@font-face{font-family:'Serif';font-style:italic;src:url(node_modules/@fontsource/dm-serif-display/files/dm-serif-display-latin-400-italic.woff2)}
+:root{--bg:#0d0c0a;--panel:#191714;--panel2:#221f1b;--line:rgba(240,235,224,.08);--cream:#F0EBE0;--tan:#CDB38B;--tanD:#82683F;--ink:#141414;--muted:rgba(240,235,224,.55);--coral:#E2553B}
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{background:var(--bg);overflow:hidden}
+body{font-family:'DM Sans',sans-serif;color:var(--cream);-webkit-font-smoothing:antialiased}
+#stage{position:relative;overflow:hidden;background:var(--bg)}
+.abs{position:absolute}
+.blob{position:absolute;border-radius:50%;filter:blur(120px)}
+#cb{position:absolute;width:1000px;height:1000px;transform-origin:50% 50%}
+.scene{position:absolute;inset:0;perspective:2400px;display:none;transform-origin:50% 50%}
+.panel{position:absolute;background:linear-gradient(180deg,var(--panel2),var(--panel));border:1px solid rgba(240,235,224,.1);border-radius:28px;box-shadow:0 60px 140px rgba(0,0,0,.6),0 0 0 1px rgba(0,0,0,.4) inset;transform-origin:50% 50%;overflow:hidden}
+.mut{color:var(--muted)}
+.chip{display:inline-flex;align-items:center;gap:10px;border-radius:999px;padding:10px 20px;font-weight:500}
+/* caption */
+#cap{position:absolute;font-family:'Serif';line-height:1.04;letter-spacing:-.01em;color:var(--cream)}
+#cap .w{display:inline-block;white-space:pre}
+#cap em{color:var(--tan);font-style:italic}
+/* cursor pill */
+.cpill{position:absolute;display:flex;align-items:flex-start;gap:4px}
+.cpill .lab{margin-top:26px;background:linear-gradient(180deg,#e6d2ae,var(--tan));color:var(--ink);font-weight:700;font-size:26px;padding:8px 20px;border-radius:999px;box-shadow:0 0 30px rgba(205,179,139,.55),0 8px 20px rgba(0,0,0,.4)}
+.grain{position:absolute;inset:-50%;opacity:.07;mix-blend-mode:overlay;pointer-events:none}
+.vig{position:absolute;inset:0;pointer-events:none}
+.typing-caret{display:inline-block;width:3px;height:1.05em;background:var(--cream);vertical-align:-.15em;margin-left:2px}
+</style></head>
+<body>
+<div id="stage">
+  <div class="blob" id="b1"></div><div class="blob" id="b2"></div>
+  <div id="tunnel" class="abs" style="inset:0"></div>
+  <div id="cb"></div>
+  <div id="intro" class="abs" style="inset:0"></div>
+  <div id="cap"></div>
+  <div id="end" class="abs" style="inset:0;display:none"></div>
+  <div class="vig" id="vig"></div>
+  <div class="grain" id="grain"></div>
+</div>
+<script>
+const Q=new URLSearchParams(location.search);
+const W=+Q.get('w')||1080,H=+Q.get('h')||1920;
+const DUR=32;
+const R=W/H;
+const L=R<0.7?{kind:'v',S:1000,cx:540,cy:960,cap:{x:80,y:200,w:920,align:'center',size:82}}
+ :R<1.3?{kind:'sq',S:700,cx:540,cy:640,cap:{x:130,y:62,w:820,align:'center',size:62}}
+ :{kind:'h',S:920,cx:1330,cy:545,cap:{x:120,w:640,align:'left',size:84,vcenter:true}};
+const U=Math.min(W,H)/1080;
+
+const $=id=>document.getElementById(id);
+const clamp=(x,a=0,b=1)=>Math.min(b,Math.max(a,x));
+const lerp=(a,b,k)=>a+(b-a)*k;
+const E={lin:t=>t,out:t=>1-Math.pow(1-t,3),out5:t=>1-Math.pow(1-t,5),inOut:t=>t<.5?4*t*t*t:1-Math.pow(-2*t+2,3)/2,
+ in:t=>t*t*t,back:t=>{const c1=1.6,c3=c1+1;return 1+c3*Math.pow(t-1,3)+c1*Math.pow(t-1,2)},expo:t=>t>=1?1:1-Math.pow(2,-10*t)};
+const p=(t,a,b,e=E.out)=>e(clamp((t-a)/(b-a)));
+const typed=(s,t,a,b)=>s.slice(0,Math.round(clamp((t-a)/(b-a))*s.length));
+const caretOn=(t)=>((t*1.8)%1)<.6;
+const CUR=(fill='#F0EBE0',stroke='#141414',sw=2.2)=>`<svg viewBox="-3 -3 34 48" width="100%" height="100%"><path d="M0 0 L0 35 L9 27 L15.5 41 L22 38 L15.5 24.5 L27.5 24.5 Z" fill="${fill}" stroke="${stroke}" stroke-width="${sw}" stroke-linejoin="round"/></svg>`;
+const PILL=(txt)=>`<div style="width:34px;height:48px;filter:drop-shadow(0 0 14px rgba(205,179,139,.8))">${CUR('#CDB38B','#141414',2)}</div><div class="lab">${txt}</div>`;
+const set=(el,o)=>{for(const k in o)el.style[k]=o[k]};
+
+/* ---------- stage + layout ---------- */
+set($('stage'),{width:W+'px',height:H+'px'});
+set($('cb'),{left:(L.cx-500)+'px',top:(L.cy-500)+'px',transform:`scale(${L.S/1000})`});
+set($('b1'),{width:W*1.1+'px',height:W*1.1+'px',background:'radial-gradient(circle,rgba(205,179,139,.22),transparent 65%)'});
+set($('b2'),{width:W*1.2+'px',height:W*1.2+'px',background:'radial-gradient(circle,rgba(130,104,63,.28),transparent 65%)'});
+set($('vig'),{background:'radial-gradient(ellipse at 50% 50%,transparent 55%,rgba(0,0,0,.55) 100%)'});
+{ // grain texture
+  const c=document.createElement('canvas');c.width=c.height=256;const x=c.getContext('2d');const d=x.createImageData(256,256);
+  let s=7;const rnd=()=>(s=(s*16807)%2147483647)/2147483647;
+  for(let i=0;i<d.data.length;i+=4){const v=rnd()*255;d.data[i]=d.data[i+1]=d.data[i+2]=v;d.data[i+3]=255}
+  x.putImageData(d,0,0);$('grain').style.backgroundImage=`url(${c.toDataURL()})`;
+}
+const cap=$('cap');
+set(cap,{width:L.cap.w+'px',left:L.cap.x+'px',textAlign:L.cap.align,fontSize:L.cap.size+'px'});
+if(L.cap.vcenter)set(cap,{top:'50%'});else set(cap,{top:L.cap.y+'px'});
+
+/* ---------- captions ---------- */
+const CAPS=[
+  [0.25,3.05,'Your ads get the *click.*'],
+  [3.35,7.55,'Leads start *coming in.*'],
+  [7.85,11.35,'Then most businesses make them *wait.*'],
+  [11.7,17.5,'We reply to every lead *within minutes.*'],
+  [17.9,22.95,'And book them on *your calendar.*'],
+  [23.3,27.1,'From Instagram, Facebook and *Google.*'],
+];
+const capEls=CAPS.map(([a,b,txt])=>{
+  const d=document.createElement('div');d.style.display='none';
+  let html='';let emph=false;
+  txt.split(' ').forEach((w,i)=>{
+    let open=w.startsWith('*'),close=w.endsWith('*');w=w.replace(/\*/g,'');
+    if(open)emph=true;
+    html+=`<span class="w">${emph?'<em>'+w+'</em>':w}${' '}</span>`;
+    if(close)emph=false;
+  });
+  d.innerHTML=html;cap.appendChild(d);return d;
+});
+function renderCaps(t){
+  CAPS.forEach(([a,b],i)=>{
+    const d=capEls[i];
+    if(t<a||t>b){d.style.display='none';return}
+    d.style.display='block';
+    const o=p(t,b-.35,b,E.in);
+    d.style.opacity=1-o;d.style.filter=o>.01?`blur(${o*12}px)`:'none';
+    d.style.transform=`translateY(${(L.cap.vcenter?-50:0)}%) translateY(${-o*20}px)`;
+    [...d.children].forEach((w,j)=>{
+      const k=p(t,a+j*.07,a+j*.07+.55,E.out);
+      w.style.opacity=k;w.style.filter=k<.99?`blur(${(1-k)*14}px)`:'none';
+      w.style.transform=`translateY(${(1-k)*34}px)`;
+    });
+  });
+}
+
+/* ---------- audio cue list (read by the renderer) ---------- */
+const AUDIO=[];
+const cue=(t,type,v=1)=>AUDIO.push({t,type,v});
+const typeCues=(s,a,b)=>{for(let i=0;i<s.length;i++)if(s[i]!==' ')cue(a+(b-a)*(i+.5)/s.length,'key',.6)};
+
+/* ---------- scene window ---------- */
+function win(el,t,a,b,o={}){
+  const fin=o.fin??.45,fout=o.fout??.45,blur=o.blur??16,sIn=o.sIn??1.08,sOut=o.sOut??.94;
+  if(t<a||t>b){el.style.display='none';return -1}
+  el.style.display='block';
+  const i=p(t,a,a+fin,E.out),q=p(t,b-fout,b,E.in);
+  el.style.opacity=i*(1-q);
+  const bl=(1-i)*blur+q*blur;
+  el.style.filter=bl>.2?`blur(${bl}px)`:'none';
+  el.style.transform=`scale(${lerp(sIn,1,i)*lerp(1,sOut,q)})`;
+  return t-a;
+}
+const cb=$('cb');
+const mk=(html)=>{const d=document.createElement('div');d.className='scene';d.innerHTML=html;cb.appendChild(d);return d};
+
+/* ================= S1 INTRO 0 - 3.3 ================= */
+const intro=$('intro');
+const ICX=L.kind==='h'?L.cx:W/2, ICY=L.kind==='v'?H*0.47:L.kind==='sq'?H*0.58:H/2;
+intro.innerHTML=`
+<div id="i_btn" class="abs" style="left:${ICX}px;top:${ICY}px;transform:translate(-50%,-50%)">
+  <div style="padding:${30*U}px ${64*U}px;border-radius:999px;font-weight:700;font-size:${44*U}px;white-space:nowrap;background:var(--cream);color:var(--ink);box-shadow:0 0 ${80*U}px rgba(205,179,139,.5)">Get a free quote</div>
+</div>
+<div id="i_ring" class="abs" style="left:${ICX}px;top:${ICY}px;width:${200*U}px;height:${200*U}px;border:${4*U}px solid var(--tan);border-radius:50%;opacity:0"></div>
+<div id="i_cur" class="abs" style="left:${ICX}px;top:${ICY}px;width:${110*U}px;height:${155*U}px;transform-origin:0 0;filter:drop-shadow(0 0 ${30*U}px rgba(205,179,139,.9))">${CUR()}</div>`;
+const tunnel=$('tunnel');
+const ST=[];{let s=11;const r=()=>(s=(s*16807)%2147483647)/2147483647;
+ for(let i=0;i<34;i++){const d=document.createElement('div');d.className='abs';tunnel.appendChild(d);
+  const c=[ 'rgba(205,179,139,', 'rgba(240,235,224,', 'rgba(130,104,63,' ][i%3];
+  ST.push({d,a:r()*Math.PI*2,sp:.35+r()*.45,off:r(),c,w:3+r()*7});}}
+cue(0.05,'whoosh',.8);cue(1.75,'click',1);cue(1.78,'pop',.5);cue(2.75,'whoosh',1);
+function renderIntro(t){
+  if(t>3.5){intro.style.display='none';tunnel.style.display='none';return}
+  intro.style.display='block';tunnel.style.display='block';
+  const fade=1-p(t,2.8,3.4,E.in);
+  tunnel.style.opacity=fade*p(t,0,.5);
+  const maxR=Math.hypot(W,H)*.65;
+  ST.forEach(s=>{
+    const d=((t*s.sp*1.4+s.off)%1);const e=d*d;
+    const r=lerp(40*U,maxR,e),len=lerp(20,700,e)*U;
+    set(s.d,{left:ICX+'px',top:ICY+'px',width:len+'px',height:s.w*U*(.4+e*1.6)+'px',borderRadius:'99px',
+      background:`linear-gradient(90deg,transparent,${s.c}${(Math.sin(Math.PI*d)*.9).toFixed(3)}))`,
+      transform:`rotate(${s.a}rad) translateX(${r}px) translateY(-50%)`,transformOrigin:'0 0',filter:`blur(${1+e*4}px)`});
+  });
+  // button
+  const bi=p(t,.75,1.25,E.back),bo=p(t,2.6,3.1,E.in),pr=p(t,1.72,1.82,E.out)-p(t,1.82,2.1,E.out);
+  const btn=$('i_btn');
+  set(btn,{opacity:bi*(1-bo),transform:`translate(-50%,-50%) scale(${lerp(.6,1,bi)*(1-pr*.08)*lerp(1,1.6,bo)})`,filter:bo>0?`blur(${bo*20}px)`:'none'});
+  btn.firstElementChild.style.background=t>1.75?`color-mix(in srgb, var(--tan) ${Math.round(100*(1-p(t,1.75,2.6)))}%, var(--cream))`:'var(--cream)';
+  // ring
+  const rk=p(t,1.75,2.45,E.out);
+  set($('i_ring'),{opacity:(t>1.75?1-rk:0),transform:`translate(-50%,-50%) scale(${lerp(.3,3,rk)})`});
+  // cursor
+  const ci=p(t,0,1.5,E.out5),co=p(t,2.55,3.25,E.in);
+  const cx=lerp(W*.55,30*U,ci),cy=lerp(H*.42,10*U,ci);
+  const sc=lerp(4,1,ci)*(1-pr*.18)*lerp(1,9,co);
+  set($('i_cur'),{transform:`translate(${cx}px,${cy}px) rotate(${lerp(-30,0,ci)}deg) scale(${sc})`,opacity:Math.min(ci*3,1)*(1-co)});
+}
+
+/* ================= S2 DASHBOARD 3.1 - 7.7 ================= */
+const ROWS=[['IG','Instagram','Reels · Spring tune-up',[0,1284],[0,38]],['FB','Facebook','Feed · Free estimate',[0,962],[0,27]],['G','Google','Search · ac repair near me',[0,1510],[0,44]]];
+const s2=mk(`
+<div class="panel" id="d_p" style="left:-90px;top:110px;width:1180px;height:780px;padding:40px 46px">
+  <div style="display:flex;align-items:center;gap:16px;font-size:30px;font-weight:700">
+    <div style="width:16px;height:16px;border-radius:50%;background:var(--tan);box-shadow:0 0 16px var(--tan)"></div>Campaigns
+    <div class="mut" style="margin-left:auto;font-weight:500;font-size:24px;border:1px solid var(--line);padding:8px 18px;border-radius:12px">Last 7 days ▾</div>
+  </div>
+  <div class="mut" style="display:grid;grid-template-columns:1fr 160px 140px;font-size:21px;margin-top:34px;padding:0 6px 14px;border-bottom:1px solid var(--line)"><div>Campaign</div><div style="text-align:right">Clicks</div><div style="text-align:right">Leads</div></div>
+  ${ROWS.map((r,i)=>`<div style="display:grid;grid-template-columns:1fr 160px 140px;align-items:center;padding:20px 6px;border-bottom:1px solid var(--line);font-size:27px">
+    <div style="display:flex;align-items:center;gap:18px"><div style="width:52px;height:52px;border-radius:14px;background:rgba(205,179,139,.14);border:1px solid rgba(205,179,139,.35);display:grid;place-items:center;font-weight:700;font-size:20px;color:var(--tan)">${r[0]}</div>
+    <div><div style="font-weight:700">${r[1]}</div><div class="mut" style="font-size:21px;margin-top:2px">${r[2]}</div></div></div>
+    <div style="text-align:right;font-variant-numeric:tabular-nums" id="d_c${i}">0</div><div style="text-align:right;font-weight:700;color:var(--tan);font-variant-numeric:tabular-nums" id="d_l${i}">0</div></div>`).join('')}
+  <svg width="1088" height="230" style="margin-top:22px;overflow:visible">
+    <defs><linearGradient id="gf" x1="0" x2="0" y1="0" y2="1"><stop offset="0" stop-color="#CDB38B" stop-opacity=".35"/><stop offset="1" stop-color="#CDB38B" stop-opacity="0"/></linearGradient>
+    <clipPath id="clipc"><rect id="d_clip" x="0" y="-20" width="0" height="260"/></clipPath></defs>
+    ${[0,1,2,3].map(i=>`<line x1="0" x2="1088" y1="${i*70+10}" y2="${i*70+10}" stroke="rgba(240,235,224,.06)"/>`).join('')}
+    <g clip-path="url(#clipc)"><path id="d_area" fill="url(#gf)"/><path id="d_line" fill="none" stroke="#CDB38B" stroke-width="5" stroke-linecap="round" stroke-linejoin="round" style="filter:drop-shadow(0 0 10px rgba(205,179,139,.8))"/></g>
+    <circle id="d_dot" r="10" fill="#F0EBE0" stroke="#CDB38B" stroke-width="5"/>
+  </svg>
+</div>
+${['Instagram','Google','Facebook'].map((n,i)=>`<div id="d_t${i}" class="abs" style="right:-30px;top:${-10+i*104}px;width:470px;background:rgba(34,31,27,.92);border:1px solid rgba(205,179,139,.35);border-radius:22px;padding:18px 22px;display:flex;gap:16px;align-items:center;box-shadow:0 24px 60px rgba(0,0,0,.55)">
+  <div style="width:46px;height:46px;border-radius:50%;background:var(--tan);color:var(--ink);display:grid;place-items:center;font-weight:700;font-size:24px">+1</div>
+  <div><div style="font-weight:700;font-size:25px">New lead</div><div class="mut" style="font-size:20px">from your ${n} ad · just now</div></div></div>`).join('')}
+`);
+// chart path
+const CH=(()=>{const pts=[];let s=5;const r=()=>(s=(s*16807)%2147483647)/2147483647;
+ for(let i=0;i<=24;i++){const x=i/24*1088;const base=200-160*Math.pow(i/24,1.35);pts.push([x,base+(r()-.5)*34])}return pts})();
+const pathD=CH.map((q,i)=>(i?'L':'M')+q[0].toFixed(1)+' '+q[1].toFixed(1)).join(' ');
+$('d_line').setAttribute('d',pathD);$('d_area').setAttribute('d',pathD+` L1088 230 L0 230 Z`);
+[1.25,2.05,2.85].forEach(x=>cue(3.1+x,'pop',.8));cue(7.45,'whoosh',.7);
+function renderS2(t){
+  const l=win(s2,t,3.1,7.7);if(l<0)return;
+  const k=p(l,0,4.6,E.inOut);
+  $('d_p').style.transform=`translateZ(${lerp(-260,40,k)}px) translateX(${lerp(80,-30,k)}px) rotateX(${lerp(30,14,k)}deg) rotateY(${lerp(-30,-12,k)}deg) rotateZ(${lerp(5,2,k)}deg)`;
+  ROWS.forEach((r,i)=>{const c=p(l,.5+i*.15,3.9,E.out);$('d_c'+i).textContent=Math.round(lerp(r[3][0],r[3][1],c)).toLocaleString('en-US');$('d_l'+i).textContent=Math.round(lerp(r[4][0],r[4][1],c))});
+  const dk=p(l,.4,3.9,E.inOut);const cx=1088*dk;$('d_clip').setAttribute('width',cx+4);
+  // dot on curve
+  const f=dk*24,i0=Math.min(23,Math.floor(f)),fr=f-i0;const y=lerp(CH[i0][1],CH[i0+1][1],fr);
+  const dd=$('d_dot');dd.setAttribute('cx',cx);dd.setAttribute('cy',y);dd.style.opacity=dk>0.01?1:0;
+  [0,1,2].forEach(i=>{const a=1.25+i*.8;const ki=p(l,a,a+.5,E.back);const el=$('d_t'+i);
+    set(el,{opacity:clamp((l-a)*4),transform:`translateX(${(1-ki)*240}px) scale(${lerp(.9,1,ki)})`})});
+}
+
+/* ================= S3 STAT 7.7 - 11.5 ================= */
+const s3=mk(`
+<div class="panel" id="w_p" style="left:90px;top:40px;width:820px;padding:30px 34px;display:flex;gap:24px;align-items:center">
+  <div style="width:76px;height:76px;border-radius:50%;background:#3a332a;display:grid;place-items:center;font-weight:700;font-size:32px">S</div>
+  <div><div style="font-weight:700;font-size:30px">Sarah M.</div><div class="mut" style="font-size:22px;margin-top:4px">New lead · AC repair quote</div></div>
+  <div id="w_chip" class="chip" style="margin-left:auto;font-size:26px;background:rgba(226,85,59,.14);color:#ff9b85;border:1px solid rgba(226,85,59,.45)"><span style="width:12px;height:12px;border-radius:50%;background:var(--coral);display:inline-block" id="w_dot"></span><span>No reply</span><b id="w_tm" style="font-variant-numeric:tabular-nums">0:00</b></div>
+</div>
+<div id="w_big" class="abs" style="left:0;right:0;top:250px;text-align:center">
+  <div id="w_num" style="font-family:'Serif';font-size:330px;line-height:1;color:var(--cream)">74%</div>
+  <div id="w_txt" style="font-size:40px;line-height:1.3;margin:22px auto 0;max-width:820px;font-weight:500">of service businesses don't respond to a new lead within five minutes.</div>
+  <div id="w_src" class="mut" style="font-size:21px;margin-top:26px">Source: Blazeo 2026 Speed-to-Lead Benchmark Report</div>
+</div>`);
+cue(9.15,'thud',1);cue(11.3,'whoosh',.7);
+function renderS3(t){
+  const l=win(s3,t,7.7,11.5);if(l<0)return;
+  $('w_p').style.transform=`rotateX(${lerp(14,6,p(l,0,3.8,E.inOut))}deg) translateY(${lerp(30,0,p(l,0,1))}px)`;
+  const secs=Math.floor(lerp(0,299,p(l,.3,1.6,E.in)));
+  $('w_tm').textContent=Math.floor(secs/60)+':'+String(secs%60).padStart(2,'0');
+  $('w_dot').style.opacity=((l*2)%1)<.55?1:.25;
+  const n=p(l,1.4,2.0,E.out5);
+  set($('w_num'),{opacity:n,filter:`blur(${(1-n)*24}px)`,transform:`scale(${lerp(1.35,1,n)})`});
+  const tx=p(l,1.75,2.3);set($('w_txt'),{opacity:tx,transform:`translateY(${(1-tx)*24}px)`});
+  $('w_src').style.opacity=p(l,2.1,2.6)*.9;
+}
+
+/* ================= S4 REPLY 11.5 - 17.7 ================= */
+const M1='Hi! My AC stopped blowing cold. Can someone come out this week?';
+const M2='Hi Sarah, this is Mike at Coastal Air. We can come out tomorrow. Does 10am or 2pm work better?';
+const s4=mk(`
+<div class="panel" id="r_p" style="left:100px;top:10px;width:800px;height:980px">
+  <div style="display:flex;align-items:center;gap:20px;padding:30px 34px;border-bottom:1px solid var(--line)">
+    <div style="width:70px;height:70px;border-radius:50%;background:#3a332a;display:grid;place-items:center;font-weight:700;font-size:30px">S</div>
+    <div><div style="font-weight:700;font-size:30px">Sarah M.</div><div class="mut" style="font-size:22px;margin-top:2px">Lead from your Instagram ad</div></div>
+  </div>
+  <div id="r_m1" class="abs" style="left:34px;top:160px;max-width:560px;background:#2c2823;border-radius:28px 28px 28px 8px;padding:22px 28px;font-size:29px;line-height:1.35">${M1}</div>
+  <div id="r_m2" class="abs" style="right:34px;top:350px;max-width:600px;background:var(--tan);color:var(--ink);border-radius:28px 28px 8px 28px;padding:22px 28px;font-size:29px;line-height:1.35;font-weight:500">${M2}</div>
+  <div id="r_chip" class="abs chip" style="right:34px;top:560px;font-size:23px;background:rgba(205,179,139,.12);border:1px solid rgba(205,179,139,.5);color:var(--tan)">✓ Replied in 0:47</div>
+  <div id="r_m3" class="abs" style="left:34px;top:625px;background:#2c2823;border-radius:28px 28px 28px 8px;padding:22px 28px;font-size:29px">10am works! 🙌</div>
+  <div class="abs" style="left:24px;right:24px;bottom:24px;background:#141310;border:1px solid rgba(240,235,224,.12);border-radius:26px;padding:22px 26px">
+    <div id="r_typ" style="font-size:29px;line-height:1.35;min-height:118px"></div>
+    <div style="display:flex;align-items:center;gap:16px;margin-top:10px">
+      <div style="width:50px;height:50px;border-radius:50%;border:1px solid rgba(240,235,224,.18);display:grid;place-items:center;font-size:30px;color:var(--muted)">+</div>
+      <div style="font-size:25px;font-weight:700">StayBooked <span class="mut" style="font-weight:400">Auto-reply ▾</span></div>
+      <div id="r_send" style="margin-left:auto;width:54px;height:54px;border-radius:50%;background:var(--cream);color:var(--ink);display:grid;place-items:center;font-size:30px;font-weight:700">↑</div>
+    </div>
+  </div>
+  <div id="r_pill" class="cpill">${PILL('StayBooked')}</div>
+</div>`);
+cue(11.8,'pop',.6);typeCues(M2,12.4,15.1);cue(15.25,'send',1);cue(15.55,'pop',.7);cue(16.2,'pop',.6);cue(17.45,'whoosh',.7);
+function renderS4(t){
+  const l=win(s4,t,11.5,17.7);if(l<0)return;
+  const k=p(l,0,6.2,E.inOut);
+  $('r_p').style.transform=`rotateY(${lerp(20,6,k)}deg) rotateX(${lerp(10,3,k)}deg) scale(${lerp(.94,1.02,k)})`;
+  const m1=p(l,.3,.8,E.back);set($('r_m1'),{opacity:clamp((l-.3)*4),transform:`translateY(${(1-m1)*30}px) scale(${lerp(.92,1,m1)})`,transformOrigin:'0 100%'});
+  const sent=l>=3.75;
+  const txt=sent?'':typed(M2,l,.9,3.6);
+  $('r_typ').innerHTML=(txt||(l<.9||sent?'<span class="mut">Reply…</span>':''))+(!sent&&l>=.9&&(l<3.6||caretOn(l))?'<span class="typing-caret"></span>':'');
+  const sp=p(l,3.62,3.75,E.out)-p(l,3.75,3.95,E.out);$('r_send').style.transform=`scale(${1-sp*.15})`;
+  const m2=p(l,3.75,4.25,E.back);set($('r_m2'),{opacity:clamp((l-3.75)*4),transform:`translateY(${(1-m2)*50}px) scale(${lerp(.9,1,m2)})`,transformOrigin:'100% 100%'});
+  const ch=p(l,4.05,4.45,E.back);set($('r_chip'),{opacity:clamp((l-4.05)*4),transform:`scale(${lerp(.6,1,ch)})`,transformOrigin:'100% 0'});
+  const m3=p(l,4.7,5.2,E.back);set($('r_m3'),{opacity:clamp((l-4.7)*4),transform:`translateY(${(1-m3)*30}px) scale(${lerp(.92,1,m3)})`,transformOrigin:'0 100%'});
+  // pill: drift in to point at composer, then to the chip
+  const a1=p(l,.5,1.3,E.out),a2=p(l,3.85,4.5,E.inOut),a3=p(l,5.5,6.1,E.in);
+  const x=lerp(lerp(900,440,a1),330,a2),y=lerp(lerp(1000,868,a1),590,a2);
+  set($('r_pill'),{left:x+'px',top:y+'px',opacity:clamp((l-.5)*3)*(1-a3)});
+}
+
+/* ================= S5 CALENDAR 17.7 - 23.1 ================= */
+const DAYS=['Mon','Tue','Wed','Thu','Fri'];const HRS=['8 AM','9 AM','10 AM','11 AM','12 PM','1 PM','2 PM','3 PM','4 PM'];
+const CW=196,RH=74,TX=100,TY=80;
+const EV=[[0,1,1,'Tune-up'],[0,5,1.5,'Install'],[2,0,1.5,'Estimate'],[3,6,1,'Tune-up'],[1,5,1,'Estimate'],[4,6,1.5,'Estimate'],[0,7,1,'Repair'],[2,7,1.5,'Install']];
+const s5=mk(`
+<div class="panel" id="c_p" style="left:-50px;top:100px;width:1100px;height:800px">
+  ${DAYS.map((d,i)=>`<div class="abs" style="left:${TX+i*CW}px;top:0;width:${CW}px;height:${TY}px;display:grid;place-items:center;font-weight:700;font-size:26px;${i===1?'color:var(--tan)':''}">${d}</div>`).join('')}
+  ${HRS.map((h,i)=>`<div class="abs mut" style="left:0;width:${TX-14}px;text-align:right;top:${TY+i*RH-12}px;font-size:19px">${h}</div><div class="abs" style="left:${TX}px;right:0;top:${TY+i*RH}px;height:1px;background:var(--line)"></div>`).join('')}
+  ${DAYS.map((d,i)=>`<div class="abs" style="left:${TX+i*CW}px;top:${TY}px;bottom:0;width:1px;background:var(--line)"></div>`).join('')}
+  ${EV.map(([d,r,len,n])=>`<div class="abs" style="left:${TX+d*CW+6}px;top:${TY+r*RH+4}px;width:${CW-12}px;height:${len*RH-8}px;border-radius:14px;background:rgba(240,235,224,.07);border-left:4px solid rgba(240,235,224,.25);padding:10px 14px;font-size:20px;color:rgba(240,235,224,.6)">${n}</div>`).join('')}
+  <div id="c_slot" class="abs" style="left:${TX+CW+6}px;top:${TY+2*RH+4}px;width:${CW-12}px;height:${RH-8}px;border-radius:14px;border:2px dashed rgba(205,179,139,.6)"></div>
+  <svg class="abs" style="left:0;top:0;overflow:visible" width="1140" height="800" id="c_svg">
+    <path id="c_l1" d="M${TX+2*CW-6} ${TY+2*RH+20} L ${TX+2*CW+90} ${TY+2*RH-60} L ${TX+2*CW+170} ${TY+2*RH-60}" fill="none" stroke="#CDB38B" stroke-width="3"/>
+    <path id="c_l2" d="M${TX+2*CW-6} ${TY+2*RH+50} L ${TX+2*CW+120} ${TY+3*RH+70} L ${TX+2*CW+200} ${TY+3*RH+70}" fill="none" stroke="#CDB38B" stroke-width="3" stroke-dasharray="0"/>
+    <path id="c_l3" d="M${TX+CW+110} ${TY+3*RH-4} L ${TX+2*CW+30} ${TY+5*RH+30} L ${TX+2*CW+100} ${TY+5*RH+30}" fill="none" stroke="#CDB38B" stroke-width="3"/>
+  </svg>
+  <div id="c_a1" class="abs chip" style="left:${TX+2*CW+180}px;top:${TY+2*RH-86}px;font-size:24px;background:#1a1815;border:2px solid var(--tan);color:var(--cream);border-radius:12px;padding:8px 16px">Booked from an Instagram ad</div>
+  <div id="c_a2" class="abs chip" style="left:${TX+2*CW+210}px;top:${TY+3*RH+44}px;font-size:24px;background:#1a1815;border:2px solid var(--tan);color:var(--cream);border-radius:12px;padding:8px 16px">Replied in 0:47</div>
+  <div id="c_a3" class="abs chip" style="left:${TX+2*CW+110}px;top:${TY+5*RH+4}px;font-size:24px;background:#1a1815;border:2px solid var(--tan);color:var(--cream);border-radius:12px;padding:8px 16px;white-space:nowrap">Confirmed by text</div>
+  <div id="c_ev" class="abs" style="width:${CW-12}px;height:${RH-8}px;border-radius:14px;background:linear-gradient(180deg,#e2cda6,var(--tan));color:var(--ink);padding:8px 14px;box-shadow:0 0 40px rgba(205,179,139,.6)">
+    <div style="font-weight:700;font-size:22px">Sarah M.</div><div style="font-size:17px;font-weight:500">AC repair · 10:00</div></div>
+  <div id="c_pill" class="cpill">${PILL('StayBooked')}</div>
+</div>`);
+cue(19.65,'chime',1);[2.3,2.6,2.9].forEach(x=>cue(17.7+x,'tick',.6));cue(22.9,'whoosh',.7);
+const pathLen={};
+function renderS5(t){
+  const l=win(s5,t,17.7,23.1);if(l<0)return;
+  const k=p(l,0,5.4,E.inOut);
+  $('c_p').style.transform=`translateZ(${lerp(-200,60,k)}px) rotateX(${lerp(34,18,k)}deg) rotateZ(${lerp(-9,-3,k)}deg) rotateY(${lerp(-8,4,k)}deg)`;
+  const m=p(l,.5,1.95,E.inOut);
+  const sx=TX+CW+6,sy=TY+2*RH+4;
+  const ex=lerp(1220,sx,m),ey=lerp(760,sy,m)-Math.sin(m*Math.PI)*120;
+  const drop=p(l,1.95,2.3,E.back);
+  const lift=m<1?1.08:lerp(1.08,1,drop);
+  set($('c_ev'),{left:ex+'px',top:ey+'px',transform:`scale(${lift}) rotate(${m<1?lerp(6,0,m):0}deg)`,boxShadow:`0 0 ${m<1?40:lerp(90,30,p(l,1.95,3))}px rgba(205,179,139,${m<1?.6:lerp(1,.5,p(l,1.95,3))})`,opacity:clamp((l-.3)*4)});
+  $('c_slot').style.opacity=1-p(l,1.9,2.1);
+  const pl=p(l,2.4,2.9,E.in);
+  set($('c_pill'),{left:(ex+CW-60)+'px',top:(ey+RH-40)+'px',opacity:clamp((l-.3)*4)*(1-pl)});
+  [1,2,3].forEach(i=>{const a=2.3+(i-1)*.3;const el=$('c_l'+i);
+    if(!pathLen[i])pathLen[i]=el.getTotalLength();const L0=pathLen[i];const d=p(l,a,a+.45,E.out);
+    el.style.strokeDasharray=L0;el.style.strokeDashoffset=L0*(1-d);
+    const c=p(l,a+.3,a+.65,E.back);set($('c_a'+i),{opacity:clamp((l-a-.3)*4),transform:`scale(${lerp(.7,1,c)})`})});
+}
+
+/* ================= S6 SEARCH 23.1 - 27.4 ================= */
+const QY='ac repair near me';
+const s6=mk(`
+<div id="g_w" class="abs" style="inset:0;transform-origin:50% 40%">
+<div class="abs" style="left:40px;top:60px;width:920px;height:104px;border-radius:999px;background:var(--cream);color:var(--ink);display:flex;align-items:center;gap:22px;padding:0 40px;box-shadow:0 30px 80px rgba(0,0,0,.5)">
+  <svg width="40" height="40" viewBox="0 0 24 24" fill="none" stroke="#141414" stroke-width="2.6" stroke-linecap="round"><circle cx="10.5" cy="10.5" r="6.5"/><path d="M15.5 15.5 L21 21"/></svg>
+  <div id="g_q" style="font-size:38px;font-weight:500"></div></div>
+<div id="g_r1" class="panel" style="left:40px;top:205px;width:920px;padding:30px 36px;border-radius:26px">
+  <div style="font-size:21px;font-weight:700">Sponsored</div>
+  <div style="font-size:22px;margin-top:8px" class="mut">coastalair.com</div>
+  <div style="font-size:34px;color:var(--tan);margin-top:8px;font-weight:500">Coastal Air | Same-Week AC Repair</div>
+  <div style="font-size:23px;margin-top:10px;line-height:1.4" class="mut">Fast, friendly AC repair. Book your visit in minutes.</div>
+</div>
+${[0,1].map(i=>`<div id="g_s${i}" class="panel" style="left:40px;top:${470+i*120}px;width:920px;height:100px;border-radius:22px;padding:24px 36px;box-shadow:none"><div style="height:16px;width:46%;border-radius:8px;background:rgba(240,235,224,.12)"></div><div style="height:14px;width:78%;margin-top:18px;border-radius:8px;background:rgba(240,235,224,.07)"></div></div>`).join('')}
+<div id="g_cur" class="abs" style="width:48px;height:68px;filter:drop-shadow(0 6px 10px rgba(0,0,0,.5))">${CUR()}</div>
+</div>
+<div id="g_chips" class="abs" style="left:0;right:0;top:250px;display:flex;flex-direction:column;align-items:center;gap:30px">
+${['Instagram','Facebook','Google'].map((n,i)=>`<div id="g_c${i}" style="width:760px;display:flex;align-items:center;gap:24px;padding:28px 36px;border-radius:26px;background:linear-gradient(180deg,var(--panel2),var(--panel));border:1px solid rgba(205,179,139,.4);box-shadow:0 30px 80px rgba(0,0,0,.5)">
+ <div style="width:64px;height:64px;border-radius:18px;background:rgba(205,179,139,.14);border:1px solid rgba(205,179,139,.35);display:grid;place-items:center;font-weight:700;font-size:24px;color:var(--tan)">${['IG','FB','G'][i]}</div>
+ <div style="font-size:36px;font-weight:700">${n} lead</div>
+ <div style="margin-left:auto;display:flex;align-items:center;gap:12px;font-size:30px;font-weight:700;color:var(--ink);background:var(--tan);padding:12px 24px;border-radius:999px">✓ Booked</div></div>`).join('')}
+</div>`);
+typeCues(QY,23.45,24.35);cue(25.35,'click',1);[0,1,2].forEach(i=>cue(25.75+i*.32,'tick',.8));cue(27.2,'whoosh',1);
+function renderS6(t){
+  const l=win(s6,t,23.1,27.4);if(l<0)return;
+  s6.style.transform+=` rotateX(${lerp(10,3,p(l,0,4))}deg)`;
+  const q=typed(QY,l,.35,1.25);$('g_q').innerHTML=q+(l<1.25||caretOn(l)?'<span class="typing-caret" style="background:#141414"></span>':'');
+  const r=p(l,1.3,1.75,E.out);set($('g_r1'),{opacity:r,transform:`translateY(${(1-r)*40}px)`});
+  [0,1].forEach(i=>{const s=p(l,1.4+i*.1,1.9+i*.1);set($('g_s'+i),{opacity:s,transform:`translateY(${(1-s)*40}px)`})});
+  const cm=p(l,1.6,2.15,E.inOut);const pr=p(l,2.2,2.28)-p(l,2.28,2.5);
+  set($('g_cur'),{left:lerp(860,600,cm)+'px',top:lerp(720,330,cm)+'px',opacity:clamp((l-1.5)*4),transform:`scale(${1-pr*.2})`});
+  $('g_r1').style.borderColor=l>2.25?'rgba(205,179,139,.8)':'rgba(240,235,224,.1)';
+  const out=p(l,2.45,2.85,E.in);set($('g_w'),{opacity:1-out,filter:out>0?`blur(${out*16}px)`:'none',transform:`scale(${lerp(1,.92,out)})`});
+  [0,1,2].forEach(i=>{const a=2.6+i*.32;const c=p(l,a,a+.5,E.back);set($('g_c'+i),{opacity:clamp((l-a)*4),transform:`translateY(${(1-c)*60}px) scale(${lerp(.9,1,c)})`})});
+}
+
+/* ================= S7 END CARD 27.3 - 32 ================= */
+const end=$('end');
+const URL_TXT='staybookedmarketing.com';
+const ECY=L.kind==='v'?H*0.43:H*0.5;
+end.innerHTML=`
+<div id="e_bg" class="abs" style="inset:0;background:radial-gradient(ellipse at 50% 40%,#d8c19c,#CDB38B 55%,#b99c71)"></div>
+<div id="e_st" class="abs" style="left:0;right:0;top:${ECY}px;transform:translateY(-50%);display:flex;flex-direction:column;align-items:center;text-align:center">
+  <img id="e_logo" src="logo_alpha.png" style="width:${560*U}px">
+  <div id="e_t1" style="font-family:'Serif';font-size:${82*U}px;line-height:1.05;color:var(--ink);margin-top:${54*U}px">We don't chase leads.</div>
+  <div id="e_t2" style="font-family:'Serif';font-style:italic;font-size:${82*U}px;line-height:1.05;color:#54341C">We book them.</div>
+  <div id="e_btn" style="margin-top:${50*U}px;background:var(--ink);color:var(--cream);font-weight:700;font-size:${38*U}px;padding:${26*U}px ${54*U}px;border-radius:999px">Book a free strategy call</div>
+  <div id="e_url" style="margin-top:${30*U}px;display:flex;align-items:center;gap:${16*U}px;background:rgba(240,235,224,.85);color:var(--ink);font-size:${32*U}px;font-weight:500;padding:${18*U}px ${36*U}px;border-radius:999px;min-width:${560*U}px;border:${2*U}px solid rgba(20,20,20,.12)">
+    <svg width="${30*U}" height="${30*U}" viewBox="0 0 24 24" fill="none" stroke="#141414" stroke-width="2.6" stroke-linecap="round"><circle cx="10.5" cy="10.5" r="6.5"/><path d="M15.5 15.5 L21 21"/></svg><span id="e_u"></span></div>
+</div>`;
+cue(27.75,'boom',1);cue(29.15,'pop',.7);typeCues(URL_TXT,29.75,30.85);
+function renderEnd(t){
+  if(t<27.3){end.style.display='none';return}
+  end.style.display='block';const l=t-27.3;
+  const w=p(l,0,.75,E.inOut);const R0=Math.hypot(W,H)+20;
+  $('e_bg').style.clipPath=`circle(${w*R0}px at 50% ${ECY/H*100}%)`;
+  const lg=p(l,.45,1.25,E.out5);set($('e_logo'),{opacity:lg,filter:`blur(${(1-lg)*20}px)`,transform:`scale(${lerp(1.25,1,lg)})`});
+  [['e_t1',1.0],['e_t2',1.25]].forEach(([id,a])=>{const k=p(l,a,a+.6);set($(id),{opacity:k,transform:`translateY(${(1-k)*30*U}px)`,filter:k<1?`blur(${(1-k)*10}px)`:'none'})});
+  const b=p(l,1.85,2.3,E.back);set($('e_btn'),{opacity:clamp((l-1.85)*4),transform:`scale(${lerp(.8,1,b)})`});
+  const u=p(l,2.2,2.6,E.out);set($('e_url'),{opacity:u,transform:`translateY(${(1-u)*20*U}px)`});
+  $('e_u').innerHTML=typed(URL_TXT,l,2.45,3.55)+(l>2.4&&(l<3.55||caretOn(l))?'<span class="typing-caret" style="background:#141414"></span>':'');
+}
+
+/* ---------- master ---------- */
+function render(t){
+  // ambient
+  set($('b1'),{left:(W*.5+Math.sin(t*.4)*W*.25-W*.55)+'px',top:(H*.3+Math.cos(t*.3)*H*.1-W*.55)+'px'});
+  set($('b2'),{left:(W*.5+Math.cos(t*.35)*W*.3-W*.6)+'px',top:(H*.7+Math.sin(t*.25)*H*.1-W*.6)+'px'});
+  $('grain').style.transform=`translate(${(t*997%1)*-200}px,${(t*631%1)*-200}px)`;
+  renderIntro(t);renderS2(t);renderS3(t);renderS4(t);renderS5(t);renderS6(t);renderEnd(t);
+  renderCaps(t);
+  cap.style.display=t>27.3?'none':'block';
+}
+window.render=render;window.AUDIO=AUDIO.sort((a,b)=>a.t-b.t);window.DUR=DUR;
+render(+Q.get('t')||0);
+</script>
+</body></html>

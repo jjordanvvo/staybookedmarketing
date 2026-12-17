@@ -1,0 +1,37 @@
+// usage: node render.js <w> <h> <out.mp4|stills:t1,t2,..> [fps]
+const { chromium } = require('playwright');
+const { spawn } = require('child_process');
+const path = require('path');
+const fs = require('fs');
+(async () => {
+  const [w, h, out, fpsArg] = process.argv.slice(2);
+  const W = +w, H = +h, fps = +(fpsArg || 30);
+  const browser = await chromium.launch();
+  const page = await browser.newPage({ viewport: { width: W, height: H }, deviceScaleFactor: 1 });
+  await page.goto('file://' + path.join(__dirname, 'ad.html') + `?w=${W}&h=${H}`);
+  await page.evaluate(() => document.fonts.ready);
+  await page.waitForTimeout(300);
+  const dur = await page.evaluate(() => window.DUR);
+  fs.writeFileSync(path.join(__dirname, 'audio_cues.json'), JSON.stringify(await page.evaluate(() => window.AUDIO)));
+  if (out.startsWith('stills:')) {
+    const ts = out.slice(7).split(',').map(Number);
+    fs.mkdirSync(path.join(__dirname, 'stills'), { recursive: true });
+    for (const t of ts) {
+      await page.evaluate(t => window.render(t), t);
+      await page.screenshot({ path: path.join(__dirname, 'stills', `${W}x${H}_${t.toFixed(2)}.png`) });
+    }
+  } else {
+    const ff = spawn('ffmpeg', ['-y', '-v', 'error', '-f', 'image2pipe', '-framerate', String(fps), '-i', '-',
+      '-c:v', 'libx264', '-preset', 'slow', '-crf', '17', '-pix_fmt', 'yuv420p', '-movflags', '+faststart', out], { stdio: ['pipe', 'inherit', 'inherit'] });
+    const n = Math.round(dur * fps);
+    for (let i = 0; i < n; i++) {
+      await page.evaluate(t => window.render(t), i / fps);
+      const buf = await page.screenshot({ type: 'png' });
+      if (!ff.stdin.write(buf)) await new Promise(r => ff.stdin.once('drain', r));
+      if (i % 120 === 0) console.log(`${W}x${H} frame ${i}/${n}`);
+    }
+    ff.stdin.end();
+    await new Promise(r => ff.on('close', r));
+  }
+  await browser.close();
+})();
