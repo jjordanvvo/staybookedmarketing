@@ -4,3 +4,4 @@ source/raw_*.mp4
 source/stills/
 source/audio_cues.json
 source/soundtrack.wav
+*.mp4
