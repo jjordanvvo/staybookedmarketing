@@ -8,3 +8,6 @@ source/soundtrack.wav
 source/keys.wav
 source/keys.json
 source/music.wav
+*.m4a
+source/vo_*.wav
+source/vo_env.js

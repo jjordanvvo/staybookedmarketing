@@ -22,19 +22,13 @@ body{font-family:'DM Sans',sans-serif;color:var(--cream);-webkit-font-smoothing:
 #cap .w{display:inline-block;white-space:pre}
 #cap em{color:var(--tan);font-style:italic}
 .cpill{position:absolute;width:0;height:0}
-.cpill .lab{position:absolute;left:38px;top:40px;white-space:nowrap;background:linear-gradient(180deg,#e6d2ae,var(--tan));color:var(--ink);font-weight:700;font-size:26px;padding:8px 20px;border-radius:999px;box-shadow:0 0 30px rgba(205,179,139,.55),0 8px 20px rgba(0,0,0,.4)}
+.cpill .lab{position:absolute;left:30px;top:30px;white-space:nowrap;background:linear-gradient(180deg,#e6d2ae,var(--tan));color:var(--ink);font-weight:700;font-size:26px;padding:8px 20px;border-radius:999px;box-shadow:0 0 30px rgba(205,179,139,.55),0 8px 20px rgba(0,0,0,.4)}
 .grain{position:absolute;inset:-50%;opacity:.07;mix-blend-mode:overlay;pointer-events:none}
 .vig{position:absolute;inset:0;pointer-events:none}
 .typing-caret{display:inline-block;width:3px;height:1.05em;background:var(--cream);vertical-align:-.15em;margin-left:2px}
 .c3{position:absolute;left:0;top:0;transform-style:preserve-3d;transform-origin:8% 6%}
 .c3>div{position:absolute;inset:0}
 .c3 svg{display:block;width:100%;height:100%;overflow:visible}
-/* stickman, same drawing style as the site's speed section */
-.sm-line,.sm-head,.sm-brow,.sm-mouth{fill:none;stroke:var(--cream);stroke-linecap:round;stroke-linejoin:round}
-.sm-line{stroke-width:9}.sm-head{stroke-width:8;fill:var(--ink)}.sm-brow{stroke-width:6}.sm-mouth{stroke-width:5}
-.sm-eye{fill:var(--cream)}
-.bub{position:absolute;background:var(--cream);color:var(--ink);font-weight:700;border-radius:34px;padding:26px 34px;box-shadow:0 30px 70px rgba(0,0,0,.5);white-space:nowrap}
-.bub:after{content:'';position:absolute;left:46px;bottom:-22px;border:14px solid transparent;border-top:18px solid var(--cream);border-left:20px solid var(--cream)}
 </style></head>
 <body>
 <div id="stage">
@@ -47,6 +41,7 @@ body{font-family:'DM Sans',sans-serif;color:var(--cream);-webkit-font-smoothing:
   <div class="vig" id="vig"></div>
   <div class="grain" id="grain"></div>
 </div>
+<script src="vo_env.js"></script>
 <script>
 const Q=new URLSearchParams(location.search);
 const W=+Q.get('w')||1080,H=+Q.get('h')||1920;
@@ -69,24 +64,42 @@ const set=(el,o)=>{for(const k in o)el.style[k]=o[k]};
 const hex=h=>[1,3,5].map(i=>parseInt(h.slice(i,i+2),16));
 const mix=(a,b,k)=>{const A=hex(a),B=hex(b);return `rgb(${A.map((v,i)=>Math.round(lerp(v,B[i],k))).join(',')})`};
 
-/* ---------- 3D cursor: an extruded, beveled arrow built from stacked layers ---------- */
+/* ---------- 3D cursor: chrome outline arrow with a dark glass middle, like the reference ---------- */
 const CP='M0 0 L0 35 L9 27 L15.5 41 L22 38 L15.5 24.5 L27.5 24.5 Z';
-const CSVG=(fill,stroke,sw)=>`<svg viewBox="-3 -3 34 48"><path d="${CP}" fill="${fill}" stroke="${stroke}" stroke-width="${sw}" stroke-linejoin="round"/></svg>`;
-const CTOP=(n)=>`<svg viewBox="-3 -3 34 48"><defs>
- <linearGradient id="ctg${n}" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#FFFDF7"/><stop offset=".55" stop-color="#F0E6D2"/><stop offset="1" stop-color="#D9C6A2"/></linearGradient>
- <linearGradient id="cth${n}" x1="0" y1="0" x2=".6" y2="1"><stop offset="0" stop-color="#fff" stop-opacity=".95"/><stop offset=".5" stop-color="#fff" stop-opacity="0"/></linearGradient></defs>
- <path d="${CP}" fill="url(#ctg${n})" stroke="#2a2218" stroke-width="1.1" stroke-linejoin="round"/>
- <path d="M1.6 3.6 L1.6 30 L8 24.6 L14 18 L22.8 22.9 Z" fill="url(#cth${n})" opacity=".75"/>
- <path d="M.9 1.6 L.9 32.5" stroke="#fff" stroke-width="1" stroke-linecap="round" opacity=".9"/></svg>`;
 let cId=0;
-function CUR3D(w,{depth=.2,layers=14}={}){
-  const h=w*48/34,d=w*depth;let s=`<div class="c3" id="c3_${cId++}" style="width:${w}px;height:${h}px">`;
-  s+=`<div style="transform:translateZ(${-d*2.2}px) translate(${w*.1}px,${w*.16}px);filter:blur(${w*.07}px);opacity:.6">${CSVG('#000','#000',2)}</div>`;
-  for(let i=layers;i>=1;i--){const k=i/layers,c=mix('#B89A6C','#3a2c18',Math.pow(k,.8));s+=`<div style="transform:translateZ(${-d*k}px)">${CSVG(c,c,2.6)}</div>`}
-  s+=`<div style="transform:translateZ(.5px)">${CTOP(cId)}</div></div>`;return s;
+function CUR3D(w,{depth=.16,layers=14}={}){
+  const n=cId++,h=w*48/34,d=w*depth;
+  let s=`<div class="c3" style="width:${w}px;height:${h}px">`;
+  // soft contact shadow under the arrow
+  s+=`<div style="transform:translateZ(${-d*2.6}px) translate(${w*.08}px,${w*.14}px);filter:blur(${w*.08}px);opacity:.55"><svg viewBox="-3 -3 34 48"><path d="${CP}" fill="#000" stroke="#000" stroke-width="3" stroke-linejoin="round"/></svg></div>`;
+  // rim extrusion: stroke-only layers, bright near the face, darker toward the back
+  for(let i=layers;i>=1;i--){const k=i/layers,c=mix('#c9ced6','#2c3036',Math.pow(k,.7));
+    s+=`<div style="transform:translateZ(${-d*k}px)"><svg viewBox="-3 -3 34 48"><path d="${CP}" fill="none" stroke="${c}" stroke-width="3.4" stroke-linejoin="round"/></svg></div>`}
+  // face: dark glass fill, chrome rim, specular streaks
+  s+=`<div style="transform:translateZ(.5px)"><svg viewBox="-3 -3 34 48"><defs>
+    <linearGradient id="cr${n}" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#ffffff"/><stop offset=".28" stop-color="#e9edf2"/><stop offset=".45" stop-color="#8e96a1"/><stop offset=".62" stop-color="#ffffff"/><stop offset=".8" stop-color="#b9c0c9"/><stop offset="1" stop-color="#f4f6f8"/></linearGradient>
+    <linearGradient id="gl${n}" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#2a2d33" stop-opacity=".75"/><stop offset="1" stop-color="#0c0d10" stop-opacity=".55"/></linearGradient></defs>
+    <path d="${CP}" fill="url(#gl${n})" stroke="url(#cr${n})" stroke-width="3.4" stroke-linejoin="round"/>
+    <path d="${CP}" fill="none" stroke="#fff" stroke-width=".7" stroke-linejoin="round" opacity=".9"/>
+    <path d="M1.2 4 L1.2 30" stroke="#fff" stroke-width="1.3" stroke-linecap="round" opacity=".95"/>
+    <path d="M17 26 L25 26" stroke="#fff" stroke-width="1" stroke-linecap="round" opacity=".7"/></svg></div></div>`;
+  return s;
 }
-// tilt a 3D cursor; base pose shows the extruded side down and to the right
-function tilt(el,rx=22,ry=-30,rz=0){const c=el.querySelector('.c3');if(c)c.style.transform=`perspective(${c.offsetWidth*7}px) rotateX(${rx}deg) rotateY(${ry}deg) rotateZ(${rz}deg)`}
+function tiltC(c,rx,ry,rz){if(c)c.style.transform=`perspective(${c.offsetWidth*6}px) rotateX(${rx}deg) rotateY(${ry}deg) rotateZ(${rz}deg)`}
+function tilt(el,rx=22,ry=-30,rz=0){tiltC(el.querySelector('.c3'),rx,ry,rz)}
+// a cursor with a motion-blur trail: ghost copies drawn at slightly earlier times
+function CURSOR(w,ghosts=4){let s='';for(let g=ghosts;g>=0;g--)s+=`<div class="cg" style="position:absolute;left:0;top:0;width:0;height:0">${CUR3D(w,{layers:g?5:14})}</div>`;return s}
+function drawCursor(host,fn,l){
+  const gs=host.querySelectorAll('.cg'),n=gs.length-1,cur=fn(l);
+  gs.forEach((g,i)=>{const k=n-i,q=k?fn(l-k*.016):cur;const sp=Math.hypot(q.x-cur.x,q.y-cur.y)+Math.abs(q.s-cur.s)*80;
+    g.style.opacity=k?(sp>3?cur.o*.3*(1-k/(n+1)):0):cur.o;
+    g.style.transform=`translate(${q.x}px,${q.y}px) scale(${q.s})`;tiltC(g.querySelector('.c3'),q.rx,q.ry,q.rz)});
+}
+// small glossy triangle pointer for the labelled "StayBooked" pill (like the reference's labelled pointer)
+const TRI=`<svg viewBox="-2 -2 30 30" width="38" height="38" style="overflow:visible;filter:drop-shadow(0 0 10px rgba(205,179,139,.85)) drop-shadow(0 4px 6px rgba(0,0,0,.5))"><defs>
+ <linearGradient id="trg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#fff6e4"/><stop offset=".5" stop-color="#e2cba2"/><stop offset="1" stop-color="#a98a5c"/></linearGradient></defs>
+ <path d="M2 2 L26 11 L14 14 L11 26 Z" fill="url(#trg)" stroke="#fff" stroke-width="1.2" stroke-linejoin="round"/>
+ <path d="M3.5 4 L22 11" stroke="#fff" stroke-width="1.4" stroke-linecap="round" opacity=".9"/></svg>`;
 
 /* ---------- stage + layout ---------- */
 set($('stage'),{width:W+'px',height:H+'px'});
@@ -104,6 +117,8 @@ if(L.cap.vcenter)set(cap,{top:'50%'});else set(cap,{top:L.cap.y+'px'});
 
 /* ---------- captions ---------- */
 const CAPS=[
+  [window.VO_INFO.q1[0],1.95,'Why don\'t we get any *leads?*',window.VO_INFO.q1[1]/6.5],
+  [window.VO_INFO.q2[0],3.35,'*Nothing* works.',window.VO_INFO.q2[1]/2.5],
   [3.45,4.9,'We run your *ads.*'],
   [5.0,6.95,'Leads start *coming in.*'],
   [7.1,10.5,'We reply *within minutes.*'],
@@ -117,18 +132,18 @@ const capEls=CAPS.map(([a,b,txt])=>{
   d.innerHTML=html;cap.appendChild(d);return d;
 });
 function renderCaps(t){
-  CAPS.forEach(([a,b],i)=>{
+  CAPS.forEach(([a,b,,st=.05],i)=>{
     const d=capEls[i];if(t<a||t>b){d.style.display='none';return}
     d.style.display='block';const o=p(t,b-.25,b,E.in);
     d.style.opacity=1-o;d.style.filter=o>.01?`blur(${o*12}px)`:'none';
     d.style.transform=`translateY(${(L.cap.vcenter?-50:0)}%) translateY(${-o*20}px)`;
-    [...d.children].forEach((w,j)=>{const k=p(t,a+j*.05,a+j*.05+.4,E.out);
+    [...d.children].forEach((w,j)=>{const k=p(t,a+j*st,a+j*st+.3,E.out);
       w.style.opacity=k;w.style.filter=k<.99?`blur(${(1-k)*14}px)`:'none';w.style.transform=`translateY(${(1-k)*34}px)`;});
   });
 }
 
 /* ---------- audio cues ---------- */
-const AUDIO=[];const cue=(t,type,v=1)=>AUDIO.push({t,type,v});
+const AUDIO=[];const cue=(t,type,v=1,src)=>AUDIO.push({t,type,v,src});
 const typeCues=(s,a,b)=>{for(let i=0;i<s.length;i++)if(s[i]!==' ')cue(a+(b-a)*(i+.5)/s.length,'key',1)};
 
 function win(el,t,a,b,o={}){
@@ -141,62 +156,41 @@ function win(el,t,a,b,o={}){
 }
 const cb=$('cb');
 const mk=(html)=>{const d=document.createElement('div');d.className='scene';d.innerHTML=html;cb.appendChild(d);return d};
-const PILL=(txt)=>`${CUR3D(40,{layers:8})}<div class="lab">${txt}</div>`;
+const PILL=(txt)=>`${TRI}<div class="lab">${txt}</div>`;
 
-/* ================= S0 HOOK: frustrated owner 0 - 3.45 ================= */
-const Q1='Why don\'t we get any leads?',Q2='Nothing works.';
+/* ================= S0 HOOK: voice "Why don't we get any leads? Nothing works." 0 - 3.45 ================= */
+const NB=34;
 const s0=mk(`
-<div id="h_dash" class="panel" style="left:520px;top:600px;width:440px;padding:30px 34px">
-  <div class="mut" style="font-size:22px">Leads this week</div>
-  <div style="display:flex;align-items:flex-end;gap:18px"><div style="font-family:'Serif';font-size:130px;line-height:1">0</div><div class="mut" style="font-size:22px;margin-bottom:22px">Ad spend $1,240</div></div>
-  <svg width="372" height="70" style="margin-top:8px"><path d="M0 58 L372 58" stroke="#E2553B" stroke-width="5" stroke-linecap="round" id="h_flat"/></svg>
+<div id="h_dash" class="panel" style="left:150px;top:150px;width:700px;padding:40px 48px">
+  <div style="display:flex;align-items:center;gap:14px;font-size:26px;font-weight:700"><div style="width:14px;height:14px;border-radius:50%;background:var(--coral);box-shadow:0 0 14px var(--coral)"></div>Leads this week</div>
+  <div style="display:flex;align-items:flex-end;gap:30px;margin-top:8px">
+    <div id="h_zero" style="font-family:'Serif';font-size:230px;line-height:.95">0</div>
+    <div style="margin-bottom:30px"><div class="mut" style="font-size:22px">Ad spend</div><div id="h_spend" style="font-size:44px;font-weight:700;font-variant-numeric:tabular-nums">$0</div></div></div>
+  <svg width="604" height="90" style="margin-top:14px;overflow:visible">
+    ${[0,1,2].map(i=>`<line x1="0" x2="604" y1="${i*36+8}" y2="${i*36+8}" stroke="rgba(240,235,224,.06)"/>`).join('')}
+    <path id="h_flat" d="M0 80 L604 80" stroke="#E2553B" stroke-width="5" stroke-linecap="round" fill="none" style="filter:drop-shadow(0 0 8px rgba(226,85,59,.7))"/></svg>
+  <div class="mut" style="display:flex;gap:34px;font-size:22px;margin-top:18px"><span>0 calls</span><span>0 bookings</span><span>0 replies</span></div>
 </div>
-<svg id="h_sm" class="abs" viewBox="100 40 230 390" style="left:20px;top:300px;width:420px;height:713px;overflow:visible">
-  <g id="h_body">
-    <path d="M200 300 L165 412" class="sm-line"/><path d="M200 300 L238 410" class="sm-line"/>
-    <path d="M200 158 L200 300" class="sm-line"/>
-    <path id="h_la" class="sm-line"/><path id="h_ra" class="sm-line"/>
-    <g id="h_head">
-      <circle cx="200" cy="110" r="46" class="sm-head"/>
-      <ellipse id="h_e1" cx="183" cy="104" rx="6" ry="8" class="sm-eye"/><ellipse id="h_e2" cx="217" cy="104" rx="6" ry="8" class="sm-eye"/>
-      <path id="h_b1" d="M172 86 L192 93" class="sm-brow"/><path id="h_b2" d="M228 86 L208 93" class="sm-brow"/>
-      <path id="h_m" class="sm-mouth"/>
-    </g>
-  </g>
-  <g id="h_puff" opacity="0"><path d="M150 52 q-14 -14 -6 -30" class="sm-line" style="stroke:#CDB38B;stroke-width:5"/><path d="M250 52 q14 -14 6 -30" class="sm-line" style="stroke:#CDB38B;stroke-width:5"/></g>
-</svg>
-<div id="h_q1" class="bub" style="left:240px;top:150px;font-size:44px"></div>
-<div id="h_q2" class="bub" style="left:400px;top:360px;font-size:58px;background:#CDB38B">Nothing works.</div>
-`);
-$('h_q2').style.setProperty('--x',0);
-{const st=document.createElement('style');st.textContent='#h_q2:after{border-top-color:#CDB38B;border-left-color:#CDB38B}';document.head.appendChild(st)}
-const ARM={rest:{l:[[200,196],[162,252],[150,300]],r:[[200,196],[238,252],[250,300]]},
- shrug:{l:[[200,196],[150,214],[112,176]],r:[[200,196],[250,214],[288,176]]},
- palm:{l:[[200,196],[160,236],[192,262]],r:[[200,196],[258,178],[222,112]]}};
-const armD=(a,b,k)=>a.map((q,i)=>(i?'L':'M')+lerp(q[0],b[i][0],k).toFixed(1)+' '+lerp(q[1],b[i][1],k).toFixed(1)).join(' ');
-cue(.35,'pop',.7);typeCues(Q1,.4,1.15);cue(1.75,'thud',.8);cue(3.25,'whoosh',.9);
+<div id="h_vp" class="abs" style="left:220px;top:840px;width:560px;height:100px;border-radius:26px;background:rgba(34,31,27,.95);border:1px solid rgba(240,235,224,.14);display:flex;align-items:center;gap:20px;padding:0 18px 0 30px;box-shadow:0 30px 70px rgba(0,0,0,.55)">
+  <div id="h_bars" style="display:flex;gap:5px;align-items:center;height:64px;flex:1">${Array.from({length:NB},()=>'<div style="width:5px;border-radius:3px;background:var(--cream)"></div>').join('')}</div>
+  <div id="h_tm" style="font-size:28px;font-variant-numeric:tabular-nums;font-weight:500">0:00</div>
+  <div style="width:20px;height:20px;background:var(--cream);border-radius:4px"></div>
+  <div style="width:64px;height:64px;border-radius:18px;background:var(--cream);color:var(--ink);display:grid;place-items:center;font-size:34px;font-weight:700">↑</div>
+</div>`);
+const VO=window.VO_INFO,ENV=window.VO_ENV;
+const envAt=t=>{const i=Math.floor(t*100);return i>=0&&i<ENV.length?ENV[i]:0};
+cue(VO.q1[0],'file',1,'vo_q1.wav');cue(VO.q2[0],'file',1,'vo_q2.wav');cue(VO.q2[0],'thud',.5);cue(3.25,'whoosh',.9);
 function renderS0(t){
   const l=win(s0,t,0,3.45,{fin:.25});if(l<0)return;
-  if(L.kind==='h')s0.style.transform+=` translateX(${(W/2-L.cx)/(L.S/1000)}px)`;
-  // pose: shrug while asking, then hand to forehead on "Nothing works."
-  const k1=p(l,.3,.6,E.out),k2=p(l,1.65,1.95,E.back);
-  let la,ra;
-  if(l<1.65){la=armD(ARM.rest.l,ARM.shrug.l,k1);ra=armD(ARM.rest.r,ARM.shrug.r,k1)}
-  else{la=armD(ARM.shrug.l,ARM.palm.l,k2);ra=armD(ARM.shrug.r,ARM.palm.r,k2)}
-  $('h_la').setAttribute('d',la);$('h_ra').setAttribute('d',ra);
-  const shake=l>1.2&&l<1.65?Math.sin((l-1.2)*42)*7*(1-p(l,1.2,1.65,E.lin)):0;
-  const slump=p(l,1.7,2.1,E.out);
-  $('h_head').setAttribute('transform',`rotate(${shake+slump*-8} 200 150) translate(0 ${slump*6})`);
-  $('h_body').setAttribute('transform',`translate(0 ${slump*8+Math.sin(l*5)*1.5}) rotate(${slump*2} 200 410)`);
-  const talking=(l>.4&&l<1.2)||(l>1.7&&l<2.25);const mo=talking?2+Math.abs(Math.sin(l*26))*7:0;
-  $('h_m').setAttribute('d',talking?`M190 130 Q200 ${128-mo} 210 130 Q200 ${132+mo*1.4} 190 130`:'M188 136 Q200 126 212 136');
-  const br=p(l,.9,1.2);['h_b1','h_b2'].forEach((id,i)=>{$(id).setAttribute('opacity',br);$(id).setAttribute('transform',`rotate(${(i?-1:1)*br*10} ${i?208:192} 93)`)});
-  const blink=Math.abs(l-.95)<.05?.1:1;$('h_e1').setAttribute('ry',lerp(8,4,slump)*blink);$('h_e2').setAttribute('ry',lerp(8,4,slump)*blink);
-  $('h_puff').setAttribute('opacity',p(l,1.75,1.9)*(1-p(l,2.4,2.7)));
-  const b1=p(l,.3,.55,E.back);set($('h_q1'),{opacity:clamp((l-.3)*5),transform:`scale(${lerp(.6,1,b1)})`,transformOrigin:'10% 100%'});
-  $('h_q1').innerHTML=typed(Q1,l,.4,1.15)||'&nbsp;';
-  const b2=p(l,1.65,1.95,E.back);set($('h_q2'),{opacity:clamp((l-1.65)*5),transform:`scale(${lerp(.5,1,b2)}) rotate(${lerp(-8,-3,b2)}deg)`,transformOrigin:'10% 100%'});
-  const dk=p(l,.1,.5);set($('h_dash'),{opacity:dk,transform:`perspective(1200px) rotateY(${lerp(-30,-16,p(l,0,3.4,E.inOut))}deg) rotateX(8deg) translateY(${(1-dk)*40}px)`});
+  const k=p(l,0,3.45,E.inOut);
+  const jolt=l>VO.q2[0]?Math.sin((l-VO.q2[0])*40)*6*Math.exp(-(l-VO.q2[0])*6):0;
+  set($('h_dash'),{transform:`scale(1.24) translateZ(${lerp(-120,40,k)}px) rotateX(${lerp(20,10,k)}deg) rotateY(${lerp(-16,-6,k)}deg) rotateZ(${jolt*.3}deg) translateX(${jolt}px)`});
+  $('h_spend').textContent='$'+Math.round(lerp(0,1240,p(l,.2,2.6,E.out))).toLocaleString('en-US');
+  const zp=l>VO.q2[0]?1+.08*Math.exp(-(l-VO.q2[0])*7):1;$('h_zero').style.transform=`scale(${zp})`;$('h_zero').style.transformOrigin='0 100%';
+  const bars=$('h_bars').children;
+  for(let i=0;i<NB;i++){const e=envAt(l-(NB-1-i)*.03);bars[i].style.height=(6+58*Math.pow(e,.7))+'px';bars[i].style.opacity=e>.03?1:.35}
+  $('h_tm').textContent='0:0'+Math.min(9,Math.floor(Math.max(0,l-.1)));
+  const vp=p(l,.05,.35,E.back);set($('h_vp'),{opacity:clamp(l*5),transform:`translateY(${(1-vp)*40}px) scale(${lerp(.9,1,vp)*1.22})`});
 }
 
 /* ================= S1 ADS CLICK 3.35 - 5.0 ================= */
@@ -206,7 +200,7 @@ intro.innerHTML=`
 <div id="i_btn" class="abs" style="left:${ICX}px;top:${ICY}px;transform:translate(-50%,-50%)">
   <div style="padding:${30*U}px ${64*U}px;border-radius:999px;font-weight:700;font-size:${46*U}px;white-space:nowrap;background:var(--cream);color:var(--ink);box-shadow:0 0 ${80*U}px rgba(205,179,139,.5)">Get a free quote</div></div>
 <div id="i_ring" class="abs" style="left:${ICX}px;top:${ICY}px;width:${200*U}px;height:${200*U}px;border:${4*U}px solid var(--tan);border-radius:50%;opacity:0"></div>
-<div id="i_cur" class="abs" style="left:0;top:0;width:0;height:0;filter:drop-shadow(0 0 ${26*U}px rgba(205,179,139,.6))">${CUR3D(120*U,{layers:18})}</div>`;
+<div id="i_cur" class="abs" style="left:0;top:0;width:0;height:0;filter:drop-shadow(0 0 ${18*U}px rgba(230,238,255,.55))">${CURSOR(120*U,5)}</div>`;
 const tunnel=$('tunnel');
 const ST=[];{let s=11;const r=()=>(s=(s*16807)%2147483647)/2147483647;
  for(let i=0;i<34;i++){const d=document.createElement('div');d.className='abs';tunnel.appendChild(d);
@@ -227,13 +221,9 @@ function renderIntro(t){
   set(btn,{opacity:bi*(1-bo),transform:`translate(-50%,-50%) scale(${lerp(.6,1,bi)*(1-pr*.08)*lerp(1,1.6,bo)})`,filter:bo>0?`blur(${bo*20}px)`:'none'});
   btn.firstElementChild.style.background=l>.78?`color-mix(in srgb, var(--tan) ${Math.round(100*(1-p(l,.78,1.3)))}%, var(--cream))`:'var(--cream)';
   const rk=p(l,.78,1.3,E.out);set($('i_ring'),{opacity:(l>.78?1-rk:0),transform:`translate(-50%,-50%) scale(${lerp(.3,3,rk)})`});
-  const ci=p(l,0,.72,E.out5),co=p(l,1.15,1.7,E.in);
-  const cx=lerp(W*.6,ICX+30*U,ci),cy=lerp(H*.38,ICY+10*U,ci);
-  const sc=lerp(3.5,1,ci)*(1-pr*.16)*lerp(1,9,co);
-  const el=$('i_cur');
-  set(el,{transform:`translate(${cx}px,${cy}px) scale(${sc})`,opacity:Math.min(ci*4,1)*(1-co)});
-  // tumble in, settle into a 3/4 pose, dip forward on the click
-  tilt(el,lerp(60,24,ci)+pr*18,lerp(-70,-32,ci)+Math.sin(l*3)*4,lerp(-40,0,ci));
+  drawCursor($('i_cur'),q=>{const ci=p(q,0,.72,E.out5),co=p(q,1.15,1.7,E.in),pq=p(q,.76,.84,E.out)-p(q,.84,1.05,E.out);
+    return {x:lerp(W*.62,ICX+30*U,ci),y:lerp(H*.34,ICY+10*U,ci),s:lerp(3.6,1,ci)*(1-pq*.16)*lerp(1,9,co),
+      rx:lerp(68,38,ci)+pq*16,ry:lerp(-55,-16,ci)+Math.sin(q*3)*3,rz:lerp(-70,-10,ci),o:Math.min(ci*4,1)*(1-co)}},l);
 }
 
 /* ================= S2 DASHBOARD 4.85 - 7.05 ================= */
@@ -366,15 +356,15 @@ ${['Instagram','Facebook','Google'].map((n,i)=>`<div id="g_c${i}" style="width:8
  <div style="font-size:40px;font-weight:700">${n} lead</div>
  <div id="g_b${i}" style="margin-left:auto;font-size:32px;font-weight:700;color:var(--ink);background:var(--tan);padding:12px 26px;border-radius:999px">✓ Booked</div></div>`).join('')}
 </div>
-<div id="g_cur" class="abs" style="width:0;height:0">${CUR3D(64,{layers:12})}</div>`);
+<div id="g_cur" class="abs" style="left:0;top:0;width:0;height:0;filter:drop-shadow(0 0 10px rgba(230,238,255,.5))">${CURSOR(66,4)}</div>`);
 [0,1,2].forEach(i=>cue(T5+.15+i*.25,'tick',.9));cue(T5+1.0,'click',.9);cue(T5+1.55,'whoosh',1);
 function renderS5(t){
   const l=win(s5,t,T5,15.1,{fout:.25});if(l<0)return;
   s5.style.transform+=` rotateX(${lerp(14,4,p(l,0,1.7))}deg)`;
   [0,1,2].forEach(i=>{const a=.1+i*.25;const c=p(l,a,a+.35,E.back);set($('g_c'+i),{opacity:clamp((l-a)*6),transform:`translateY(${(1-c)*60}px) scale(${lerp(.9,1,c)})`})});
-  const cm=p(l,.45,.95,E.inOut),pr=p(l,.96,1.02)-p(l,1.02,1.2);
-  const el=$('g_cur');set(el,{left:lerp(980,820,cm)+'px',top:lerp(900,560,cm)+'px',opacity:clamp((l-.4)*5),transform:`scale(${1-pr*.15})`});
-  tilt(el,22+pr*20+Math.sin(cm*Math.PI)*10,-32,lerp(-10,0,cm));
+  const pr=p(l,.96,1.02)-p(l,1.02,1.2);
+  drawCursor($('g_cur'),q=>{const cm=p(q,.45,.95,E.inOut),pq=p(q,.96,1.02)-p(q,1.02,1.2);
+    return {x:lerp(1000,820,cm),y:lerp(960,560,cm),s:1-pq*.15,rx:36+pq*18,ry:-18,rz:lerp(-25,-8,cm),o:clamp((q-.4)*5)}},l);
   $('g_b2').style.boxShadow=l>1.0?`0 0 ${lerp(50,10,p(l,1,1.5))}px rgba(205,179,139,.9)`:'none';
 }
 

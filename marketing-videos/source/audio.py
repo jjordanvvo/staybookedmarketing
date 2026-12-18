@@ -77,7 +77,14 @@ def s_boom():
 
 GEN = {'key': (s_key, .3), 'click': (s_click, .5), 'pop': (s_pop, .55), 'tick': (s_tick, .35), 'send': (s_send, .45),
        'whoosh': (s_whoosh, .45), 'thud': (s_thud, .5), 'chime': (s_chime, .2), 'boom': (s_boom, .3)}
+def load_file(src):
+    with wave.open(os.path.join(_kd, src)) as w:
+        sr = w.getframerate(); x = np.frombuffer(w.readframes(w.getnframes()), np.int16).reshape(-1, w.getnchannels()).mean(1) / 32768
+    return x if sr == SR else np.interp(np.arange(int(len(x) * SR / sr)) / SR, np.arange(len(x)) / sr, x)
+vo = np.zeros(N); vo_spans = []
 for c in cues:
+    if c['type'] == 'file':
+        x = load_file(c['src']); add(vo, x, c['t'], c['v']); vo_spans.append((c['t'], c['t'] + len(x) / SR)); continue
     fn, g = GEN[c['type']]
     add(sfx, fn(), c['t'], g * c['v'] * (0.8 + 0.4 * rng.random() if c['type'] == 'key' else 1))
 
@@ -99,7 +106,13 @@ if len(sys.argv) > 3:
     fo = int(0.35 * SR); seg[-fo:] *= np.linspace(1, 0, fo) ** 2
     bed = np.zeros(N); bed[:min(N, len(seg))] = seg[:N]
     sfx_rms = np.sqrt((sfx ** 2).mean()); bed_rms = np.sqrt((bed[bed != 0] ** 2).mean())
-    mixd = bed * (1.6 * sfx_rms / bed_rms) + sfx * 0.75
+    # duck the music under the voice
+    duck = np.ones(N); tt = np.arange(N) / SR
+    for a0, a1 in vo_spans:
+        duck = np.minimum(duck, 1 - 0.7 * np.clip(np.minimum((tt - (a0 - .15)) / .12, ((a1 + .25) - tt) / .2), 0, 1))
+    mixd = bed * duck * (1.6 * sfx_rms / bed_rms) + sfx * 0.75
+vo_rms = np.sqrt((vo[vo != 0] ** 2).mean()) if vo.any() else 1
+mixd = mixd + vo * (np.sqrt((mixd ** 2).mean()) * 3.2 / vo_rms)
 # fade in/out
 fi = int(0.05 * SR); mixd[:fi] *= np.linspace(0, 1, fi)
 fo = int(0.6 * SR); mixd[-fo:] *= np.linspace(1, 0, fo) ** 2
