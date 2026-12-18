@@ -66,24 +66,20 @@ const hex=h=>[1,3,5].map(i=>parseInt(h.slice(i,i+2),16));
 const mix=(a,b,k)=>{const A=hex(a),B=hex(b);return `rgb(${A.map((v,i)=>Math.round(lerp(v,B[i],k))).join(',')})`};
 
 /* ---------- 3D cursor: chrome outline arrow with a dark glass middle, like the reference ---------- */
-const CP='M0 0 L0 35 L9 27 L15.5 41 L22 38 L15.5 24.5 L27.5 24.5 Z';
+const CP='M1 1 L1 33 L9.5 25.5 L15.2 38.6 L21 36.1 L15.4 23.4 L26.5 23.4 Z';
 let cId=0;
-function CUR3D(w,{depth=.16,layers=14}={}){
+function CUR3D(w,{depth=.2,layers=14}={}){
   const n=cId++,h=w*48/34,d=w*depth;
   let s=`<div class="c3" style="width:${w}px;height:${h}px">`;
-  // soft contact shadow under the arrow
-  s+=`<div style="transform:translateZ(${-d*2.6}px) translate(${w*.08}px,${w*.14}px);filter:blur(${w*.08}px);opacity:.55"><svg viewBox="-3 -3 34 48"><path d="${CP}" fill="#000" stroke="#000" stroke-width="3" stroke-linejoin="round"/></svg></div>`;
-  // rim extrusion: stroke-only layers, bright near the face, darker toward the back
-  for(let i=layers;i>=1;i--){const k=i/layers,c=mix('#c9ced6','#2c3036',Math.pow(k,.7));
-    s+=`<div style="transform:translateZ(${-d*k}px)"><svg viewBox="-3 -3 34 48"><path d="${CP}" fill="none" stroke="${c}" stroke-width="3.4" stroke-linejoin="round"/></svg></div>`}
-  // face: dark glass fill, chrome rim, specular streaks
-  s+=`<div style="transform:translateZ(.5px)"><svg viewBox="-3 -3 34 48"><defs>
-    <linearGradient id="cr${n}" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#ffffff"/><stop offset=".28" stop-color="#e9edf2"/><stop offset=".45" stop-color="#8e96a1"/><stop offset=".62" stop-color="#ffffff"/><stop offset=".8" stop-color="#b9c0c9"/><stop offset="1" stop-color="#f4f6f8"/></linearGradient>
-    <linearGradient id="gl${n}" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#2a2d33" stop-opacity=".75"/><stop offset="1" stop-color="#0c0d10" stop-opacity=".55"/></linearGradient></defs>
-    <path d="${CP}" fill="url(#gl${n})" stroke="url(#cr${n})" stroke-width="3.4" stroke-linejoin="round"/>
-    <path d="${CP}" fill="none" stroke="#fff" stroke-width=".7" stroke-linejoin="round" opacity=".9"/>
-    <path d="M1.2 4 L1.2 30" stroke="#fff" stroke-width="1.3" stroke-linecap="round" opacity=".95"/>
-    <path d="M17 26 L25 26" stroke="#fff" stroke-width="1" stroke-linecap="round" opacity=".7"/></svg></div></div>`;
+  s+=`<div style="transform:translateZ(${-d*2.4}px) translate(${w*.06}px,${w*.12}px);filter:blur(${w*.07}px);opacity:.6"><svg viewBox="-3 -3 34 48"><path d="${CP}" fill="#000" stroke="#000" stroke-width="3" stroke-linejoin="round"/></svg></div>`;
+  for(let i=layers;i>=1;i--){const k=i/layers,c=mix('#e6cf9f','#4a3519',Math.pow(k,.65));
+    s+=`<div style="transform:translateZ(${-d*k}px)"><svg viewBox="-3 -3 34 48"><path d="${CP}" fill="${c}" stroke="${c}" stroke-width="2.6" stroke-linejoin="round"/></svg></div>`}
+  s+=`<div style="transform:translateZ(.6px)"><svg viewBox="-3 -3 34 48"><defs>
+    <linearGradient id="pf${n}" x1="0" y1="0" x2=".8" y2="1"><stop offset="0" stop-color="#ffffff"/><stop offset=".45" stop-color="#f6efe2"/><stop offset="1" stop-color="#dcc6a0"/></linearGradient>
+    <linearGradient id="pr${n}" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#fff3da"/><stop offset=".5" stop-color="#CDB38B"/><stop offset="1" stop-color="#8a6a3c"/></linearGradient></defs>
+    <path d="${CP}" fill="url(#pf${n})" stroke="url(#pr${n})" stroke-width="2.6" stroke-linejoin="round"/>
+    <path d="M3.2 6 L3.2 27" stroke="#fff" stroke-width="1.5" stroke-linecap="round" opacity=".95"/>
+    <path d="M5 7 L19 20" stroke="#fff" stroke-width="3.2" stroke-linecap="round" opacity=".35"/></svg></div></div>`;
   return s;
 }
 function tiltC(c,rx,ry,rz){if(c)c.style.transform=`perspective(${c.offsetWidth*6}px) rotateX(${rx}deg) rotateY(${ry}deg) rotateZ(${rz}deg)`}
@@ -192,9 +188,9 @@ function TILE3D(kind,w){
 function poseTile(host,rx,ry,rz){const t=host.querySelector('.t3');t.style.transform=`rotateX(${rx}deg) rotateY(${ry}deg) rotateZ(${rz}deg)`;
   host.querySelector('.sw').style.transform=`translate(${(-ry*1.3-rx*.6)}%,${(-rx*.8)}%)`}
 const TILES=[ // home position (1000 space), depth, phase
-  {k:'ig',  x:120,y:120,z:160, w:190,ph:0},
-  {k:'meta',x:140,y:770,z:120,w:190,ph:1.7},
-  {k:'g',   x:820,y:840,z:220, w:185,ph:3.1},
+  {k:'ig',  rx:470,ry:430,rz:380,cy:440,w:190,ph:0},
+  {k:'meta',rx:470,ry:430,rz:380,cy:440,w:190,ph:1.0},
+  {k:'g',   rx:470,ry:430,rz:380,cy:440,w:185,ph:2.0},
 ];
 const s0=mk(`
 <div id="h_dash" class="panel" style="left:150px;top:180px;width:700px;padding:40px 48px;z-index:2">
@@ -210,23 +206,23 @@ const s0=mk(`
 ${TILES.map((T,i)=>`<div id="h_t${i}" class="abs" style="left:0;top:0;width:0;height:0">${TILE3D(T.k,T.w)}</div>`).join('')}`);
 const VO=window.VO_INFO;
 cue(VO.q1[0],'file',1,'vo_q1.wav');cue(VO.q2[0],'file',1,'vo_q2.wav');cue(VO.q2[0],'thud',.6);
-cue(3.05-1.49,'sfx',.45,'sfx_build2.wav');cue(3.05-.12,'sfx',.9,'sfx_flash.wav');
 function renderS0(t){
   const l=win(s0,t,0,3.15,{fin:.25,fout:.22});if(l<0)return;
   const k=p(l,0,3.15,E.inOut),q2=VO.q2[0];
-  const jolt=l>q2?Math.sin((l-q2)*40)*7*Math.exp(-(l-q2)*6):0;
+  const jolt=0;
   set($('h_dash'),{transform:`scale(1.2) translateZ(${lerp(-260,80,k)}px) rotateX(${lerp(26,6,k)}deg) rotateY(${lerp(-26,10,k)}deg) rotateZ(${lerp(-4,2,k)+jolt*.3}deg) translateX(${jolt}px)`});
   $('h_spend').textContent='$'+Math.round(lerp(0,1240,p(l,.1,2.5,E.out))).toLocaleString('en-US');
   const zp=l>q2?1+.1*Math.exp(-(l-q2)*7):1;$('h_zero').style.transform=`scale(${zp})`;$('h_zero').style.transformOrigin='0 100%';
   TILES.forEach((T,i)=>{
-    const a=.1+i*.14,fin=p(l,a,a+.55,E.out5),fout=p(l,2.85,3.15,E.in);
-    const fl=l>q2?Math.exp(-(l-q2)*5):0; // flinch on "Nothing. Works!"
-    const x=T.x+Math.sin(l*1.6+T.ph)*18+(1-fin)*(T.x-500)*1.6+fout*(T.x-500)*1.2+Math.sin((l-q2)*30)*14*fl;
-    const y=T.y+Math.cos(l*1.3+T.ph)*22+(1-fin)*(T.y-500)*1.2+fout*(T.y-500)*1.2;
-    const z=T.z+(1-fin)*-1400+fout*900;
+    // each tile orbits around the dashboard card, passing in front of and behind it
+    const a=.1+i*.14,fin=p(l,a,a+.6,E.out5),fout=p(l,2.85,3.15,E.in);
+    const ang=T.ph*2.094+l*1.0-(1-fin)*1.4, R=1+(1-fin)*1.3+fout*1.6;
+    const x=500+Math.cos(ang)*T.rx*R;
+    const y=T.cy+Math.sin(ang)*T.ry*R+Math.sin(l*2+T.ph)*14;
+    const z=Math.sin(ang)*T.rz+(1-fin)*-1400+fout*900;
     const el=$('h_t'+i);el.style.zIndex=z>0?3:1;
     set(el,{transform:`translate3d(${x}px,${y}px,${z}px)`,opacity:clamp((l-a)*5)*(1-fout*.6)});
-    poseTile(el,Math.sin(l*1.1+T.ph)*22+18,Math.sin(l*.9+T.ph*2)*35-20+(1-fin)*180+fl*25,Math.sin(l*.7+T.ph)*10);
+    poseTile(el,Math.sin(l*1.1+T.ph)*18+14,Math.sin(ang)*-38-12+(1-fin)*180,Math.sin(l*.7+T.ph)*10);
   });
 }
 
@@ -235,14 +231,14 @@ const intro=$('intro');const T1=3.05;
 const ICX=L.kind==='h'?L.cx:W/2, ICY=L.kind==='v'?H*0.5:L.kind==='sq'?H*0.6:H/2;
 intro.innerHTML=`
 <div id="i_btn" class="abs" style="left:${ICX}px;top:${ICY}px;transform:translate(-50%,-50%)">
-  <div style="padding:${30*U}px ${64*U}px;border-radius:999px;font-weight:700;font-size:${46*U}px;white-space:nowrap;background:var(--cream);color:var(--ink);box-shadow:0 0 ${80*U}px rgba(205,179,139,.5)">Get a free quote</div></div>
+  <div style="padding:${30*U}px ${64*U}px;border-radius:999px;font-weight:700;font-size:${46*U}px;white-space:nowrap;background:var(--cream);color:var(--ink);box-shadow:0 0 ${80*U}px rgba(205,179,139,.5)">Book a free quote</div></div>
 <div id="i_ring" class="abs" style="left:${ICX}px;top:${ICY}px;width:${200*U}px;height:${200*U}px;border:${4*U}px solid var(--tan);border-radius:50%;opacity:0"></div>
-<div id="i_cur" class="abs" style="left:0;top:0;width:0;height:0;filter:drop-shadow(0 0 ${18*U}px rgba(230,238,255,.55))">${CURSOR(120*U,5)}</div>`;
+<div id="i_cur" class="abs" style="left:0;top:0;width:0;height:0;filter:drop-shadow(0 0 ${14*U}px rgba(205,179,139,.75))">${CURSOR(58*U,5)}</div>`;
 const tunnel=$('tunnel');
 const ST=[];{let s=11;const r=()=>(s=(s*16807)%2147483647)/2147483647;
  for(let i=0;i<34;i++){const d=document.createElement('div');d.className='abs';tunnel.appendChild(d);
   ST.push({d,a:r()*Math.PI*2,sp:.35+r()*.45,off:r(),c:['rgba(205,179,139,','rgba(240,235,224,','rgba(130,104,63,'][i%3],w:3+r()*7});}}
-cue(T1+.91,'click',1);cue(T1+.93,'pop',.5);cue(T1+.91,'key',.8);cue(4.87-.10,'sfx',.8,'sfx_jet1.wav');
+cue(T1+.91,'click',1);cue(T1+.93,'pop',.5);cue(T1+.91,'key',.8);
 function renderIntro(t){
   const l=(t-T1)*(.78/.91);
   if(l<0||l>1.75){intro.style.display='none';tunnel.style.display='none';return}
@@ -258,9 +254,14 @@ function renderIntro(t){
   set(btn,{opacity:bi*(1-bo),transform:`translate(-50%,-50%) scale(${lerp(.6,1,bi)*(1-pr*.08)*lerp(1,1.6,bo)})`,filter:bo>0?`blur(${bo*20}px)`:'none'});
   btn.firstElementChild.style.background=l>.78?`color-mix(in srgb, var(--tan) ${Math.round(100*(1-p(l,.78,1.3)))}%, var(--cream))`:'var(--cream)';
   const rk=p(l,.78,1.3,E.out);set($('i_ring'),{opacity:(l>.78?1-rk:0),transform:`translate(-50%,-50%) scale(${lerp(.3,3,rk)})`});
-  drawCursor($('i_cur'),q=>{const ci=p(q,0,.72,E.out5),co=p(q,1.15,1.7,E.in),pq=p(q,.76,.84,E.out)-p(q,.84,1.05,E.out);
-    return {x:lerp(W*.62,ICX+30*U,ci),y:lerp(H*.34,ICY+10*U,ci),s:lerp(3.6,1,ci)*(1-pq*.16)*lerp(1,9,co),
-      rx:lerp(68,38,ci)+pq*16,ry:lerp(-55,-16,ci)+Math.sin(q*3)*3,rz:lerp(-70,-10,ci),o:Math.min(ci*4,1)*(1-co)}},l);
+  const curAt=q=>{const ci=p(q,0,.74,E.inOut),co=p(q,1.15,1.7,E.in),pq=p(q,.76,.84,E.out)-p(q,.84,1.05,E.out);
+    return {x:lerp(ICX+260*U,ICX+40*U,ci)+Math.sin(q*5)*6*U*(1-ci),y:lerp(ICY-300*U,ICY+18*U,ci)+Math.cos(q*4)*5*U*(1-ci),s:(1-pq*.18)*lerp(1,4,co),
+      rx:lerp(40,30,ci)+pq*18,ry:lerp(-30,-14,ci)+Math.sin(q*3)*4,rz:lerp(-24,-8,ci),o:clamp(q*8)*(1-co)}};
+  drawCursor($('i_cur'),curAt,l);
+  // camera: locked tight on the cursor, then pulls out to frame the button as it clicks
+  const zc=p(l,.08,.82,E.inOut),c0=curAt(l),zoom=lerp(3.6,1,zc);
+  const fx=lerp(c0.x+20*U,ICX,zc),fy=lerp(c0.y+20*U,ICY,zc);
+  intro.style.transformOrigin='0 0';intro.style.transform=`translate(${W/2}px,${H/2}px) scale(${zoom}) translate(${-fx}px,${-fy}px)`;
 }
 
 const ANNS=`background:#1a1815;border:2px solid var(--tan);color:var(--cream);border-radius:14px;padding:10px 18px;white-space:nowrap;box-shadow:0 18px 40px rgba(0,0,0,.5);transform-origin:50% 50%`;
@@ -299,8 +300,7 @@ const s2=mk(`
   </div>
 </div>`);
 {const d=RC.map((q,i)=>(i?'L':'M')+q[0].toFixed(1)+' '+q[1].toFixed(1)).join(' ');$('m_line').setAttribute('d',d);$('m_area').setAttribute('d',d+` L${CHW} ${CHH} L0 ${CHH} Z`)}
-cue(T2+.1,'sfx',.5,'sfx_build2.wav');cue(T2+.91-.12,'sfx',.9,'sfx_flash.wav');cue(T2+.91,'boom',.55);
-MT.forEach(x=>cue(T2+x-.18,'sfx',.55,'sfx_beep.wav'));cue(T2E-.15,'sfx',.8,'sfx_jet2.wav');
+MT.forEach(x=>cue(T2+x-.18,'sfx',.55,'sfx_beep.wav'));
 const lineAt=l=>{const ts=[1.2,...MT,3.0],fs=[0,...MS.map(m=>m.f),1];if(l<=ts[0])return 0;for(let i=1;i<ts.length;i++)if(l<=ts[i])return lerp(fs[i-1],fs[i],E.inOut((l-ts[i-1])/(ts[i]-ts[i-1])));return 1};
 function renderS2(t){
   const l=win(s2,t,T2,T2E);if(l<0)return;
@@ -344,7 +344,7 @@ const s3=mk(`
       <div id="r_send" style="margin-left:auto;width:54px;height:54px;border-radius:50%;background:var(--cream);color:var(--ink);display:grid;place-items:center;font-size:30px;font-weight:700">↑</div></div></div>
   <div id="r_pill" class="cpill">${PILL('StayBooked')}</div>
 </div>`);
-cue(T3+.12,'pop',.6);typeCues(M2,T3+.3,T3+1.25);cue(T3+1.36,'send',1);cue(T3+1.82,'pop',.7);cue(T3+2.27,'pop',.6);cue(T4-.11,'sfx',.8,'sfx_jet3.wav');
+cue(T3+.12,'pop',.6);typeCues(M2,T3+.3,T3+1.25);cue(T3+1.36,'send',1);cue(T3+1.82,'pop',.7);cue(T3+2.27,'pop',.6);
 function renderS3(t){
   const l=win(s3,t,T3,10.6+SH);if(l<0)return;
   const k=p(l,0,3.9,E.inOut);
@@ -386,7 +386,7 @@ const s4=mk(`
     <div style="font-weight:700;font-size:22px">Sarah M.</div><div style="font-size:17px;font-weight:500">AC repair · 10:00</div></div>
   <div id="c_pill" class="cpill">${PILL('StayBooked')}</div>
 </div>`);
-cue(T4+1.19,'chime',1);cue(T4+1.19,'key',.9);[1.65,2.1,2.56].forEach(x=>cue(T4+x,'tick',.7));cue(T5-.15,'sfx',.8,'sfx_jet4.wav');
+cue(T4+1.19,'chime',1);cue(T4+1.19,'key',.9);[1.65,2.1,2.56].forEach(x=>cue(T4+x,'tick',.7));
 const pathLen={};
 function renderS4(t){
   const l=win(s4,t,T4,13.45+SH);if(l<0)return;
@@ -415,8 +415,8 @@ ${['Instagram','Facebook','Google'].map((n,i)=>`<div id="g_c${i}" style="width:8
  <div style="font-size:40px;font-weight:700">${n} lead</div>
  <div id="g_b${i}" style="margin-left:auto;font-size:32px;font-weight:700;color:var(--ink);background:var(--tan);padding:12px 26px;border-radius:999px">✓ Booked</div></div>`).join('')}
 </div>
-<div id="g_cur" class="abs" style="left:0;top:0;width:0;height:0;filter:drop-shadow(0 0 10px rgba(230,238,255,.5))">${CURSOR(66,4)}</div>`);
-[0,1,2].forEach(i=>cue(T5+.16+i*.228,'tick',.9));cue(T5+1.07,'click',.9);cue(T5+1.07,'key',.8);cue(TE+.35-1.72,'sfx',.6,'sfx_build1.wav');cue(TE+.35-.12,'sfx',.9,'sfx_flash.wav');
+<div id="g_cur" class="abs" style="left:0;top:0;width:0;height:0;filter:drop-shadow(0 0 10px rgba(205,179,139,.75))">${CURSOR(50,4)}</div>`);
+[0,1,2].forEach(i=>cue(T5+.16+i*.228,'tick',.9));cue(T5+1.07,'click',.9);cue(T5+1.07,'key',.8);
 function renderS5(t){
   const l=win(s5,t,T5,15.1+SH,{fout:.25});if(l<0)return;
   s5.style.transform+=` rotateX(${lerp(14,4,p(l,0,1.7))}deg)`;
