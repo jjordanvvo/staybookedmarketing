@@ -18,9 +18,9 @@ body{font-family:'DM Sans',sans-serif;color:var(--cream);-webkit-font-smoothing:
 .panel{position:absolute;background:linear-gradient(180deg,var(--panel2),var(--panel));border:1px solid rgba(240,235,224,.1);border-radius:28px;box-shadow:0 60px 140px rgba(0,0,0,.6),0 0 0 1px rgba(0,0,0,.4) inset;transform-origin:50% 50%;overflow:hidden}
 .mut{color:var(--muted)}
 .chip{display:inline-flex;align-items:center;gap:10px;border-radius:999px;padding:10px 20px;font-weight:500}
-#cap{position:absolute;font-family:'Serif';line-height:1.04;letter-spacing:-.01em;color:var(--cream)}
+#cap{position:absolute;font-family:'Serif';line-height:1.04;letter-spacing:-.01em;color:var(--cream);text-shadow:0 0 18px rgba(240,235,224,.38),0 0 42px rgba(205,179,139,.22)}
 #cap .w{display:inline-block;white-space:pre}
-#cap em{color:var(--tan);font-style:italic}
+#cap em{color:var(--tan);font-style:italic;text-shadow:0 0 16px rgba(205,179,139,.75),0 0 40px rgba(205,179,139,.4)}
 .cpill{position:absolute;width:0;height:0}
 .cpill .lab{position:absolute;left:30px;top:30px;white-space:nowrap;background:linear-gradient(180deg,#e6d2ae,var(--tan));color:var(--ink);font-weight:700;font-size:26px;padding:8px 20px;border-radius:999px;box-shadow:0 0 30px rgba(205,179,139,.55),0 8px 20px rgba(0,0,0,.4)}
 .grain{position:absolute;inset:-50%;opacity:.07;mix-blend-mode:overlay;pointer-events:none}
@@ -172,6 +172,8 @@ function TILE3D(kind,w){
     meta:'linear-gradient(165deg,#ffffff 0%,#f3f5f8 55%,#e3e7ee 100%)',g:'linear-gradient(165deg,#ffffff 0%,#f3f5f8 55%,#e3e7ee 100%)'}[kind];
   let s=`<div class="t3" style="position:absolute;left:${-w/2}px;top:${-w/2}px;width:${w}px;height:${w}px;transform-style:preserve-3d">`;
   s+=`<div style="position:absolute;inset:0;border-radius:${rad}px;background:#000;opacity:.55;filter:blur(${w*.12}px);transform:translateZ(${-d*2.2}px) translate(${w*.07}px,${w*.14}px) scale(.95)"></div>`;
+  const glow={ig:'rgba(232,64,150,.85)',meta:'rgba(40,140,255,.8)',g:'rgba(255,255,255,.6)'}[kind];
+  s+=`<div style="position:absolute;inset:0;border-radius:${rad}px;background:${glow};filter:blur(${w*.16}px);transform:translateZ(${-d*1.1}px) scale(1.12);opacity:.7"></div>`;
   for(let i=layers;i>=1;i--){const k=i/layers;
     const bev=k<.22?1-.045*Math.pow(1-k/.22,2):k>.85?1-.03*Math.pow((k-.85)/.15,2):1; // rounded front and back edges
     const c=mix(side[0],side[1],Math.pow(k,.8));
