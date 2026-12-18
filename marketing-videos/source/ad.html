@@ -45,9 +45,9 @@ body{font-family:'DM Sans',sans-serif;color:var(--cream);-webkit-font-smoothing:
 <script>
 const Q=new URLSearchParams(location.search);
 const W=+Q.get('w')||1080,H=+Q.get('h')||1920;
-const B=.4553,SEG=5*B,HK=3.05; // beat length, one 6-beat segment, end of the hook
-const TM=HK,TG=HK+SEG,TI=HK+2*SEG,T3=HK+3*SEG,TC=HK+4*SEG,T4=TC+.91-1.19,TE=HK+5*SEG-.35; // logo lands at TE+.35 on the drop
-const DUR=17.28;
+const B=.4553,SEG=6*B,HK=3.05; // beat length, one 6-beat segment, end of the hook
+const TM=HK,TG=HK+SEG,TI=HK+2*SEG,T3=HK+3*SEG,TC=HK+4*SEG,T4=TC+.175,TE=HK+5*SEG-.35; // logo lands at TE+.35 on the drop
+const DUR=19.56;
 const R=W/H;
 const L=R<0.7?{kind:'v',S:1000,cx:540,cy:960,cap:{x:80,y:200,w:920,align:'center',size:86}}
  :R<1.3?{kind:'sq',S:700,cx:540,cy:640,cap:{x:110,y:62,w:860,align:'center',size:64}}
@@ -208,10 +208,11 @@ function renderS0(t){
   const l=win(s0,t,0,3.15,{fin:.25,fout:.22});if(l<0)return;
   const k=p(l,0,3.15,E.inOut),q2=VO.q2[0];
   const jolt=0;
-  set($('h_dash'),{transform:`scale(1.2) translateZ(${lerp(-420,120,k)}px) rotateX(${lerp(34,4,k)}deg) rotateY(${lerp(-36,14,k)}deg) rotateZ(${lerp(-4,2,k)+jolt*.3}deg) translateX(${jolt}px)`});
+  set($('h_dash'),{transform:`scale(1.4) translateZ(${lerp(-420,120,k)}px) rotateX(${lerp(34,4,k)}deg) rotateY(${lerp(-36,14,k)}deg) rotateZ(${lerp(-4,2,k)+jolt*.3}deg) translateX(${jolt}px)`});
   $('h_spend').textContent='$'+Math.round(lerp(0,1240,p(l,.1,2.5,E.out))).toLocaleString('en-US');
   const zp=l>q2?1+.1*Math.exp(-(l-q2)*7):1;$('h_zero').style.transform=`scale(${zp})`;$('h_zero').style.transformOrigin='0 100%';
-  TILES.forEach((T,i)=>{
+  TILES.forEach((T,i)=>{$('h_t'+i).style.display='none';});
+  if(0)TILES.forEach((T,i)=>{
     // each tile has its own path, speed and spin, so they never move in sync
     const a=[.05,.22,.12][i],fin=p(l,a,a+.45,E.out5),fout=p(l,[2.78,2.9,2.72][i],3.12,E.in);
     let x,y,z,rx,ry,rz;
@@ -235,7 +236,7 @@ function renderS0(t){
 
 const ANNS=`background:#1a1815;border:2px solid var(--tan);color:var(--cream);border-radius:14px;padding:10px 18px;white-space:nowrap;box-shadow:0 18px 40px rgba(0,0,0,.5);transform-origin:50% 50%`;
 /* ================= PLATFORM SCENES: dive into the 3D logo, results timeline (Meta, Google, Instagram) ================= */
-const CHW=840,CHH=300,MT=[.91,1.365,1.82]; // milestone beats (local time)
+const CHW=840,CHH=300,MT=[1.365,1.82,2.275]; // milestone beats (local time)
 const fmt0=v=>Math.round(v).toLocaleString('en-US');
 const PLATS=[
  {k:'meta',T0:TM,title:'Meta ads',sub:'Results',seed:9,from:[0,0,-1300],spin:[55,-300,-25],
@@ -276,26 +277,27 @@ PLATS.forEach((P,pi)=>{
 </div>`);
   const d=RC.map((q,i)=>(i?'L':'M')+q[0].toFixed(1)+' '+q[1].toFixed(1)).join(' ');$(pf+'_line').setAttribute('d',d);$(pf+'_area').setAttribute('d',d+` L${CHW} ${CHH} L0 ${CHH} Z`);
   MT.forEach(x=>cue(P.T0+x-.18,'sfx',.55,'sfx_beep.wav'));
-  const lineAt=l=>{const ts=[.5,...MT,2.1],fs=[0,...P.ms.map(m=>m.f),1];if(l<=ts[0])return 0;for(let i=1;i<ts.length;i++)if(l<=ts[i])return lerp(fs[i-1],fs[i],E.inOut((l-ts[i-1])/(ts[i]-ts[i-1])));return 1};
+  const lineAt=l=>{const ts=[1.0,...MT,2.6],fs=[0,...P.ms.map(m=>m.f),1];if(l<=ts[0])return 0;for(let i=1;i<ts.length;i++)if(l<=ts[i])return lerp(fs[i-1],fs[i],E.inOut((l-ts[i-1])/(ts[i]-ts[i-1])));return 1};
   P.render=t=>{
     const l=win(P.scene,t,P.T0,P.T0+SEG+.12);if(l<0)return;
     // the 3D logo flies in, then the camera dives through it on the next beat
-    const ti=p(l,0,.32,E.out5),dive=p(l,.2,.47,t=>t*t);
+    const ti=p(l,0,.36,E.out5),dive=p(l,.64,.92,t=>t*t);
+    const fl=1-p(l,.48,.66,E.inOut),fx=Math.sin(l*3.4+pi)*150*fl,fy=Math.sin(l*4.6+pi*2)*70*fl,fz=Math.cos(l*3.4+pi)*160*fl;
     const sc=Math.exp(dive*Math.log(32)),sc3=Math.min(sc,2.2),sc2=sc/sc3; // 3D push-in capped, rest of the zoom is flat
-    const tz=lerp(P.from[2],0,ti)+2400*(1-1/sc3);
-    const mt=$(pf+'_tile');mt.style.display=l<.52?'block':'none';
-    set(mt,{transform:`translate3d(${500+P.from[0]*(1-ti)}px,${500+P.from[1]*(1-ti)+Math.sin(l*2.4)*14}px,${tz}px) scale(${sc2})`,opacity:clamp(l*8)*(1-p(l,.44,.52))});
+    const tz=lerp(P.from[2],0,ti)+fz+2400*(1-1/sc3);
+    const mt=$(pf+'_tile');mt.style.display=l<.97?'block':'none';
+    set(mt,{transform:`translate3d(${500+P.from[0]*(1-ti)+fx}px,${500+P.from[1]*(1-ti)+fy}px,${tz}px) scale(${sc2})`,opacity:clamp(l*8)*(1-p(l,.89,.97))});
     mt.querySelectorAll('.tg').forEach(g=>{if(!g.dataset.o)g.dataset.o=g.style.opacity;const f=1-clamp(dive/.3);g.style.display=f<=0?'none':'block';g.style.opacity=g.dataset.o*f});
     mt.querySelectorAll('.ex').forEach(g=>g.style.display=dive>.4?'none':'block');
-    poseTile(mt,lerp(P.spin[0],8,ti)+Math.sin(l*2)*5-dive*8,lerp(P.spin[1],-14,ti)+Math.sin(l*1.6)*7+dive*14,lerp(P.spin[2],-4,ti));
+    poseTile(mt,lerp(P.spin[0],8,ti)+Math.cos(l*2.9+pi)*14*fl+Math.sin(l*2)*4-dive*8,lerp(P.spin[1],-14,ti)+Math.sin(l*3.4+pi)*-30*fl+Math.sin(l*1.6)*6+dive*14,lerp(P.spin[2],-4,ti)+Math.sin(l*2.3)*8*fl);
     // the results panel opens up from inside the logo
-    const pi2=p(l,.42,.72,E.out5),k=p(l,.42,SEG,E.inOut);
-    const mp=$(pf+'_p');mp.style.display=l>.4?'block':'none';
+    const pi2=p(l,.88,1.2,E.out5),k=p(l,.88,SEG,E.inOut);
+    const mp=$(pf+'_p');mp.style.display=l>.86?'block':'none';
     set(mp,{opacity:pi2,filter:pi2<.99?`blur(${(1-pi2)*18}px)`:'none',transform:`translateZ(${lerp(-60,170,k)+(1-pi2)*600}px) rotateX(${lerp(26,4,k)}deg) rotateY(${lerp(pi%2?26:-26,pi%2?-6:6,k)}deg) rotateZ(${lerp(pi%2?4:-4,pi%2?-1.5:1.5,k)}deg)`});
-    const c=p(l,.5,1.95,E.out);
+    const c=p(l,1.0,2.45,E.out);
     P.stats.forEach((st,i)=>$(pf+'_s'+i).textContent=st[3](lerp(st[1],st[2],c)));
     const lf=lineAt(l);$(pf+'_clip').setAttribute('width',lf*CHW+10);
-    const dot=$(pf+'_dot');dot.setAttribute('cx',lf*CHW);dot.setAttribute('cy',rcY(lf));dot.style.opacity=l>.5&&lf<.995?1:0;
+    const dot=$(pf+'_dot');dot.setAttribute('cx',lf*CHW);dot.setAttribute('cy',rcY(lf));dot.style.opacity=l>1.0&&lf<.995?1:0;
     P.ms.forEach((m,i)=>{const a=MT[i],dk=p(l,a-.04,a+.25,E.back),lk=p(l,a+.02,a+.34,E.back);
       $(pf+'_d'+i).style.transform=`scale(${dk})`;$(pf+'_d'+i).style.opacity=dk>0?1:0;
       set($(pf+'_l'+i),{opacity:clamp((l-a-.02)*6)});$(pf+'_l'+i).firstElementChild.style.transform=`translateY(${(1-lk)*24}px) scale(${lerp(.75,1,lk)})`;});
@@ -410,9 +412,9 @@ function renderEnd(t){
   $('e_u').innerHTML=typed(URL_TXT,l,1.65,2.35)+(l>1.6&&(l<2.35||caretOn(l))?'<span class="typing-caret" style="background:#141414"></span>':'');
 }
 
-const HITS=[[HK,.06],...[TM,TG,TI].flatMap(T0=>[[T0+.455,.09],[T0+.91,.02],[T0+1.365,.02],[T0+1.82,.03]]),
+const HITS=[[HK,.06],...[TM,TG,TI].flatMap(T0=>[[T0+.91,.09],[T0+1.365,.02],[T0+1.82,.02],[T0+2.275,.03]]),
   [TG,.04],[TI,.04],[T3,.05],[T3+.91,.06],[T3+1.365,.02],[TC,.05],[TC+.91,.07],[TC+1.365,.02],[TC+1.82,.02],[TE+.35,.05]];
-const FLASH=[TM+.455,TG+.455,TI+.455,TE+.35];
+const FLASH=[TM+.91,TG+.91,TI+.91,TE+.35];
 // whoosh into every scene change (the sound peaks 0.356s in, right on the cut)
 [TM,TG,TI,T3,TC,TE+.05].forEach(T0=>cue(T0-.356,'sfx',.75,'sfx_whoosh.wav'));
 const fl=document.createElement('div');fl.className='abs';set(fl,{inset:0,background:'#fff',opacity:0,pointerEvents:'none',mixBlendMode:'screen'});$('stage').insertBefore(fl,$('vig'));

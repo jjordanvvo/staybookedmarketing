@@ -1,9 +1,9 @@
 #!/bin/bash
 # usage: go2.sh W H tag   (2 parallel workers at 2x, resumable: finished frames are kept)
 cd "$(dirname "$0")"
-O=..; D=frames_$3; N=518
-SS=2 node render.js $1 $2 frames:$D:0:259 > log_$3_a.txt 2>&1 &
-SS=2 node render.js $1 $2 frames:$D:259:$N > log_$3_b.txt 2>&1 &
+O=..; D=frames_$3; N=587
+SS=2 node render.js $1 $2 frames:$D:0:300 > log_$3_a.txt 2>&1 &
+SS=2 node render.js $1 $2 frames:$D:300:$N > log_$3_b.txt 2>&1 &
 wait
 [ $(ls $D/*.jpg | wc -l) -ge $N ] || { echo "missing frames"; exit 1; }
 ffmpeg -v error -y -framerate 30 -i $D/%05d.jpg -i soundtrack.wav -map 0:v -map 1:a \
