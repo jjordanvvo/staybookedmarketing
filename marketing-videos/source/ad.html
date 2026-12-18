@@ -171,9 +171,9 @@ function TILE3D(kind,w){
   const faceBg={ig:'radial-gradient(circle at 28% 108%,#ffe37a 0%,#fdd35a 8%,#fd5949 42%,#d6249f 62%,#6a3cf0 88%,#3d5af1 100%)',
     meta:'linear-gradient(165deg,#ffffff 0%,#f3f5f8 55%,#e3e7ee 100%)',g:'linear-gradient(165deg,#ffffff 0%,#f3f5f8 55%,#e3e7ee 100%)'}[kind];
   let s=`<div class="t3" style="position:absolute;left:${-w/2}px;top:${-w/2}px;width:${w}px;height:${w}px;transform-style:preserve-3d">`;
-  s+=`<div style="position:absolute;inset:0;border-radius:${rad}px;background:#000;opacity:.55;filter:blur(${w*.12}px);transform:translateZ(${-d*2.2}px) translate(${w*.07}px,${w*.14}px) scale(.95)"></div>`;
+  s+=`<div class="tg" style="position:absolute;inset:0;border-radius:${rad}px;background:#000;opacity:.55;filter:blur(${w*.12}px);transform:translateZ(${-d*2.2}px) translate(${w*.07}px,${w*.14}px) scale(.95)"></div>`;
   const glow={ig:'rgba(232,64,150,.85)',meta:'rgba(40,140,255,.8)',g:'rgba(255,255,255,.6)'}[kind];
-  s+=`<div style="position:absolute;inset:0;border-radius:${rad}px;background:${glow};filter:blur(${w*.16}px);transform:translateZ(${-d*1.1}px) scale(1.12);opacity:.7"></div>`;
+  s+=`<div class="tg" style="position:absolute;inset:0;border-radius:${rad}px;background:${glow};filter:blur(${w*.16}px);transform:translateZ(${-d*1.1}px) scale(1.12);opacity:.7"></div>`;
   for(let i=layers;i>=1;i--){const k=i/layers;
     const bev=k<.22?1-.045*Math.pow(1-k/.22,2):k>.85?1-.03*Math.pow((k-.85)/.15,2):1; // rounded front and back edges
     const c=mix(side[0],side[1],Math.pow(k,.8));
@@ -311,6 +311,7 @@ function renderS2(t){
   const tz=lerp(-1300,0,ti)+2400*(1-Math.exp(-dive*Math.log(32)));
   const mt=$('m_tile');mt.style.display=l<1.02?'block':'none';
   set(mt,{transform:`translate3d(500px,${500+Math.sin(l*2.4)*14}px,${tz}px)`,opacity:clamp(l*6)*(1-p(l,.94,1.02))});
+  mt.querySelectorAll('.tg').forEach(g=>{if(!g.dataset.o)g.dataset.o=g.style.opacity;const f=1-clamp(dive/.3);g.style.display=f<=0?'none':'block';g.style.opacity=g.dataset.o*f});
   poseTile(mt,lerp(55,8,ti)+Math.sin(l*2)*5-dive*8,lerp(-300,-14,ti)+Math.sin(l*1.6)*7+dive*14,lerp(-25,-4,ti));
   // phase B: the results panel opens up from inside the logo
   const pi=p(l,.92,1.4,E.out5),k=p(l,.92,T2E-T2,E.inOut);

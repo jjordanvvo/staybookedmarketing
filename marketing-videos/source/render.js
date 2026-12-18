@@ -18,7 +18,7 @@ const fs = require('fs');
     for (let i = +from; i < Math.min(+to, Math.round(dur * fps)); i++) {
       const f = path.join(dir, String(i).padStart(5, '0') + '.jpg'); if (fs.existsSync(f)) continue;
       await page.evaluate(t => window.render(t), i / fps);
-      await page.screenshot({ path: f + '.tmp', type: 'jpeg', quality: 95 }); fs.renameSync(f + '.tmp', f);
+      await page.screenshot({ path: f + '.tmp', type: 'jpeg', quality: 95, timeout: 120000 }); fs.renameSync(f + '.tmp', f);
       if (i % 30 === 0) console.log(`${W}x${H} frame ${i}`);
     }
     await browser.close(); return;
