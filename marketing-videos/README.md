@@ -24,7 +24,7 @@ All three are H.264, 30 fps, AAC stereo audio, 18.5 seconds. The 9:16 cut keeps 
 | 0:13 | Three "Booked" cards, 3D cursor taps the last one | Instagram. Facebook. Google. |
 | 0:15 | Tan end card: logo, tagline, CTA, staybookedmarketing.com | |
 
-Audio is sound effects only (no music): typing, pops, clicks, whooshes, the booking chime and a low hit on the end card. The typing uses keystrokes cut from the reference video; those samples (`source/keys.wav`, `source/keys.json`) are kept out of git.
+Audio is a music bed plus sound effects (typing, pops, clicks, whooshes, the booking chime). The music is taken from a second reference video, starting 11.91s in, so its drop lands on the end card; it stops at 29.45s, before that video's TikTok outro. The typing uses keystrokes cut from the first reference video. Neither the music nor the keystroke samples are kept in git (`source/keys.wav`, `source/keys.json`, `source/music.wav`). Build the mixed track with `python3 audio.py audio_cues.json soundtrack.wav music.wav 11.91 29.45`.
 
 The campaign numbers, the $1,240 ad spend, "Coastal Air", "Sarah M." and the 0:47 reply time are illustrative demo data, not client results.
 

@@ -76,7 +76,7 @@ def s_boom():
     return np.sin(2 * np.pi * np.cumsum(f) / SR) * np.exp(-tt * 1.6) + lp_fast(rng.standard_normal(len(tt)), 900) * np.exp(-tt * 6) * 0.5
 
 GEN = {'key': (s_key, .3), 'click': (s_click, .5), 'pop': (s_pop, .55), 'tick': (s_tick, .35), 'send': (s_send, .45),
-       'whoosh': (s_whoosh, .45), 'thud': (s_thud, .5), 'chime': (s_chime, .2), 'boom': (s_boom, .55)}
+       'whoosh': (s_whoosh, .45), 'thud': (s_thud, .5), 'chime': (s_chime, .2), 'boom': (s_boom, .3)}
 for c in cues:
     fn, g = GEN[c['type']]
     add(sfx, fn(), c['t'], g * c['v'] * (0.8 + 0.4 * rng.random() if c['type'] == 'key' else 1))
@@ -89,6 +89,17 @@ def reverb(x, dec=1.8, mix=0.22):
     return x + mix * wet
 sfx = reverb(sfx, 1.0, 0.12)
 mixd = sfx
+# optional music bed: audio.py cues.json out.wav music.wav <offset_s> <end_s>
+if len(sys.argv) > 3:
+    with wave.open(sys.argv[3]) as mw:
+        assert mw.getframerate() == SR
+        m = np.frombuffer(mw.readframes(mw.getnframes()), np.int16).reshape(-1, mw.getnchannels()).mean(1) / 32768
+    off, stop = float(sys.argv[4]), float(sys.argv[5])
+    seg = m[int(off * SR):int(stop * SR)].copy()
+    fo = int(0.35 * SR); seg[-fo:] *= np.linspace(1, 0, fo) ** 2
+    bed = np.zeros(N); bed[:min(N, len(seg))] = seg[:N]
+    sfx_rms = np.sqrt((sfx ** 2).mean()); bed_rms = np.sqrt((bed[bed != 0] ** 2).mean())
+    mixd = bed * (1.6 * sfx_rms / bed_rms) + sfx * 0.75
 # fade in/out
 fi = int(0.05 * SR); mixd[:fi] *= np.linspace(0, 1, fi)
 fo = int(0.6 * SR); mixd[-fo:] *= np.linspace(1, 0, fo) ** 2
