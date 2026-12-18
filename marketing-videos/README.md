@@ -40,6 +40,15 @@ node source/dump_tp.js                                           # writes blend/
 python source/blender/tiles.py -- tp.json frames3 3000 64        # about 35s a frame on CPU, 87 frames
 ```
 
+With Blender installed (Windows PowerShell, from `marketing-videos/source/blender`; `tp.json` is committed there):
+
+```
+$env:BL_GPU=1
+& "C:\Program Files\Blender Foundation\Blender 4.5\blender.exe" -b -P tiles.py -- tp.json frames3 3000 64
+```
+
+Change the Blender folder to the installed version. Frames land in `frames3`; copy them to `blend/frames3` next to the page's `v/` folder before rendering the video.
+
 ## Beat sync
 
 The music runs at about 132 BPM (0.455s a beat). Starting it 10.55s into the track puts its drop on the logo at 16.71s. Each platform scene dives through its logo on the second beat and lights its three milestones on beats three, four and five; the reply is sent and the booking drops on the beat. The music bed is compressed so the quiet stretches between hits stay up, and ducked a little under the voice.

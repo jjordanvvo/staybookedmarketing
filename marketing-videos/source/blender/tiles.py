@@ -123,6 +123,16 @@ bpy.ops.object.camera_add(location=(5, -5, 24)); cam = bpy.context.object
 cam.data.sensor_fit = 'HORIZONTAL'; cam.data.sensor_width = 36; cam.data.lens = 18 / (15 / 24)
 cam.data.clip_start = .01; cam.data.clip_end = 200; sc.camera = cam
 sc.render.engine = 'CYCLES'; sc.cycles.device = 'CPU'; sc.cycles.samples = SAMPLES; sc.cycles.use_denoising = True
+if os.environ.get('BL_GPU'):             # set BL_GPU=1 to render on the graphics card
+    prefs = bpy.context.preferences.addons['cycles'].preferences
+    for kind_ in ('OPTIX', 'CUDA', 'HIP', 'ONEAPI', 'METAL'):
+        try:
+            prefs.compute_device_type = kind_; prefs.get_devices()
+            if any(d.type == kind_ for d in prefs.devices): break
+        except TypeError:
+            pass
+    for d in prefs.devices: d.use = True
+    sc.cycles.device = 'GPU'
 sc.render.film_transparent = True; sc.render.resolution_x = sc.render.resolution_y = RES
 sc.render.image_settings.file_format = 'PNG'; sc.render.image_settings.color_mode = 'RGBA'
 sc.view_settings.view_transform = 'Standard'
