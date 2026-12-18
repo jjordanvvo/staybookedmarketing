@@ -13,3 +13,4 @@ source/vo_*.wav
 source/vo_env.js
 source/sfx_*.wav
 source/frames_*/
+!source/sfx_whoosh.wav
