@@ -18,7 +18,7 @@ Every scene after the hook is six beats long (2.73s), so the cuts, dives and mil
 
 | Time | Scene | On screen |
 |------|-------|-----------|
-| 0:00 | Voice line over a "Leads this week: 0" dashboard, ad spend counting up | "Why don't we get any leads?!" / "Nothing. Works!" (spoken and captioned) |
+| 0:00 | Live-action opening generated with Higgsfield (a frustrated business owner at her laptop at night), lip-synced to the voice line, punches in and blurs into the Meta logo | "Why don't we get any leads?!" / "Nothing. Works!" (spoken and captioned) |
 | 0:03 | Glossy 3D Meta logo (bevelled edges, raised glyph, a light sweep that follows its rotation, soft brand-color glow) flies in and floats, the camera dives through it into a Meta ads results panel: leads, cost per lead and booked jobs count up, timeline milestones on the beats | Meta ads that bring leads. |
 | 0:06 | Same for Google: star rating, reviews and calls from Search ads | Google reviews and search ads. |
 | 0:08 | Same for Instagram: Reel views, DMs and booked jobs | Instagram Reels that book jobs. |
@@ -29,6 +29,16 @@ Every scene after the hook is six beats long (2.73s), so the cuts, dives and mil
 Audio is the voice line, a music bed (ducked under the voice) and sound effects (typing, clicks, the booking chime, plus beeps from a free SFX pack the client supplied, kept out of git as `source/sfx_*.wav`; and a whoosh into every scene change, built as `sfx_whoosh.wav` to match the swell in the first reference video, since neither reference has a whoosh that can be cut out clean of the music). The music is taken from a second reference video and plays straight through from 10.55s in, so its drop lands on the end card; it stops at 29.45s, before that video's TikTok outro. The typing uses keystrokes cut from the first reference video, and every caption after the voice lines types in with keystrokes, plus a keystroke on each timeline milestone. Neither the music nor the keystroke samples are kept in git (`source/keys.wav`, `source/keys.json`, `source/music.wav`). Build the mixed track with `python3 audio.py audio_cues.json soundtrack.wav music.wav 10.551 29.45`.
 
 The campaign numbers, the Meta results timeline (labelled "Example campaign" on screen), the $1,240 ad spend, "Coastal Air", "Sarah M." and the 0:47 reply time are illustrative demo data, not client results.
+
+## Higgsfield opening and Blender logos
+
+- **Opening shot:** generated with Higgsfield (default video model, 9:16 request, came back as a sideways 16:9 shot and was turned upright), trimmed to 3.05s, then lip-synced with Higgsfield's Sync model to the Bella voice line. Its frames are read from `../hf/hook_frames/NNNN.jpg` with `../hf/hook_info.js` (frame count and fps); without them the page falls back to the animated dashboard. The clip fills the screen in every format (centered crop for 9:16 and 1:1).
+- **3D logos:** rendered in Blender (Cycles, `pip install bpy`) by `source/blender/tiles.py`, one transparent PNG per video frame. `source/dump_tp.js` exports each logo's position, scale and rotation per frame from `ad.html` into `tp.json`, so Blender follows the page's own fly-in, float and dive exactly. The Blender camera matches the page's 2400px CSS perspective and covers 3000x3000 page units, so the dive fills the screen in every format. The page keeps only the CSS glow and draws the Blender frame on top (`window.BLENDER`).
+
+```
+node source/dump_tp.js                                           # writes blend/tp.json
+python source/blender/tiles.py -- tp.json frames3 3000 64        # about 35s a frame on CPU, 87 frames
+```
 
 ## Beat sync
 

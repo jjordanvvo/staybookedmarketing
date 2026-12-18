@@ -34,6 +34,9 @@ body{font-family:'DM Sans',sans-serif;color:var(--cream);-webkit-font-smoothing:
 <div id="stage">
   <div class="blob" id="b1"></div><div class="blob" id="b2"></div>
   <div id="tunnel" class="abs" style="inset:0"></div>
+  <div id="hookw" class="abs" style="inset:0;display:none;overflow:hidden">
+    <img id="hookv" class="abs" style="inset:0;width:100%;height:100%;object-fit:cover;object-position:50% 45%">
+    <div class="abs" style="inset:0;background:linear-gradient(180deg,rgba(14,12,10,.7) 0%,rgba(14,12,10,0) 32%,rgba(14,12,10,0) 70%,rgba(14,12,10,.55) 100%)"></div></div>
   <div id="cb"></div>
   <div id="intro" class="abs" style="inset:0"></div>
   <div id="cap"></div>
@@ -41,7 +44,7 @@ body{font-family:'DM Sans',sans-serif;color:var(--cream);-webkit-font-smoothing:
   <div class="vig" id="vig"></div>
   <div class="grain" id="grain" style="display:none"></div>
 </div>
-<script src="vo_env.js"></script>
+<script src="vo_env.js"></script><script src="../hf/hook_info.js"></script>
 <script>
 const Q=new URLSearchParams(location.search);
 const W=+Q.get('w')||1080,H=+Q.get('h')||1920;
@@ -206,7 +209,18 @@ const s0=mk(`
 ${TILES.map((T,i)=>`<div id="h_t${i}" class="abs" style="left:0;top:0;width:0;height:0">${TILE3D(T.k,T.w)}</div>`).join('')}`);
 const VO=window.VO_INFO;
 cue(VO.q1[0],'file',1,'vo_q1.wav');cue(VO.q2[0],'file',1,'vo_q2.wav');cue(VO.q2[0],'thud',.6);
+const HOOK_FPS=window.HOOK_FPS||25,HOOK_END=3.12;
+function renderHook(t){
+  const w=$('hookw');if(t>HOOK_END){w.style.display='none';return}
+  w.style.display='block';const q=p(t,2.86,HOOK_END,E.in);
+  // slow push-in, then a fast punch and blur into the Meta logo on the cut
+  const dy=L.kind==='v'?13:0;w.style.transformOrigin='50% 32%';
+  w.style.transform=`translateY(${dy}%) scale(${(L.kind==='v'?1.12:1.04)+t*.02+q*.35})`;w.style.filter=q>.01?`blur(${q*18}px) brightness(${1+q*.6})`:'none';w.style.opacity=1-q*q;
+  const n=Math.min(window.HOOK_N||1,Math.floor(t*HOOK_FPS)+1),src=`../hf/hook_frames/${String(n).padStart(4,'0')}.jpg`,im=$('hookv');
+  if(!im.src.endsWith(src.slice(2))){im.src=src;PENDING.push(im.decode().catch(()=>{}));}
+}
 function renderS0(t){
+  if(window.HOOK_N){s0.style.display='none';return}
   const l=win(s0,t,0,3.15,{fin:.25,fout:.22});if(l<0)return;
   const k=p(l,0,3.15,E.inOut),q2=VO.q2[0];
   const jolt=0;
@@ -258,6 +272,7 @@ PLATS.forEach((P,pi)=>{
   P.rcY=rcY;
   P.scene=mk(`
 <div id="${pf}_tile" class="abs" style="left:0;top:0;width:0;height:0">${TILE3D(P.k,360)}</div>
+<img id="${pf}_bl" class="abs" style="left:-1000px;top:-1000px;width:3000px;height:3000px;display:none">
 <div class="panel" id="${pf}_p" style="left:40px;top:90px;width:920px;height:820px;padding:38px 40px">
   <div style="display:flex;align-items:center;gap:16px;font-size:30px;font-weight:700">
     <div style="width:52px;height:52px;position:relative;border-radius:14px;overflow:hidden;background:${P.k==='ig'?'radial-gradient(circle at 28% 108%,#ffe37a 0%,#fd5949 42%,#d6249f 62%,#3d5af1 100%)':'#fff'}">${GLYPH(P.k,pf+'h')}</div>${P.title} <span class="mut" style="font-weight:500">· ${P.sub}</span>
@@ -288,10 +303,19 @@ PLATS.forEach((P,pi)=>{
     const sc=Math.exp(dive*Math.log(32)),sc3=Math.min(sc,2.2),sc2=sc/sc3; // 3D push-in capped, rest of the zoom is flat
     const tz=lerp(P.from[2],0,ti)+fz+2400*(1-1/sc3);
     const mt=$(pf+'_tile');mt.style.display=l<.97?'block':'none';
-    set(mt,{transform:`translate3d(${500+P.from[0]*(1-ti)+fx}px,${500+P.from[1]*(1-ti)+fy}px,${tz}px) scale(${sc2})`,opacity:clamp(l*8)*(1-p(l,.89,.97))});
+    const X=500+P.from[0]*(1-ti)+fx,Y=500+P.from[1]*(1-ti)+fy,op=clamp(l*8)*(1-p(l,.89,.97));
+    set(mt,{transform:`translate3d(${X}px,${Y}px,${tz}px) scale(${sc2})`,opacity:op});
     mt.querySelectorAll('.tg').forEach(g=>{if(!g.dataset.o)g.dataset.o=g.style.opacity;const f=1-clamp(dive/.3);g.style.display=f<=0?'none':'block';g.style.opacity=g.dataset.o*f});
     mt.querySelectorAll('.ex').forEach(g=>g.style.display=dive>.4?'none':'block');
-    poseTile(mt,lerp(P.spin[0],8,ti)+Math.cos(l*2.9+pi)*14*fl+Math.sin(l*2)*4-dive*8,lerp(P.spin[1],-14,ti)+Math.sin(l*3.4+pi)*-30*fl+Math.sin(l*1.6)*6+dive*14,lerp(P.spin[2],-4,ti)+Math.sin(l*2.3)*8*fl);
+    const rx=lerp(P.spin[0],8,ti)+Math.cos(l*2.9+pi)*14*fl+Math.sin(l*2)*4-dive*8,ry=lerp(P.spin[1],-14,ti)+Math.sin(l*3.4+pi)*-30*fl+Math.sin(l*1.6)*6+dive*14,rz=lerp(P.spin[2],-4,ti)+Math.sin(l*2.3)*8*fl;
+    poseTile(mt,rx,ry,rz);
+    if(window.BLENDER){ // real 3D render of this exact frame (blend/tiles.py), CSS keeps only the glow
+      mt.querySelectorAll('.t3>*:not(.tg)').forEach(e=>e.style.visibility='hidden');
+      const bl=$(pf+'_bl'),n=Math.round(t*30),src=`../blend/frames3/${P.k}_${String(n).padStart(4,'0')}.png`;
+      const show=l<.97&&op>0;bl.style.display=show?'block':'none';bl.style.opacity=op;
+      if(show&&!bl.src.endsWith(src.slice(2))){bl.src=src;PENDING.push(bl.decode().catch(()=>{}));}
+    }
+    (window.TP=window.TP||{})[P.k]={X,Y,tz,sc2,rx,ry,rz,op,vis:l<.97};
     // the results panel opens up from inside the logo
     const pi2=p(l,.88,1.2,E.out5),k=p(l,.88,SEG,E.inOut);
     const mp=$(pf+'_p');mp.style.display=l>.86?'block':'none';
@@ -420,7 +444,9 @@ const FLASH=[TM+.91,TG+.91,TI+.91,TE+.35];
 // whoosh into every scene change (the sound peaks 0.356s in, right on the cut)
 [TM,TG,TI,T3,TC,TE+.05].forEach(T0=>cue(T0-.356,'sfx',.75,'sfx_whoosh.wav'));
 const fl=document.createElement('div');fl.className='abs';set(fl,{inset:0,background:'#fff',opacity:0,pointerEvents:'none',mixBlendMode:'screen'});$('stage').insertBefore(fl,$('vig'));
-function render(t){
+const PENDING=[];window.BLENDER=true;
+function renderAll(t){
+  renderHook(t);
   let punch=0;HITS.forEach(([h,a])=>{if(t>=h)punch+=a*Math.exp(-(t-h)*9)});
   set($('cb'),{transform:`scale(${L.S/1000*(1+punch)}) rotate(${Math.sin(t*1.5)*.8}deg) translate(${Math.sin(t*2.2)*9}px,${Math.cos(t*1.9)*7}px)`});
   let f=0;FLASH.forEach(h=>{if(t>=h-.02)f=Math.max(f,Math.exp(-(t-h+.02)*10)*.55)});fl.style.opacity=f;
@@ -430,7 +456,7 @@ function render(t){
   renderS0(t);PLATS.forEach(P=>P.render(t));renderS3(t);renderS4(t);renderEnd(t);
   renderCaps(t);cap.style.display=t>TE?'none':'block';
 }
-window.render=render;window.AUDIO=AUDIO.sort((a,b)=>a.t-b.t);window.DUR=DUR;
+window.render=t=>{renderAll(t);const w=PENDING.splice(0);return w.length?Promise.all(w).then(()=>0):0};window.AUDIO=AUDIO.sort((a,b)=>a.t-b.t);window.DUR=DUR;
 render(+Q.get('t')||0);
 </script>
 </body></html>
