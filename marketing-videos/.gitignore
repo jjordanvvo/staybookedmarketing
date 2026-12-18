@@ -12,3 +12,4 @@ source/music.wav
 source/vo_*.wav
 source/vo_env.js
 source/sfx_*.wav
+source/frames_*/

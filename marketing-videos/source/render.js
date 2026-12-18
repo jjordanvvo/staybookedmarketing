@@ -13,6 +13,16 @@ const fs = require('fs');
   await page.waitForTimeout(300);
   const dur = await page.evaluate(() => window.DUR);
   fs.writeFileSync(path.join(__dirname, 'audio_cues.json'), JSON.stringify(await page.evaluate(() => window.AUDIO)));
+  if (out.startsWith('frames:')) { // frames:<dir>:<from>:<to>  writes q95 JPEGs, for parallel workers
+    const [, dir, from, to] = out.split(':'); fs.mkdirSync(dir, { recursive: true });
+    for (let i = +from; i < Math.min(+to, Math.round(dur * fps)); i++) {
+      const f = path.join(dir, String(i).padStart(5, '0') + '.jpg'); if (fs.existsSync(f)) continue;
+      await page.evaluate(t => window.render(t), i / fps);
+      await page.screenshot({ path: f + '.tmp', type: 'jpeg', quality: 95 }); fs.renameSync(f + '.tmp', f);
+      if (i % 30 === 0) console.log(`${W}x${H} frame ${i}`);
+    }
+    await browser.close(); return;
+  }
   if (out.startsWith('stills:')) {
     const ts = out.slice(7).split(',').map(Number);
     fs.mkdirSync(path.join(__dirname, 'stills'), { recursive: true });
