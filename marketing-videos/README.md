@@ -10,7 +10,7 @@ A 20 second motion ad in the house style: dark UI, tan and cream accents, DM Ser
 | `staybooked-ad-1x1.mp4` | 1080x1080 | Instagram and Facebook feed, Google Demand Gen (square) |
 | `staybooked-ad-16x9.mp4` | 1920x1080 | YouTube in-stream, Google Video and Performance Max (landscape) |
 
-All three are H.264, 30 fps, AAC stereo audio, 20 seconds. Frames are rendered at 2x and scaled down for clean edges, encoded at CRF 14. The 9:16 cut keeps captions and key UI clear of the Reels top and bottom overlays. Every line is on screen as a caption, so the ad still works with the sound off.
+All three are H.264, 30 fps, AAC stereo audio, 20 seconds. Frames are rendered at 2x and scaled down for clean edges, with a light film grain added after scaling (it also stops banding in the dark gradients), encoded at CRF 14. The Instagram, Meta and Google glyphs use the vector paths from Simple Icons (CC0), so their shapes match the real marks. The 9:16 cut keeps captions and key UI clear of the Reels top and bottom overlays. Every line is on screen as a caption, so the ad still works with the sound off.
 
 ## Timeline
 
