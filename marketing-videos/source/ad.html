@@ -177,9 +177,9 @@ function TILE3D(kind,w){
   for(let i=layers;i>=1;i--){const k=i/layers;
     const bev=k<.22?1-.045*Math.pow(1-k/.22,2):k>.85?1-.03*Math.pow((k-.85)/.15,2):1; // rounded front and back edges
     const c=mix(side[0],side[1],Math.pow(k,.8));
-    s+=`<div style="position:absolute;inset:0;border-radius:${rad}px;background:${c};transform:translateZ(${-d*k}px) scale(${bev})"></div>`}
+    s+=`<div class="ex" style="position:absolute;inset:0;border-radius:${rad}px;background:${c};transform:translateZ(${-d*k}px) scale(${bev})"></div>`}
   s+=`<div style="position:absolute;inset:0;border-radius:${rad}px;transform:translateZ(.6px);overflow:hidden;background:${faceBg};box-shadow:inset 0 ${w*.025}px ${w*.02}px rgba(255,255,255,.65),inset 0 ${-w*.035}px ${w*.06}px rgba(0,0,0,${kind==='ig'?.3:.14})"></div>`;
-  s+=`<div style="position:absolute;inset:0;transform:translateZ(${w*.012}px);filter:blur(${w*.012}px);opacity:.35"><div style="position:absolute;inset:0;transform:translate(${w*.012}px,${w*.022}px);filter:brightness(0)">${GLYPH(kind,n+'s')}</div></div>`;
+  s+=`<div class="ex" style="position:absolute;inset:0;transform:translateZ(${w*.012}px);filter:blur(${w*.012}px);opacity:.35"><div style="position:absolute;inset:0;transform:translate(${w*.012}px,${w*.022}px);filter:brightness(0)">${GLYPH(kind,n+'s')}</div></div>`;
   s+=`<div style="position:absolute;inset:0;transform:translateZ(${w*.035}px);filter:drop-shadow(0 ${w*.004}px 0 rgba(255,255,255,.35))">${GLYPH(kind,n)}</div>`;
   s+=`<div class="gl" style="position:absolute;inset:0;border-radius:${rad}px;transform:translateZ(${w*.04}px);overflow:hidden;mix-blend-mode:screen">
      <div style="position:absolute;inset:0;background:radial-gradient(ellipse at 30% 0%,rgba(255,255,255,.55),rgba(255,255,255,0) 55%)"></div>
@@ -308,10 +308,12 @@ function renderS2(t){
   const l=win(s2,t,T2,T2E);if(l<0)return;
   // phase A: the Meta tile spins in, then the camera dives through it on the 5.78 hit
   const ti=p(l,0,.75,E.out5),dive=p(l,.5,.97,t=>t*t);
-  const tz=lerp(-1300,0,ti)+2400*(1-Math.exp(-dive*Math.log(32)));
+  const sc=Math.exp(dive*Math.log(32)),sc3=Math.min(sc,2.2),sc2=sc/sc3; // 3D push-in capped, rest of the zoom is flat (avoids near-camera clipping)
+  const tz=lerp(-1300,0,ti)+2400*(1-1/sc3);
   const mt=$('m_tile');mt.style.display=l<1.02?'block':'none';
-  set(mt,{transform:`translate3d(500px,${500+Math.sin(l*2.4)*14}px,${tz}px)`,opacity:clamp(l*6)*(1-p(l,.94,1.02))});
+  set(mt,{transform:`translate3d(500px,${500+Math.sin(l*2.4)*14}px,${tz}px) scale(${sc2})`,opacity:clamp(l*6)*(1-p(l,.94,1.02))});
   mt.querySelectorAll('.tg').forEach(g=>{if(!g.dataset.o)g.dataset.o=g.style.opacity;const f=1-clamp(dive/.3);g.style.display=f<=0?'none':'block';g.style.opacity=g.dataset.o*f});
+  mt.querySelectorAll('.ex').forEach(g=>g.style.display=dive>.4?'none':'block');
   poseTile(mt,lerp(55,8,ti)+Math.sin(l*2)*5-dive*8,lerp(-300,-14,ti)+Math.sin(l*1.6)*7+dive*14,lerp(-25,-4,ti));
   // phase B: the results panel opens up from inside the logo
   const pi=p(l,.92,1.4,E.out5),k=p(l,.92,T2E-T2,E.inOut);
