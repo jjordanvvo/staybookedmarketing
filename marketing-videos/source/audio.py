@@ -4,7 +4,7 @@ import json, wave, sys
 import numpy as np
 
 SR = 48000
-DUR = 20.0
+DUR = 19.56
 N = int(SR * DUR)
 rng = np.random.default_rng(3)
 cues = json.load(open(sys.argv[1]))

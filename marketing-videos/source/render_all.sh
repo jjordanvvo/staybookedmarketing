@@ -1,7 +1,7 @@
 #!/bin/bash
 # usage: go2.sh W H tag   (2 parallel workers at 2x, resumable: finished frames are kept)
 cd "$(dirname "$0")"
-O=..; D=frames_$3; N=600
+O=..; D=frames_$3; N=587
 SS=2 node render.js $1 $2 frames:$D:0:300 > log_$3_a.txt 2>&1 &
 SS=2 node render.js $1 $2 frames:$D:300:$N > log_$3_b.txt 2>&1 &
 wait

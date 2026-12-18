@@ -1,6 +1,6 @@
 # StayBooked video ad
 
-A 20 second motion ad in the house style: dark UI, tan and cream accents, DM Serif Display captions, a small pearl and gold 3D cursor with a tan glow and motion blur, softly glowing captions, modelled on the reference video. It opens on a frustrated AI voice (Kokoro, voice am_michael, sped up and pitched up a touch) saying "Why don't we get any leads?! Nothing. Works!" over a dashboard showing 0 leads while the ad spend (in brand tan) climbs, with glossy 3D Instagram, Meta and Google app tiles (bevelled edges, raised logos, a light sweep that follows their rotation) orbiting the card with a soft glow in each brand color, passing in front of it below and behind it above. The camera keeps moving throughout: whip pans between scenes, punch-ins on the beat, handheld drift and white flashes on the big hits. Then, fast: we run your ads, the camera dives through the Meta logo into a results timeline (Day 1 ads live, Day 4 first booked job, Week 2 cost per lead down, Week 4 126 leads and 41 booked), we reply within minutes, the job lands on the calendar, from Instagram, Facebook and Google. It ends on the SBM logo, "We don't chase leads. We book them." and a Book a free strategy call button.
+A 19.6 second motion ad in the house style: dark UI, tan and cream accents, DM Serif Display captions, softly glowing captions, modelled on the reference video. It opens on a frustrated AI voice (Kokoro, voice am_michael, sped up and pitched up a touch) saying "Why don't we get any leads?! Nothing. Works!" over a dashboard showing 0 leads while the ad spend (in brand tan) climbs, with glossy 3D Instagram, Meta and Google app tiles (bevelled edges, raised logos, a light sweep that follows their rotation) each floating on its own path and speed around the card, with a soft glow in each brand color. The camera keeps moving throughout: whip pans between scenes, punch-ins on the beat, handheld drift and white flashes on the big hits. Then, fast: the camera dives through the Meta, Google and Instagram logos in turn, each into its own results timeline (example numbers), then we reply within minutes, the job lands on the calendar. It ends on the SBM logo, "We don't chase leads. We book them." and a Book a free strategy call button.
 
 ## Files
 
@@ -10,27 +10,29 @@ A 20 second motion ad in the house style: dark UI, tan and cream accents, DM Ser
 | `staybooked-ad-1x1.mp4` | 1080x1080 | Instagram and Facebook feed, Google Demand Gen (square) |
 | `staybooked-ad-16x9.mp4` | 1920x1080 | YouTube in-stream, Google Video and Performance Max (landscape) |
 
-All three are H.264, 30 fps, AAC stereo audio, 20 seconds. Frames are rendered at 2x and scaled down for clean edges, with a light film grain added after scaling (it also stops banding in the dark gradients), encoded at CRF 15 (about 8 Mbps, under the 30 Mbps cap the platforms re-compress above). The Instagram, Meta and Google glyphs use the vector paths from Simple Icons (CC0), so their shapes match the real marks. The 9:16 cut keeps captions and key UI clear of the Reels top and bottom overlays. Every line is on screen as a caption, so the ad still works with the sound off.
+All three are H.264, 30 fps, AAC stereo audio, 19.6 seconds. Frames are rendered at 2x and scaled down for clean edges, with a light film grain added after scaling (it also stops banding in the dark gradients), encoded at CRF 15 (about 8 Mbps, under the 30 Mbps cap the platforms re-compress above). The Instagram, Meta and Google glyphs use the vector paths from Simple Icons (CC0), so their shapes match the real marks. The 9:16 cut keeps captions and key UI clear of the Reels top and bottom overlays. Every line is on screen as a caption, so the ad still works with the sound off.
 
 ## Timeline
 
+Every scene after the hook is six beats long (2.73s), so the cuts, dives and milestones all fall on the music.
+
 | Time | Scene | On screen |
 |------|-------|-----------|
-| 0:00 | Voice line over a "Leads this week: 0" dashboard, ad spend counting up, 3D platform tiles orbiting the card | "Why don't we get any leads?!" / "Nothing. Works!" (spoken and captioned) |
-| 0:03 | Camera starts tight on the 3D cursor, then pulls back as it clicks "Book a free quote" in a light tunnel | We run your ads. |
-| 0:05 | 3D Meta tile spins in, the camera dives through it into a Meta ads results panel: leads, cost per lead and booked jobs count up while a timeline draws with milestones on the beats | Live on Meta. / Leads start coming in. |
-| 0:08 | Text thread, reply typed and sent, "Replied in 0:47" | We reply within minutes. |
-| 0:12 | Calendar, booking dropped into Tue 10 AM, annotations draw in | And book them on your calendar. |
-| 0:15 | Three "Booked" cards, 3D cursor taps the last one | Instagram. Facebook. Google. |
-| 0:17 | Tan end card: logo, tagline, CTA, staybookedmarketing.com | |
+| 0:00 | Voice line over a "Leads this week: 0" dashboard, ad spend counting up, 3D Instagram, Meta and Google tiles each floating on their own path | "Why don't we get any leads?!" / "Nothing. Works!" (spoken and captioned) |
+| 0:03 | 3D Meta logo flies in, the camera dives through it into a Meta ads results panel: leads, cost per lead and booked jobs count up, timeline milestones on the beats | Meta ads that bring leads. |
+| 0:06 | Same for Google: star rating, reviews and calls from Search ads | Google reviews and search ads. |
+| 0:08 | Same for Instagram: Reel views, DMs and booked jobs | Instagram Reels that book jobs. |
+| 0:11 | Text thread, reply typed and sent, "Replied in 0:47" | We reply within minutes. |
+| 0:14 | Calendar, booking dropped into Tue 10 AM, annotations draw in | And book them on your calendar. |
+| 0:16 | Tan end card on the music drop: logo, tagline, Book a free strategy call, staybookedmarketing.com | |
 
-Audio is the voice line, a music bed (ducked under the voice) and sound effects (typing, clicks, the booking chime, plus beeps from a free SFX pack the client supplied, kept out of git as `source/sfx_*.wav`; there are no whooshes or risers on the transitions). The music is taken from a second reference video and plays straight through from 10.09s in, so its drop lands on the end card; it stops at 29.45s, before that video's TikTok outro. The typing uses keystrokes cut from the first reference video. Neither the music nor the keystroke samples are kept in git (`source/keys.wav`, `source/keys.json`, `source/music.wav`). Build the mixed track with `python3 audio.py audio_cues.json soundtrack.wav music.wav 10.09 29.45`.
+Audio is the voice line, a music bed (ducked under the voice) and sound effects (typing, clicks, the booking chime, plus beeps from a free SFX pack the client supplied, kept out of git as `source/sfx_*.wav`; there are no whooshes or risers on the transitions). The music is taken from a second reference video and plays straight through from 10.55s in, so its drop lands on the end card; it stops at 29.45s, before that video's TikTok outro. The typing uses keystrokes cut from the first reference video. Neither the music nor the keystroke samples are kept in git (`source/keys.wav`, `source/keys.json`, `source/music.wav`). Build the mixed track with `python3 audio.py audio_cues.json soundtrack.wav music.wav 10.551 29.45`.
 
 The campaign numbers, the Meta results timeline (labelled "Example campaign" on screen), the $1,240 ad spend, "Coastal Air", "Sarah M." and the 0:47 reply time are illustrative demo data, not client results.
 
 ## Beat sync
 
-The music runs at about 132 BPM. Starting it 10.09s into the track puts its hits on the edit: the cursor click at 3.96s, the Meta tile arriving on the track's biggest accent at 4.87s, the dive through the logo at 5.78s and the four timeline milestones on the beats after it, the reply sent on the 9.87s hit, the booking dropping onto the calendar on the 13.51s hit (labels on the following beats), the Booked cards and click from 15.3s, and the logo on the drop at 17.17s. The music bed is compressed so the quiet stretches between hits stay up, and ducked a little under the voice.
+The music runs at about 132 BPM (0.455s a beat). Starting it 10.55s into the track puts its drop on the logo at 16.71s. Each platform scene dives through its logo on the second beat and lights its three milestones on beats three, four and five; the reply is sent and the booking drops on the beat. The music bed is compressed so the quiet stretches between hits stay up, and ducked a little under the voice.
 
 ## Ad copy to pair with it
 
@@ -59,7 +61,7 @@ The video is generated from code in `source/`:
 cd marketing-videos/source
 npm i playwright @fontsource/dm-sans @fontsource/dm-serif-display
 SS=2 node render.js 1080 1920 raw_9x16.mp4        # also: 1080 1080, 1920 1080
-python3 audio.py audio_cues.json soundtrack.wav music.wav 10.09 29.45
+python3 audio.py audio_cues.json soundtrack.wav music.wav 10.551 29.45
 ffmpeg -i raw_9x16.mp4 -i soundtrack.wav -map 0:v -map 1:a -c:v copy \
   -c:a aac -b:a 192k -shortest -movflags +faststart ../staybooked-ad-9x16.mp4
 ```
