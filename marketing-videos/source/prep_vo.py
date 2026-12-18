@@ -2,11 +2,13 @@
 # and vo_env.js (speech loudness at 100 Hz on the video timeline) for the waveform.
 import sys, json, wave, numpy as np, soundfile as sf
 voice, starts = sys.argv[1], [float(sys.argv[2]), float(sys.argv[3])]
+pitch = float(sys.argv[4]) if len(sys.argv) > 4 else 1.0  # >1 raises pitch (and pace) slightly
 SR = 48000; DUR = 18.5
 env = np.zeros(int(DUR * 100)); info = {}
 for key, t0 in zip(['q1', 'q2'], starts):
     a, sr = sf.read(f'../tts/{voice}_{key}.wav')
     if a.ndim > 1: a = a.mean(1)
+    if pitch != 1.0: a = np.interp(np.arange(int(len(a) / pitch)) * pitch, np.arange(len(a)), a)
     thr = 0.02 * np.abs(a).max(); idx = np.where(np.abs(a) > thr)[0]
     a = a[max(0, idx[0] - int(.01 * sr)): idx[-1] + int(.06 * sr)]
     x = np.interp(np.arange(int(len(a) * SR / sr)) / SR, np.arange(len(a)) / sr, a)

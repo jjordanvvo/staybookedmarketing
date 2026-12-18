@@ -1,6 +1,6 @@
 # StayBooked video ad
 
-An 18.5 second motion ad in the house style: dark UI, tan and cream accents, DM Serif Display captions, a chrome outline 3D cursor with motion blur, modelled on the reference video. It opens on an AI voice (Kokoro, voice am_michael) saying "Why don't we get any leads? Nothing works." over a dashboard showing 0 leads while the ad spend climbs, with a voice-note waveform that moves with the speech. Then, fast: we run your ads, leads come in, we reply within minutes, the job lands on the calendar, from Instagram, Facebook and Google. It ends on the SBM logo, "We don't chase leads. We book them." and a Book a free strategy call button.
+An 18.5 second motion ad in the house style: dark UI, tan and cream accents, DM Serif Display captions, a chrome outline 3D cursor with motion blur, modelled on the reference video. It opens on a frustrated AI voice (Kokoro, voice am_michael, sped up and pitched up a touch) saying "Ugh! Why don't we get any leads?! Nothing. Works!" over a dashboard showing 0 leads while the ad spend (in brand tan) climbs, with 3D Instagram, Meta and Google tiles floating around it. The camera keeps moving throughout: whip pans between scenes, punch-ins on the beat, handheld drift and white flashes on the big hits. Then, fast: we run your ads, leads come in, we reply within minutes, the job lands on the calendar, from Instagram, Facebook and Google. It ends on the SBM logo, "We don't chase leads. We book them." and a Book a free strategy call button.
 
 ## Files
 
@@ -16,7 +16,7 @@ All three are H.264, 30 fps, AAC stereo audio, 18.5 seconds. The 9:16 cut keeps 
 
 | Time | Scene | On screen |
 |------|-------|-----------|
-| 0:00 | Voice line over a "Leads this week: 0" dashboard, ad spend counting up, voice-note waveform | "Why don't we get any leads?" / "Nothing works." (spoken and captioned) |
+| 0:00 | Voice line over a "Leads this week: 0" dashboard, ad spend counting up, 3D platform tiles floating and flinching on "Nothing. Works!" | "Ugh! Why don't we get any leads?!" / "Nothing. Works!" (spoken and captioned) |
 | 0:03 | Light tunnel, chrome 3D cursor clicks "Get a free quote" | We run your ads. |
 | 0:05 | Tilted campaign dashboard, Instagram / Facebook / Google rows, new lead toasts | Leads start coming in. |
 | 0:07 | Text thread, reply typed and sent, "Replied in 0:47" | We reply within minutes. |
@@ -24,7 +24,7 @@ All three are H.264, 30 fps, AAC stereo audio, 18.5 seconds. The 9:16 cut keeps 
 | 0:13 | Three "Booked" cards, 3D cursor taps the last one | Instagram. Facebook. Google. |
 | 0:15 | Tan end card: logo, tagline, CTA, staybookedmarketing.com | |
 
-Audio is the voice line, a music bed (ducked under the voice) and sound effects (typing, pops, clicks, whooshes, the booking chime). The music is taken from a second reference video, starting 11.91s in, so its drop lands on the end card; it stops at 29.45s, before that video's TikTok outro. The typing uses keystrokes cut from the first reference video. Neither the music nor the keystroke samples are kept in git (`source/keys.wav`, `source/keys.json`, `source/music.wav`). Build the mixed track with `python3 audio.py audio_cues.json soundtrack.wav music.wav 11.91 29.45`.
+Audio is the voice line, a music bed (ducked under the voice) and sound effects (typing, clicks, the booking chime, plus jet whooshes, risers, flash hits and beeps cut from a free SFX pack the client supplied, kept out of git as `source/sfx_*.wav`). The music is taken from a second reference video, starting 11.91s in, so its drop lands on the end card; it stops at 29.45s, before that video's TikTok outro. The typing uses keystrokes cut from the first reference video. Neither the music nor the keystroke samples are kept in git (`source/keys.wav`, `source/keys.json`, `source/music.wav`). Build the mixed track with `python3 audio.py audio_cues.json soundtrack.wav music.wav 11.91 29.45`.
 
 The campaign numbers, the $1,240 ad spend, "Coastal Air", "Sarah M." and the 0:47 reply time are illustrative demo data, not client results.
 
@@ -52,7 +52,7 @@ The video is generated from code in `source/`:
 
 - `ad.html`: the whole animation. Captions are in `CAPS`, each scene is a `renderS*` function, and the timeline is in seconds. Open it in a browser with `?w=1080&h=1920&t=14` to see any frame.
 - `render.js`: renders frames with Playwright and pipes them to ffmpeg.
-- `prep_vo.py`: trims the two voice lines, writes `vo_q1.wav`, `vo_q2.wav` and `vo_env.js` (the loudness envelope that drives the on-screen waveform and caption timing). Generate the lines first with Kokoro (`pip install kokoro-onnx`, model files from the kokoro-onnx GitHub releases), saved as `<voice>_q1.wav` / `<voice>_q2.wav`, then run `python3 prep_vo.py am_michael 0.25 2.0`.
+- `prep_vo.py`: trims the two voice lines, writes `vo_q1.wav`, `vo_q2.wav` and `vo_env.js` (line timings that drive the caption reveal). Generate the lines first with Kokoro (`pip install kokoro-onnx`, model files from the kokoro-onnx GitHub releases), saved as `<voice>_q1.wav` / `<voice>_q2.wav`, then run `python3 prep_vo.py am_michaelF 0.1 1.95 1.06` (the F lines were generated at speed 1.1 from "Ugh! Why don't we get any leads?!" and "Nothing. Works!").
 - `audio.py`: builds the sound effects track at the cue times `ad.html` exports. It needs `keys.wav` and `keys.json` (the keystroke samples) next to it.
 
 ```

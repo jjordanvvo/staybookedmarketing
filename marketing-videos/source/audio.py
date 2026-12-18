@@ -83,6 +83,8 @@ def load_file(src):
     return x if sr == SR else np.interp(np.arange(int(len(x) * SR / sr)) / SR, np.arange(len(x)) / sr, x)
 vo = np.zeros(N); vo_spans = []
 for c in cues:
+    if c['type'] == 'sfx':
+        add(sfx, load_file(c['src']), c['t'], c['v']); continue
     if c['type'] == 'file':
         x = load_file(c['src']); add(vo, x, c['t'], c['v']); vo_spans.append((c['t'], c['t'] + len(x) / SR)); continue
     fn, g = GEN[c['type']]
