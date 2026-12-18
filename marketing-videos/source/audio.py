@@ -4,7 +4,7 @@ import json, wave, sys
 import numpy as np
 
 SR = 48000
-DUR = 18.5
+DUR = 20.0
 N = int(SR * DUR)
 rng = np.random.default_rng(3)
 cues = json.load(open(sys.argv[1]))
@@ -105,6 +105,12 @@ if len(sys.argv) > 3:
         m = np.frombuffer(mw.readframes(mw.getnframes()), np.int16).reshape(-1, mw.getnchannels()).mean(1) / 32768
     off, stop = float(sys.argv[4]), float(sys.argv[5])
     seg = m[int(off * SR):int(stop * SR)].copy()
+    # optional: repeat one bar of the music at a video time (audio.py ... <insert_at_s> <bar_s>)
+    if len(sys.argv) > 7:
+        i0, bl = int(float(sys.argv[6]) * SR), int(float(sys.argv[7]) * SR); xf = int(.012 * SR)
+        first = seg[:i0 + bl].copy(); rest = seg[i0:].copy()
+        ramp = np.linspace(0, 1, xf); rest[:xf] = rest[:xf] * ramp + first[-xf:] * (1 - ramp)
+        seg = np.concatenate([first[:-xf], rest])
     fo = int(0.35 * SR); seg[-fo:] *= np.linspace(1, 0, fo) ** 2
     bed = np.zeros(N); bed[:min(N, len(seg))] = seg[:N]
     # upward compression: lift the quiet stretches between the track's hits

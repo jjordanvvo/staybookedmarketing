@@ -7,7 +7,7 @@ const fs = require('fs');
   const [w, h, out, fpsArg] = process.argv.slice(2);
   const W = +w, H = +h, fps = +(fpsArg || 30);
   const browser = await chromium.launch();
-  const page = await browser.newPage({ viewport: { width: W, height: H }, deviceScaleFactor: 1 });
+  const page = await browser.newPage({ viewport: { width: W, height: H }, deviceScaleFactor: +(process.env.SS || 1) });
   await page.goto('file://' + path.join(__dirname, 'ad.html') + `?w=${W}&h=${H}`);
   await page.evaluate(() => document.fonts.ready);
   await page.waitForTimeout(300);
@@ -22,7 +22,7 @@ const fs = require('fs');
     }
   } else {
     const ff = spawn('ffmpeg', ['-y', '-v', 'error', '-f', 'image2pipe', '-framerate', String(fps), '-i', '-',
-      '-c:v', 'libx264', '-preset', 'slow', '-crf', '17', '-pix_fmt', 'yuv420p', '-movflags', '+faststart', out], { stdio: ['pipe', 'inherit', 'inherit'] });
+      '-vf', `scale=${W}:${H}:flags=lanczos`, '-c:v', 'libx264', '-preset', 'slow', '-crf', '14', '-tune', 'film', '-pix_fmt', 'yuv420p', '-movflags', '+faststart', out], { stdio: ['pipe', 'inherit', 'inherit'] });
     const n = Math.round(dur * fps);
     for (let i = 0; i < n; i++) {
       await page.evaluate(t => window.render(t), i / fps);

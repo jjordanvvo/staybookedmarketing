@@ -3,7 +3,7 @@
 import sys, json, wave, numpy as np, soundfile as sf
 voice, starts = sys.argv[1], [float(sys.argv[2]), float(sys.argv[3])]
 pitch = float(sys.argv[4]) if len(sys.argv) > 4 else 1.0  # >1 raises pitch (and pace) slightly
-SR = 48000; DUR = 18.5
+SR = 48000; DUR = 20.0
 env = np.zeros(int(DUR * 100)); info = {}
 for key, t0 in zip(['q1', 'q2'], starts):
     a, sr = sf.read(f'../tts/{voice}_{key}.wav')
