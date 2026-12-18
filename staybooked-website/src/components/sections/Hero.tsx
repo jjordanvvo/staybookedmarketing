@@ -58,7 +58,7 @@ export default function Hero({ revealed = true, intro = false }: HeroProps) {
           className="hero-tree"
           style={{ y: treeY, scale: treeScale }}
           initial={reduce ? { opacity: 1 } : { opacity: 0, scale: 1.04, filter: 'blur(10px)' }}
-          animate={show ? { opacity: 1, filter: 'blur(0px)' } : undefined}
+          animate={show ? { opacity: 1, filter: 'blur(0px)', transitionEnd: { filter: 'none' } } : undefined}
           transition={{ duration: 1.4, ease: EASE, delay: intro ? 0.2 : 0 }}
         >
           <TreeShader src={HERO_TREE_SRC} className="hero-tree-canvas" />

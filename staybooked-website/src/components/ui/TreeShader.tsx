@@ -106,8 +106,10 @@ void main(){
   // cream matches the old opaque output (12/13)
   vec3 outc = mix(uBg, col, edge);
   float al = clamp(length(outc - uBg) * 3.0, 0.0, 1.0);
-  vec3 rgb = al > 0.003 ? clamp((outc - uBg * (1.0 - al)) / al, 0.0, 1.0) : outc;
-  gl_FragColor = vec4(rgb, al);
+  vec3 rgb = al > 0.003 ? clamp((outc - uBg * (1.0 - al)) / al, 0.0, 1.0) : vec3(0.0);
+  // premultiplied output: empty pixels are exactly (0,0,0,0). Phones (iOS
+  // Safari especially) drew the old un-premultiplied cream as a flat box.
+  gl_FragColor = vec4(rgb * al, al);
 }`
 
 type Seg = { x1: number; y1: number; x2: number; y2: number; w: number; s: number }
@@ -218,7 +220,7 @@ export default function TreeShader({ src, className }: { src?: string; className
   useEffect(() => {
     const canvas = ref.current
     if (!canvas) return
-    const gl = canvas.getContext('webgl', { antialias: true, premultipliedAlpha: false })
+    const gl = canvas.getContext('webgl', { antialias: true, alpha: true, premultipliedAlpha: true })
     if (!gl) return
     const reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches
 
