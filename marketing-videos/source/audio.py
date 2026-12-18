@@ -105,20 +105,26 @@ if len(sys.argv) > 3:
     seg = m[int(off * SR):int(stop * SR)].copy()
     fo = int(0.35 * SR); seg[-fo:] *= np.linspace(1, 0, fo) ** 2
     bed = np.zeros(N); bed[:min(N, len(seg))] = seg[:N]
+    # upward compression: lift the quiet stretches between the track's hits
+    win = int(.08 * SR); env = np.sqrt(np.convolve(bed ** 2, np.ones(win) / win, 'same')) + 1e-6
+    ref = np.percentile(env[env > 1e-4], 95)
+    g = np.clip((ref / env) ** 0.55, 1.0, 4.0)
+    sm = int(.25 * SR); g = np.convolve(g, np.ones(sm) / sm, 'same')
+    bed = bed * g
     sfx_rms = np.sqrt((sfx ** 2).mean()); bed_rms = np.sqrt((bed[bed != 0] ** 2).mean())
     # duck the music under the voice
     duck = np.ones(N); tt = np.arange(N) / SR
     for a0, a1 in vo_spans:
-        duck = np.minimum(duck, 1 - 0.7 * np.clip(np.minimum((tt - (a0 - .15)) / .12, ((a1 + .25) - tt) / .2), 0, 1))
-    mixd = bed * duck * (1.6 * sfx_rms / bed_rms) + sfx * 0.75
+        duck = np.minimum(duck, 1 - 0.5 * np.clip(np.minimum((tt - (a0 - .15)) / .12, ((a1 + .25) - tt) / .2), 0, 1))
+    mixd = bed * duck * (3.2 * sfx_rms / bed_rms) + sfx * 0.6
 vo_rms = np.sqrt((vo[vo != 0] ** 2).mean()) if vo.any() else 1
-mixd = mixd + vo * (np.sqrt((mixd ** 2).mean()) * 3.2 / vo_rms)
+mixd = mixd + vo * (np.sqrt((mixd ** 2).mean()) * 1.9 / vo_rms)
 # fade in/out
 fi = int(0.05 * SR); mixd[:fi] *= np.linspace(0, 1, fi)
 fo = int(0.6 * SR); mixd[-fo:] *= np.linspace(1, 0, fo) ** 2
 # gentle soft-clip + normalise
-mixd = np.tanh(mixd * 1.3) / np.tanh(1.3)
-mixd *= 0.89 / np.max(np.abs(mixd))
+mixd = mixd * (10 ** (-13 / 20) / np.sqrt((mixd ** 2).mean())); mixd = 0.95 * np.tanh(mixd / 0.95)
+mixd *= min(1.0, 0.95 / np.max(np.abs(mixd)))
 st = np.stack([mixd, mixd], 1)
 pcm = (np.clip(st, -1, 1) * 32767).astype(np.int16)
 with wave.open(out, 'wb') as w:

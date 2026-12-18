@@ -118,12 +118,12 @@ if(L.cap.vcenter)set(cap,{top:'50%'});else set(cap,{top:L.cap.y+'px'});
 /* ---------- captions ---------- */
 const CAPS=[
   [window.VO_INFO.q1[0],1.95,'Why don\'t we get any *leads?*',window.VO_INFO.q1[1]/6.5],
-  [window.VO_INFO.q2[0],3.35,'*Nothing* works.',window.VO_INFO.q2[1]/2.5],
-  [3.45,4.9,'We run your *ads.*'],
-  [5.0,6.95,'Leads start *coming in.*'],
-  [7.1,10.5,'We reply *within minutes.*'],
-  [10.75,13.3,'And book them on *your calendar.*'],
-  [13.5,14.95,'Instagram. Facebook. *Google.*'],
+  [window.VO_INFO.q2[0],3.0,'*Nothing* works.',window.VO_INFO.q2[1]/2.5],
+  [3.15,4.8,'We run your *ads.*'],
+  [4.95,6.65,'Leads start *coming in.*'],
+  [6.8,10.4,'We reply *within minutes.*'],
+  [10.6,13.3,'And book them on *your calendar.*'],
+  [13.45,14.95,'Instagram. Facebook. *Google.*'],
 ];
 const capEls=CAPS.map(([a,b,txt])=>{
   const d=document.createElement('div');d.style.display='none';let html='';let emph=false;
@@ -144,7 +144,7 @@ function renderCaps(t){
 
 /* ---------- audio cues ---------- */
 const AUDIO=[];const cue=(t,type,v=1,src)=>AUDIO.push({t,type,v,src});
-const typeCues=(s,a,b)=>{for(let i=0;i<s.length;i++)if(s[i]!==' ')cue(a+(b-a)*(i+.5)/s.length,'key',1)};
+const typeCues=(s,a,b)=>{let last=-1;for(let i=0;i<s.length;i++){const t=a+(b-a)*(i+.5)/s.length;if(s[i]!==' '&&t-last>=.03){cue(t,'key',1);last=t}}};
 
 function win(el,t,a,b,o={}){
   const fin=o.fin??.3,fout=o.fout??.3,blur=o.blur??16,sIn=o.sIn??1.08,sOut=o.sOut??.94;
@@ -179,9 +179,9 @@ const s0=mk(`
 </div>`);
 const VO=window.VO_INFO,ENV=window.VO_ENV;
 const envAt=t=>{const i=Math.floor(t*100);return i>=0&&i<ENV.length?ENV[i]:0};
-cue(VO.q1[0],'file',1,'vo_q1.wav');cue(VO.q2[0],'file',1,'vo_q2.wav');cue(VO.q2[0],'thud',.5);cue(3.25,'whoosh',.9);
+cue(VO.q1[0],'file',1,'vo_q1.wav');cue(VO.q2[0],'file',1,'vo_q2.wav');cue(VO.q2[0],'thud',.5);cue(2.67,'whoosh',.9);
 function renderS0(t){
-  const l=win(s0,t,0,3.45,{fin:.25});if(l<0)return;
+  const l=win(s0,t,0,3.15,{fin:.25,fout:.2});if(l<0)return;
   const k=p(l,0,3.45,E.inOut);
   const jolt=l>VO.q2[0]?Math.sin((l-VO.q2[0])*40)*6*Math.exp(-(l-VO.q2[0])*6):0;
   set($('h_dash'),{transform:`scale(1.24) translateZ(${lerp(-120,40,k)}px) rotateX(${lerp(20,10,k)}deg) rotateY(${lerp(-16,-6,k)}deg) rotateZ(${jolt*.3}deg) translateX(${jolt}px)`});
@@ -194,7 +194,7 @@ function renderS0(t){
 }
 
 /* ================= S1 ADS CLICK 3.35 - 5.0 ================= */
-const intro=$('intro');const T1=3.35;
+const intro=$('intro');const T1=3.05;
 const ICX=L.kind==='h'?L.cx:W/2, ICY=L.kind==='v'?H*0.5:L.kind==='sq'?H*0.6:H/2;
 intro.innerHTML=`
 <div id="i_btn" class="abs" style="left:${ICX}px;top:${ICY}px;transform:translate(-50%,-50%)">
@@ -205,9 +205,9 @@ const tunnel=$('tunnel');
 const ST=[];{let s=11;const r=()=>(s=(s*16807)%2147483647)/2147483647;
  for(let i=0;i<34;i++){const d=document.createElement('div');d.className='abs';tunnel.appendChild(d);
   ST.push({d,a:r()*Math.PI*2,sp:.35+r()*.45,off:r(),c:['rgba(205,179,139,','rgba(240,235,224,','rgba(130,104,63,'][i%3],w:3+r()*7});}}
-cue(T1+.05,'whoosh',.8);cue(T1+.78,'click',1);cue(T1+.8,'pop',.5);cue(T1+1.45,'whoosh',1);
+cue(T1+.91,'click',1);cue(T1+.93,'pop',.5);cue(T1+.91,'key',.8);cue(T1+1.44,'whoosh',1);
 function renderIntro(t){
-  const l=t-T1;
+  const l=(t-T1)*(.78/.91);
   if(l<0||l>1.75){intro.style.display='none';tunnel.style.display='none';return}
   intro.style.display='block';tunnel.style.display='block';
   const fade=1-p(l,1.25,1.7,E.in);tunnel.style.opacity=fade*p(l,0,.3);
@@ -228,7 +228,7 @@ function renderIntro(t){
 
 /* ================= S2 DASHBOARD 4.85 - 7.05 ================= */
 const ROWS=[['IG','Instagram','Reels · Spring tune-up',1284,38],['FB','Facebook','Feed · Free estimate',962,27],['G','Google','Search · ac repair near me',1510,44]];
-const T2=4.85;
+const T2=4.87;
 const s2=mk(`
 <div class="panel" id="d_p" style="left:-90px;top:110px;width:1180px;height:780px;padding:40px 46px">
   <div style="display:flex;align-items:center;gap:16px;font-size:30px;font-weight:700">
@@ -253,21 +253,21 @@ const CH=(()=>{const pts=[];let s=5;const r=()=>(s=(s*16807)%2147483647)/2147483
  for(let i=0;i<=24;i++){const x=i/24*1088;pts.push([x,200-160*Math.pow(i/24,1.35)+(r()-.5)*34])}return pts})();
 const pathD=CH.map((q,i)=>(i?'L':'M')+q[0].toFixed(1)+' '+q[1].toFixed(1)).join(' ');
 $('d_line').setAttribute('d',pathD);$('d_area').setAttribute('d',pathD+` L1088 230 L0 230 Z`);
-[.5,.85,1.2].forEach(x=>cue(T2+x,'pop',.8));cue(T2+2.0,'whoosh',.7);
+[.455,.91,1.365].forEach(x=>cue(T2+x,'pop',.8));cue(T2+1.44,'whoosh',.7);
 function renderS2(t){
-  const l=win(s2,t,T2,7.05);if(l<0)return;
+  const l=win(s2,t,T2,6.85);if(l<0)return;
   const k=p(l,0,2.2,E.inOut);
   $('d_p').style.transform=`translateZ(${lerp(-260,60,k)}px) translateX(${lerp(80,-30,k)}px) rotateX(${lerp(30,14,k)}deg) rotateY(${lerp(-30,-12,k)}deg) rotateZ(${lerp(5,2,k)}deg)`;
   ROWS.forEach((r,i)=>{const c=p(l,.2+i*.1,1.9,E.out);$('d_c'+i).textContent=Math.round(r[3]*c).toLocaleString('en-US');$('d_l'+i).textContent=Math.round(r[4]*c)});
   const dk=p(l,.15,1.9,E.inOut);const cx=1088*dk;$('d_clip').setAttribute('width',cx+4);
   const f=dk*24,i0=Math.min(23,Math.floor(f)),fr=f-i0;const dd=$('d_dot');dd.setAttribute('cx',cx);dd.setAttribute('cy',lerp(CH[i0][1],CH[i0+1][1],fr));dd.style.opacity=dk>.01?1:0;
-  [0,1,2].forEach(i=>{const a=.5+i*.35;const ki=p(l,a,a+.35,E.back);set($('d_t'+i),{opacity:clamp((l-a)*6),transform:`translateX(${(1-ki)*240}px) scale(${lerp(.9,1,ki)})`})});
+  [0,1,2].forEach(i=>{const a=.455*(i+1)-.03;const ki=p(l,a,a+.35,E.back);set($('d_t'+i),{opacity:clamp((l-a)*6),transform:`translateX(${(1-ki)*240}px) scale(${lerp(.9,1,ki)})`})});
 }
 
 /* ================= S3 REPLY 6.95 - 10.65 ================= */
-const T3=6.95;
+const T3=6.69;
 const M1='Hi! My AC stopped blowing cold. Can someone come out this week?';
-const M2='Hi Sarah, this is Mike at Coastal Air. We can come out tomorrow at 10am. Does that work?';
+const M2='Hi Sarah, it\'s Mike at Coastal Air. Can we come out tomorrow at 10am?';
 const s3=mk(`
 <div class="panel" id="r_p" style="left:100px;top:10px;width:800px;height:980px">
   <div style="display:flex;align-items:center;gap:20px;padding:30px 34px;border-bottom:1px solid var(--line)">
@@ -285,26 +285,26 @@ const s3=mk(`
       <div id="r_send" style="margin-left:auto;width:54px;height:54px;border-radius:50%;background:var(--cream);color:var(--ink);display:grid;place-items:center;font-size:30px;font-weight:700">↑</div></div></div>
   <div id="r_pill" class="cpill">${PILL('StayBooked')}</div>
 </div>`);
-cue(T3+.2,'pop',.6);typeCues(M2,T3+.55,T3+2.0);cue(T3+2.1,'send',1);cue(T3+2.35,'pop',.7);cue(T3+2.8,'pop',.6);cue(T3+3.5,'whoosh',.7);
+cue(T3+.12,'pop',.6);typeCues(M2,T3+.3,T3+1.25);cue(T3+1.36,'send',1);cue(T3+1.82,'pop',.7);cue(T3+2.27,'pop',.6);cue(T3+3.43,'whoosh',.7);
 function renderS3(t){
-  const l=win(s3,t,T3,10.65);if(l<0)return;
-  const k=p(l,0,3.7,E.inOut);
+  const l=win(s3,t,T3,10.6);if(l<0)return;
+  const k=p(l,0,3.9,E.inOut);
   $('r_p').style.transform=`rotateY(${lerp(20,6,k)}deg) rotateX(${lerp(10,3,k)}deg) scale(${lerp(.94,1.03,k)})`;
-  const m1=p(l,.15,.45,E.back);set($('r_m1'),{opacity:clamp((l-.15)*6),transform:`translateY(${(1-m1)*30}px) scale(${lerp(.92,1,m1)})`,transformOrigin:'0 100%'});
-  const sent=l>=2.1;const txt=sent?'':typed(M2,l,.55,2.0);
-  $('r_typ').innerHTML=(txt||(l<.55||sent?'<span class="mut">Reply…</span>':''))+(!sent&&l>=.55&&(l<2.0||caretOn(l))?'<span class="typing-caret"></span>':'');
-  const sp=p(l,1.98,2.1,E.out)-p(l,2.1,2.3,E.out);$('r_send').style.transform=`scale(${1-sp*.15})`;
-  const m2=p(l,2.1,2.45,E.back);set($('r_m2'),{opacity:clamp((l-2.1)*6),transform:`translateY(${(1-m2)*50}px) scale(${lerp(.9,1,m2)})`,transformOrigin:'100% 100%'});
-  const ch=p(l,2.35,2.65,E.back);set($('r_chip'),{opacity:clamp((l-2.35)*6),transform:`scale(${lerp(.6,1,ch)})`,transformOrigin:'100% 0'});
-  const m3=p(l,2.8,3.1,E.back);set($('r_m3'),{opacity:clamp((l-2.8)*6),transform:`translateY(${(1-m3)*30}px) scale(${lerp(.92,1,m3)})`,transformOrigin:'0 100%'});
-  const a1=p(l,.3,.8,E.out),a2=p(l,2.15,2.6,E.inOut),a3=p(l,3.3,3.65,E.in);
+  const m1=p(l,.08,.38,E.back);set($('r_m1'),{opacity:clamp((l-.08)*6),transform:`translateY(${(1-m1)*30}px) scale(${lerp(.92,1,m1)})`,transformOrigin:'0 100%'});
+  const sent=l>=1.36;const txt=sent?'':typed(M2,l,.3,1.25);
+  $('r_typ').innerHTML=(txt||(l<.3||sent?'<span class="mut">Reply…</span>':''))+(!sent&&l>=.3&&(l<1.25||caretOn(l))?'<span class="typing-caret"></span>':'');
+  const sp=p(l,1.26,1.36,E.out)-p(l,1.36,1.56,E.out);$('r_send').style.transform=`scale(${1-sp*.15})`;
+  const m2=p(l,1.36,1.7,E.back);set($('r_m2'),{opacity:clamp((l-1.36)*6),transform:`translateY(${(1-m2)*50}px) scale(${lerp(.9,1,m2)})`,transformOrigin:'100% 100%'});
+  const ch=p(l,1.82,2.1,E.back);set($('r_chip'),{opacity:clamp((l-1.82)*6),transform:`scale(${lerp(.6,1,ch)})`,transformOrigin:'100% 0'});
+  const m3=p(l,2.27,2.57,E.back);set($('r_m3'),{opacity:clamp((l-2.27)*6),transform:`translateY(${(1-m3)*30}px) scale(${lerp(.92,1,m3)})`,transformOrigin:'0 100%'});
+  const a1=p(l,.12,.45,E.out),a2=p(l,1.4,1.8,E.inOut),a3=p(l,3.5,3.85,E.in);
   const x=lerp(lerp(900,440,a1),330,a2),y=lerp(lerp(1000,868,a1),590,a2);
-  const el=$('r_pill');set(el,{left:x+'px',top:y+'px',opacity:clamp((l-.3)*4)*(1-a3)});
+  const el=$('r_pill');set(el,{left:x+'px',top:y+'px',opacity:clamp((l-.12)*4)*(1-a3)});
   tilt(el,20+Math.sin(l*4)*6,-34+Math.cos(l*3)*8,0);
 }
 
 /* ================= S4 CALENDAR 10.55 - 13.45 ================= */
-const T4=10.55;
+const T4=10.5;
 const DAYS=['Mon','Tue','Wed','Thu','Fri'],HRS=['8 AM','9 AM','10 AM','11 AM','12 PM','1 PM','2 PM','3 PM','4 PM'];
 const CW=196,RH=74,TX=100,TY=80;
 const EV=[[0,1,1,'Tune-up'],[0,5,1.5,'Install'],[2,0,1.5,'Estimate'],[3,6,1,'Tune-up'],[1,5,1,'Estimate'],[4,6,1.5,'Estimate'],[0,7,1,'Repair'],[2,7,1.5,'Install']];
@@ -327,7 +327,7 @@ const s4=mk(`
     <div style="font-weight:700;font-size:22px">Sarah M.</div><div style="font-size:17px;font-weight:500">AC repair · 10:00</div></div>
   <div id="c_pill" class="cpill">${PILL('StayBooked')}</div>
 </div>`);
-cue(T4+1.2,'chime',1);[1.35,1.55,1.75].forEach(x=>cue(T4+x,'tick',.6));cue(T4+2.75,'whoosh',.7);
+cue(T4+1.19,'chime',1);cue(T4+1.19,'key',.9);[1.65,2.1,2.56].forEach(x=>cue(T4+x,'tick',.7));cue(T4+2.47,'whoosh',.7);
 const pathLen={};
 function renderS4(t){
   const l=win(s4,t,T4,13.45);if(l<0)return;
@@ -341,7 +341,7 @@ function renderS4(t){
   const pl=p(l,1.5,1.85,E.in);const el=$('c_pill');
   set(el,{left:(ex+CW-60)+'px',top:(ey+RH-40)+'px',opacity:clamp((l-.15)*6)*(1-pl)});
   tilt(el,26-m*8+(m>0&&m<1?Math.sin(m*Math.PI)*14:0),-30+Math.sin(l*3)*6,0);
-  [1,2,3].forEach(i=>{const a=1.35+(i-1)*.2;const el=$('c_l'+i);
+  [1,2,3].forEach(i=>{const a=1.45+(i-1)*.455;const el=$('c_l'+i);
     if(!pathLen[i])pathLen[i]=el.getTotalLength();const L0=pathLen[i];const d=p(l,a,a+.3,E.out);
     el.style.strokeDasharray=L0;el.style.strokeDashoffset=L0*(1-d);
     const c=p(l,a+.2,a+.45,E.back);set($('c_a'+i),{opacity:clamp((l-a-.2)*6),transform:`scale(${lerp(.7,1,c)})`})});
@@ -357,15 +357,15 @@ ${['Instagram','Facebook','Google'].map((n,i)=>`<div id="g_c${i}" style="width:8
  <div id="g_b${i}" style="margin-left:auto;font-size:32px;font-weight:700;color:var(--ink);background:var(--tan);padding:12px 26px;border-radius:999px">✓ Booked</div></div>`).join('')}
 </div>
 <div id="g_cur" class="abs" style="left:0;top:0;width:0;height:0;filter:drop-shadow(0 0 10px rgba(230,238,255,.5))">${CURSOR(66,4)}</div>`);
-[0,1,2].forEach(i=>cue(T5+.15+i*.25,'tick',.9));cue(T5+1.0,'click',.9);cue(T5+1.55,'whoosh',1);
+[0,1,2].forEach(i=>cue(T5+.16+i*.228,'tick',.9));cue(T5+1.07,'click',.9);cue(T5+1.07,'key',.8);cue(T5+1.55,'whoosh',1);
 function renderS5(t){
   const l=win(s5,t,T5,15.1,{fout:.25});if(l<0)return;
   s5.style.transform+=` rotateX(${lerp(14,4,p(l,0,1.7))}deg)`;
-  [0,1,2].forEach(i=>{const a=.1+i*.25;const c=p(l,a,a+.35,E.back);set($('g_c'+i),{opacity:clamp((l-a)*6),transform:`translateY(${(1-c)*60}px) scale(${lerp(.9,1,c)})`})});
-  const pr=p(l,.96,1.02)-p(l,1.02,1.2);
-  drawCursor($('g_cur'),q=>{const cm=p(q,.45,.95,E.inOut),pq=p(q,.96,1.02)-p(q,1.02,1.2);
+  [0,1,2].forEach(i=>{const a=.12+i*.228;const c=p(l,a,a+.35,E.back);set($('g_c'+i),{opacity:clamp((l-a)*6),transform:`translateY(${(1-c)*60}px) scale(${lerp(.9,1,c)})`})});
+  const pr=p(l,1.05,1.11)-p(l,1.11,1.3);
+  drawCursor($('g_cur'),q=>{const cm=p(q,.55,1.05,E.inOut),pq=p(q,1.05,1.11)-p(q,1.11,1.3);
     return {x:lerp(1000,820,cm),y:lerp(960,560,cm),s:1-pq*.15,rx:36+pq*18,ry:-18,rz:lerp(-25,-8,cm),o:clamp((q-.4)*5)}},l);
-  $('g_b2').style.boxShadow=l>1.0?`0 0 ${lerp(50,10,p(l,1,1.5))}px rgba(205,179,139,.9)`:'none';
+  $('g_b2').style.boxShadow=l>1.07?`0 0 ${lerp(50,10,p(l,1.07,1.57))}px rgba(205,179,139,.9)`:'none';
 }
 
 /* ================= END CARD 15.0 - 18.5 ================= */

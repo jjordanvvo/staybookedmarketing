@@ -28,6 +28,10 @@ Audio is the voice line, a music bed (ducked under the voice) and sound effects 
 
 The campaign numbers, the $1,240 ad spend, "Coastal Air", "Sarah M." and the 0:47 reply time are illustrative demo data, not client results.
 
+## Beat sync
+
+The music runs at about 132 BPM. Starting it 11.91s into the track puts its hits on the edit: the cut from the hook at 3.05s, the cursor click at 3.96s, the dashboard and its three lead pops on the next beats from 4.87s, the reply sent on the 8.05s hit, the booking dropping onto the calendar on the 11.69s hit (labels on the following beats), the Booked cards and click from 13.5s, and the logo on the drop at 15.35s. The music bed is compressed so the quiet stretches between hits stay up, and ducked a little under the voice.
+
 ## Ad copy to pair with it
 
 **Meta (Instagram and Facebook)**
