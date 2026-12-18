@@ -143,6 +143,8 @@ function renderCaps(t){
 /* ---------- audio cues ---------- */
 const AUDIO=[];const cue=(t,type,v=1,src)=>AUDIO.push({t,type,v,src});
 const typeCues=(s,a,b)=>{let last=-1;for(let i=0;i<s.length;i++){const t=a+(b-a)*(i+.5)/s.length;if(s[i]!==' '&&t-last>=.03){cue(t,'key',1);last=t}}};
+// keystrokes under every caption after the voice lines, as the words pop in
+CAPS.slice(2).forEach(([a,b,txt])=>{const n=txt.split(' ').length;typeCues(txt.replace(/\*/g,''),a,a+n*.05+.22)});
 
 function win(el,t,a,b,o={}){
   const fin=o.fin??.2,fout=o.fout??.2,blur=o.blur??20,sIn=o.sIn??1.08,sOut=o.sOut??.94;
@@ -276,7 +278,7 @@ PLATS.forEach((P,pi)=>{
   </div>
 </div>`);
   const d=RC.map((q,i)=>(i?'L':'M')+q[0].toFixed(1)+' '+q[1].toFixed(1)).join(' ');$(pf+'_line').setAttribute('d',d);$(pf+'_area').setAttribute('d',d+` L${CHW} ${CHH} L0 ${CHH} Z`);
-  MT.forEach(x=>cue(P.T0+x-.18,'sfx',.55,'sfx_beep.wav'));
+  MT.forEach(x=>cue(P.T0+x-.18,'sfx',.55,'sfx_beep.wav'));MT.forEach(x=>cue(P.T0+x+.02,'key',.8));
   const lineAt=l=>{const ts=[1.0,...MT,2.6],fs=[0,...P.ms.map(m=>m.f),1];if(l<=ts[0])return 0;for(let i=1;i<ts.length;i++)if(l<=ts[i])return lerp(fs[i-1],fs[i],E.inOut((l-ts[i-1])/(ts[i]-ts[i-1])));return 1};
   P.render=t=>{
     const l=win(P.scene,t,P.T0,P.T0+SEG+.12);if(l<0)return;
