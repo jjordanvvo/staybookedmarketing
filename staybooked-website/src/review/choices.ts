@@ -12,4 +12,4 @@ export function pick(key: 'logo', count: number): number {
   return n >= 1 && n <= count ? n : 1
 }
 
-export const LOGO_NAMES = ['Tan tile', 'Bookmark', 'Sprout', 'Bold tile', 'Big S', 'Tan serif']
+export const LOGO_NAMES = ['Sun on a baseline', 'Tan tile', 'Bookmark', 'Sprout', 'Bold tile', 'Big S', 'Tan serif']

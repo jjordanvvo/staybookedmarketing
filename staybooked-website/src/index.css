@@ -3117,3 +3117,59 @@ body { background-color: #FFFFFF !important; background-image: none !important; 
 .nav-cta.anim-btn { background: var(--green); border-color: var(--green); color: var(--ink); --ab-fill: var(--ink); --ab-ink: var(--green); --ab-ring: var(--green); }
 .lf-chip.is-on { background: var(--green-ink); border-color: var(--green-ink); }
 svg.nav-logo { height: 44px; width: auto; display: block; }
+
+
+/* ============================================================
+   ALL TAN (12/18, Kolby's palette pick): the whole page is the
+   brand tan, black type, orange red for every action. Overrides
+   the white + green block above; delete this block to go back.
+   ============================================================ */
+:root {
+  --page-bg: #C7A88A;      /* Latte, Kolby's pick from the brown swatches 12/18 (was tan #CFB48E) */
+  --page: #C7A88A;
+  --nav-bg: rgba(199, 168, 138, 0.92);
+  --offwhite: #C7A88A;
+  --alt-bg: #B99C80;        /* a step deeper than the page, for alternating sections */
+  --deep-bg: #D4BDA6;       /* a step lighter, for cards, inputs and raised surfaces */
+  --white-surface: rgba(212, 189, 166, 0.85);
+  --text-2: #2B241C;      /* darker secondary text so it holds up on Latte */
+  --border: rgba(20, 20, 20, 0.18);
+  --rule: rgba(20, 20, 20, 0.18);
+  --card-border: rgba(20, 20, 20, 0.18);
+  --logo-fill: #A38A71;     /* deeper tan, so tan panels still show on a tan page */
+  --tan-ink: #3C3328;       /* text shade that stays readable on tan */
+  --green: #DE3A26;         /* the action colour: orange red, pushed a bit redder 12/18 (token name kept) */
+  --green-hover: #C92E1C;
+  --green-ink: #141414;
+  --sheen: none;
+}
+html { background: var(--page-bg); }
+body { background-color: var(--page-bg) !important; background-image: none !important; }
+.contact-book-btn.btn-tan, .lf-submit, .fc-send, .fc-book, .lf-done .contact-book-btn {
+  box-shadow: 0 10px 24px -12px rgba(140, 30, 18, 0.6);
+}
+/* hover: buttons deepen to a darker red and keep the ink label (they used to flood black) */
+.contact-book-btn.btn-tan, .lf-submit, .fc-send, .fc-book, .lf-done .contact-book-btn, .nav-cta.anim-btn {
+  --ab-fill: var(--green-hover);
+  --ab-ink: var(--ink);
+  --ab-ring: var(--green);
+}
+.contact-book-btn.btn-tan:not(.anim-btn):hover { background: var(--green-hover); border-color: var(--green-hover); color: var(--ink); }
+
+/* body copy was weight 300: too faint on a mid-tone page */
+body { font-weight: 400; }
+
+/* ---- Headline depth options (12/18, review picker "Text" row; no attribute = flat) ----
+   Light comes from the top left. Highlights are a pale latte, shadows a deep brown,
+   never grey, so the depth reads as the same material as the page. */
+/* 2 Pressed: letters stamped into the page, a light lip catches under each stroke */
+html[data-txt="2"] .hero-title, html[data-txt="2"] .title, html[data-txt="2"] .contact-headline, html[data-txt="2"] .fc-title, html[data-txt="2"] .sys-title, html[data-txt="2"] .lp-headline, html[data-txt="2"] .hw2-word, html[data-txt="2"] .legal-title, html[data-txt="2"] .fr-title, html[data-txt="2"] .founder-title { text-shadow: 0 1px 0 rgba(255, 244, 228, 0.6), 0 -1px 0 rgba(58, 38, 20, 0.28) !important; }
+/* 3 Raised: embossed, light edge top left, dark edge bottom right */
+html[data-txt="3"] .hero-title, html[data-txt="3"] .title, html[data-txt="3"] .contact-headline, html[data-txt="3"] .fc-title, html[data-txt="3"] .sys-title, html[data-txt="3"] .lp-headline, html[data-txt="3"] .hw2-word, html[data-txt="3"] .legal-title, html[data-txt="3"] .fr-title, html[data-txt="3"] .founder-title { text-shadow: -1px -1px 0 rgba(255, 244, 228, 0.55), 1px 1px 0 rgba(58, 38, 20, 0.4), 2px 3px 5px rgba(58, 38, 20, 0.3) !important; }
+/* 4 Lifted: cut letters standing just off the page, tight contact shadow plus a soft spread */
+html[data-txt="4"] .hero-title, html[data-txt="4"] .title, html[data-txt="4"] .contact-headline, html[data-txt="4"] .fc-title, html[data-txt="4"] .sys-title, html[data-txt="4"] .lp-headline, html[data-txt="4"] .hw2-word, html[data-txt="4"] .legal-title, html[data-txt="4"] .fr-title, html[data-txt="4"] .founder-title { text-shadow: 0 1px 0 rgba(255, 244, 228, 0.45), 0 2px 2px rgba(48, 30, 14, 0.35), 0 10px 22px rgba(48, 30, 14, 0.3) !important; }
+/* 5 Block: solid extruded depth in deep brown, like a carved sign */
+html[data-txt="5"] .hero-title, html[data-txt="5"] .title, html[data-txt="5"] .contact-headline, html[data-txt="5"] .fc-title, html[data-txt="5"] .sys-title, html[data-txt="5"] .lp-headline, html[data-txt="5"] .hw2-word, html[data-txt="5"] .legal-title, html[data-txt="5"] .fr-title, html[data-txt="5"] .founder-title { text-shadow: 1px 1px 0 #6E5238, 2px 2px 0 #6E5238, 3px 3px 0 #604630, 4px 4px 0 #604630, 5px 5px 0 #533C28, 6px 8px 12px rgba(40, 24, 10, 0.35) !important; }
+/* 6 Sunlit: raised edge plus a long low shadow cast down and right, like late sun */
+html[data-txt="6"] .hero-title, html[data-txt="6"] .title, html[data-txt="6"] .contact-headline, html[data-txt="6"] .fc-title, html[data-txt="6"] .sys-title, html[data-txt="6"] .lp-headline, html[data-txt="6"] .hw2-word, html[data-txt="6"] .legal-title, html[data-txt="6"] .fr-title, html[data-txt="6"] .founder-title { text-shadow: 0 1px 0 rgba(255, 244, 228, 0.55), 1px 2px 1px rgba(48, 30, 14, 0.35), 4px 8px 6px rgba(48, 30, 14, 0.22), 10px 18px 26px rgba(48, 30, 14, 0.18) !important; }
+

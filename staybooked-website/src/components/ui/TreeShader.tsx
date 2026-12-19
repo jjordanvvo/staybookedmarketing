@@ -13,7 +13,7 @@ import { useEffect, useRef } from 'react'
 
 const BG: [number, number, number] = [1, 1, 1] // --page-bg white (12/18; was cream #F5EFE2)
 const INK: [number, number, number] = [84 / 255, 52 / 255, 28 / 255] // bark brown #54341C (12/13: real tree colours)
-const GOLD: [number, number, number] = [0.45, 0.72, 0.3] // leaf green glow on white (12/18; was warm gold [1, 0.93, 0.78])
+const GOLD: [number, number, number] = [1, 0.93, 0.78] // warm gold glow on the tan page (12/18 all tan; was leaf green [0.45, 0.72, 0.3] on white)
 
 // One loop, in seconds
 const GROW = 6.5
