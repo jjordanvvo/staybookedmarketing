@@ -11,7 +11,7 @@ import { TERMS_INTRO, TERMS_SECTIONS } from '@/pages/Terms'
 import type { LegalSection } from '@/components/sections/LegalPage'
 import { slugify } from '@/lib/utils'
 import { prepare, type SearchEntry } from '@/lib/search'
-import { SERVICE_GROUPS, PROBLEMS, WHY } from '@/lib/services'
+import { SERVICE_GROUPS, PROBLEMS, STRIP } from '@/lib/services'
 
 /**
  * The site search index: one entry per section, row, question, or clause on
@@ -68,18 +68,18 @@ function build(): SearchEntry[] {
       path: '/#problems',
       text: pr.fix,
     })),
-    ...WHY.map((w) => ({
-      title: w.head,
-      section: 'Why StayBooked',
+    ...STRIP.map((t) => ({
+      title: t.strong,
+      section: 'Who we are',
       page: home,
-      path: '/#why',
-      text: w.body,
+      path: '/#terms',
+      text: `${t.strong}. ${t.rest}.`,
     })),
     ...HOW_STEPS.map((s) => ({
       title: s.word,
-      section: 'How a lead system works',
-      page: 'Services',
-      path: '/services#lead-system',
+      section: 'What we do',
+      page: home,
+      path: '/#services',
       text: s.desc,
     })),
     ...SYSTEM_STAGES.map((st) => ({
@@ -110,7 +110,7 @@ function build(): SearchEntry[] {
       title: t.strong,
       section: 'Pricing and guarantee',
       page: home,
-      path: '/#why',
+      path: '/#terms',
       text: `${t.strong}. ${t.rest}.`,
       keywords: 'price cost fee pricing guarantee contract terms month to month',
     })),

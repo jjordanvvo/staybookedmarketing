@@ -1,36 +1,46 @@
 import { useRef } from 'react'
+import { Link } from 'react-router-dom'
 import { motion, useReducedMotion, useScroll, useSpring, useTransform } from 'framer-motion'
 import { Reveal, RevealItem } from '@/components/ui/Reveal'
 import { AdScene, CalendarScene, ChatScene } from './StepScenes'
+import { serviceById } from '@/lib/services'
 
 export const STEPS = [
   {
     num: '01',
-    word: 'Advertise',
-    desc: 'We build and run ad campaigns aimed at local customers who are already looking for what you sell.',
+    word: 'Find',
+    desc: 'We put you in front of people already looking for what you sell, wherever they spend their time.',
+    services: ['ads', 'seo', 'content', 'influencers'],
     Scene: AdScene,
   },
   {
     num: '02',
     word: 'Qualify',
-    desc: 'Every new lead gets a reply and a few screening questions within minutes, so you stop spending time on tire-kickers.',
+    desc: 'Every new lead gets an answer within minutes, by text or by our AI receptionist, with a few questions that screen out the tire-kickers.',
+    services: ['lead-systems', 'voice-agents'],
     Scene: ChatScene,
   },
   {
     num: '03',
     word: 'Book',
-    desc: 'Qualified customers land on your calendar, or go straight to you, ready for the appointment.',
+    desc: 'Qualified customers land on your calendar, and the follow-up keeps going until every lead buys or says no.',
+    services: ['crm'],
     Scene: CalendarScene,
   },
 ]
 
 /**
- * HOW IT WORKS — three steps that alternate sides, each paired with a small
+ * WHAT WE DO (home) / HOW A LEAD SYSTEM WORKS (/services): three steps that alternate sides, each paired with a small
  * looping scene. A spine down the middle draws itself as you scroll, and a
  * "lead" dot rides it from Advertise to Book, lighting each step's node as it
  * passes.
  */
-export default function HowWeWork() {
+type Props = {
+  /** Home: "What we do", each step lists its services and the software line closes it. */
+  home?: boolean
+}
+
+export default function HowWeWork({ home = false }: Props) {
   const ref = useRef<HTMLElement>(null)
   const reduce = useReducedMotion()
   const { scrollYProgress } = useScroll({ target: ref, offset: ['start 70%', 'end 60%'] })
@@ -39,12 +49,14 @@ export default function HowWeWork() {
   const dotTop = useTransform(p, [0, 1], ['0%', '100%'])
 
   return (
-    <section className="hw2" id="lead-system" ref={ref}>
+    <section className="hw2" id={home ? 'services' : 'lead-system'} ref={ref}>
       <div className="hw2-inner">
         <Reveal amount={0.3} className="hw2-head">
-          <RevealItem as="h2" className="title">How a lead system works</RevealItem>
+          <RevealItem as="h2" className="title">{home ? 'What we do' : 'How a lead system works'}</RevealItem>
           <RevealItem as="p" className="body hw2-sub">
-            The front end and the back end working together, every day, nights and weekends included.
+            {home
+              ? 'One team runs all of it: we find your customers, answer them, and put them on your calendar.'
+              : 'The front end and the back end working together, every day, nights and weekends included.'}
           </RevealItem>
         </Reveal>
 
@@ -54,12 +66,24 @@ export default function HowWeWork() {
             {!reduce && <motion.span className="hw2-lead" style={{ top: dotTop }} />}
           </div>
 
-          {STEPS.map(({ num, word, desc, Scene }, i) => (
+          {STEPS.map(({ num, word, desc, services, Scene }, i) => (
             <div key={num} className={`hw2-row${i % 2 ? ' hw2-flip' : ''}`}>
               <Reveal className="hw2-text" amount={0.35} stagger={0}>
                 <RevealItem as="span" className="hw2-num" delay={0.12}>{num}</RevealItem>
                 <RevealItem as="h3" className="hw2-word">{word}</RevealItem>
                 <RevealItem as="p" className="hw2-desc" delay={0.18}>{desc}</RevealItem>
+                {home && (
+                  <RevealItem as="ul" className="hw2-svcs" delay={0.24}>
+                    {services.map((id) => {
+                      const sv = serviceById(id)
+                      return (
+                        <li key={id}>
+                          <Link to={`/services#${id}`}>{sv.name}</Link>
+                        </li>
+                      )
+                    })}
+                  </RevealItem>
+                )}
               </Reveal>
               <span className="hw2-node" aria-hidden="true" />
               <Reveal className="hw2-scene" amount={0.25}>
@@ -70,6 +94,18 @@ export default function HowWeWork() {
             </div>
           ))}
         </div>
+
+        {home && (
+          <Reveal className="hw2-soft" amount={0.4}>
+            <RevealItem as="p" className="hw2-soft-line">And when off-the-shelf software doesn't fit, we build it.</RevealItem>
+            <RevealItem as="p" className="hw2-soft-body">
+              Websites, booking flows, client portals and custom tools, wired into your CRM, calendar and ad accounts.
+            </RevealItem>
+            <RevealItem as="p" className="hw2-soft-more">
+              <Link to="/services">See every service and how we do it</Link>
+            </RevealItem>
+          </Reveal>
+        )}
       </div>
     </section>
   )

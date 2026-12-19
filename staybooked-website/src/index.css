@@ -2393,6 +2393,27 @@ body { background: var(--page); }
 }
 .hero-tree-canvas { position: absolute; inset: 0; width: 100%; height: 100%; display: block; }
 
+/* ---- Terms strip: the guarantee and pricing, looping ---- */
+.tm { background: var(--ink); color: var(--hero-cream); overflow: hidden; position: relative; }
+.tm::before, .tm::after { content: ""; position: absolute; top: 0; bottom: 0; width: 80px; z-index: 2; pointer-events: none; }
+.tm::before { left: 0; background: linear-gradient(90deg, var(--ink), transparent); }
+.tm::after { right: 0; background: linear-gradient(270deg, var(--ink), transparent); }
+.tm-rail { display: flex; width: max-content; animation: tm-slide 48s linear infinite; }
+.tm:hover .tm-rail { animation-play-state: paused; }
+.tm-track { display: flex; list-style: none; margin: 0; padding: 0; }
+.tm-item { display: flex; align-items: baseline; gap: 10px; padding: 22px 34px; white-space: nowrap; font-size: 1rem; }
+.tm-item strong { font-family: var(--font-display); font-weight: 800; font-size: 1.12rem; color: var(--logo-fill); letter-spacing: -0.005em; }
+.tm-item span { color: rgba(240, 235, 224, 0.86); }
+.tm-item::after { content: ""; width: 7px; height: 7px; border-radius: 50%; background: var(--logo-fill); margin-left: 34px; align-self: center; opacity: 0.7; }
+@keyframes tm-slide { to { transform: translateX(-50%); } }
+@media (prefers-reduced-motion: reduce) {
+  .tm-rail { animation: none; width: auto; }
+  .tm-track { flex-wrap: wrap; justify-content: center; }
+  .tm-track[aria-hidden] { display: none; }
+  .tm-item { white-space: normal; }
+}
+
+
 
 
 /* ---- How it works: alternating rows on a scroll-drawn spine ---- */
@@ -3004,15 +3025,7 @@ body {
    Same paper, same ink and tan; hairlines instead of boxes.
    ============================================================ */
 
-/* -- Proof band: the one dark object under the hero -- */
-.pb { background: var(--ink); color: var(--hero-cream); padding: clamp(30px, 4vw, 46px) 48px clamp(22px, 3vw, 30px); }
-.pb-inner { list-style: none; margin: 0 auto; padding: 0; max-width: 1200px; display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 28px 40px; }
-.pb-item { display: flex; flex-direction: column; gap: 8px; padding-left: 16px; border-left: 1px solid rgba(207, 180, 142, 0.45); }
-.pb-big { font-family: var(--font-headline); font-weight: 500; font-size: clamp(1.45rem, 2.2vw, 1.9rem); line-height: 1.1; color: var(--logo-fill); letter-spacing: -0.01em; }
-.pb-small { font-size: 0.95rem; line-height: 1.5; color: rgba(240, 235, 224, 0.84); }
-.pb-note { max-width: 1200px; margin: clamp(22px, 3vw, 30px) auto 0; padding-top: 16px; border-top: 1px solid rgba(240, 235, 224, 0.14); font-size: 0.92rem; color: rgba(240, 235, 224, 0.7); }
-
-/* -- The menu -- */
+/* -- The menu (/services) -- */
 .menu { padding: clamp(80px, 10vh, 130px) 48px clamp(40px, 6vh, 80px); }
 .menu-page { padding-top: clamp(30px, 4vh, 50px); }
 .menu-inner { max-width: 1200px; margin: 0 auto; }
@@ -3034,8 +3047,8 @@ body {
 .menu-how li { position: relative; padding-left: 20px; font-size: 0.95rem; line-height: 1.5; color: var(--text-2); }
 .menu-how li::before { content: ""; position: absolute; left: 3px; top: 0.55em; width: 6px; height: 6px; border-radius: 50%; background: var(--tan-ink); }
 .menu-more { margin-top: 20px; text-align: right; }
-.menu-more a, .pr-uses a { color: var(--ink); font-weight: 600; text-decoration: underline; text-decoration-color: var(--tan-ink); text-decoration-thickness: 2px; text-underline-offset: 5px; }
-@media (hover: hover) and (pointer: fine) { .menu-more a:hover, .pr-uses a:hover { color: var(--tan-ink); } }
+.menu-more a, .hw2-soft a { color: var(--ink); font-weight: 600; text-decoration: underline; text-decoration-color: var(--tan-ink); text-decoration-thickness: 2px; text-underline-offset: 5px; }
+@media (hover: hover) and (pointer: fine) { .menu-more a:hover, .hw2-soft a:hover { color: var(--tan-ink); } }
 
 /* -- Problems we solve -- */
 .pr { padding: clamp(70px, 9vh, 120px) 48px clamp(20px, 3vh, 40px); }
@@ -3046,16 +3059,6 @@ body {
 .pr-item { border-top: 2px solid var(--ink); padding-top: 18px; }
 .pr-problem { font-family: var(--font-headline); font-weight: 500; font-style: italic; font-size: clamp(1.5rem, 2.3vw, 2rem); line-height: 1.15; letter-spacing: -0.015em; color: var(--ink); }
 .pr-fix { margin-top: 10px; font-size: 1.04rem; line-height: 1.6; color: var(--text-2); max-width: 32em; }
-.pr-uses { margin-top: 12px; font-size: 0.92rem; }
-.pr-sep { color: rgba(20, 20, 20, 0.35); }
-
-/* -- Why us -- */
-.why { padding: clamp(80px, 10vh, 130px) 48px 0; }
-.why-inner { max-width: 1200px; margin: 0 auto; }
-.why-list { list-style: none; margin: clamp(30px, 4vw, 50px) 0 0; padding: 0; display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 28px clamp(24px, 3vw, 40px); }
-.why-item { border-top: 2px solid var(--ink); padding-top: 16px; }
-.why-head { font-family: var(--font-headline); font-weight: 500; font-size: 1.4rem; line-height: 1.15; color: var(--ink); }
-.why-body-text { margin-top: 10px; font-size: 0.98rem; line-height: 1.6; color: var(--text-2); }
 
 /* -- /services header -- */
 .svc-hero { padding: clamp(40px, 6vh, 80px) 48px clamp(50px, 7vh, 90px); }
@@ -3065,12 +3068,24 @@ body {
 .svc-ctas { margin-top: 28px; display: flex; flex-wrap: wrap; align-items: center; gap: 14px 22px; }
 
 @media (max-width: 1024px) {
-  .pb-inner, .why-list { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .menu-group { grid-template-columns: minmax(0, 1fr); }
   .menu-group-head { position: static; }
 }
 @media (max-width: 720px) {
-  .pb, .menu, .pr, .why, .svc-hero { padding-left: 20px; padding-right: 20px; }
-  .menu-list, .pr-list, .why-list { grid-template-columns: minmax(0, 1fr); }
-  .pb-inner { grid-template-columns: minmax(0, 1fr); gap: 18px; }
+  .menu, .pr, .svc-hero { padding-left: 20px; padding-right: 20px; }
+  .menu-list, .pr-list { grid-template-columns: minmax(0, 1fr); }
+}
+
+/* -- What we do on home: the old Advertise/Qualify/Book rows, now carrying the services -- */
+.hw2-svcs { list-style: none; margin: 18px 0 0; padding: 0; display: grid; gap: 6px; }
+.hw2-text .hw2-svcs { justify-items: end; }
+.hw2-flip .hw2-text .hw2-svcs { justify-items: start; }
+.hw2-svcs a { font-weight: 600; font-size: 1rem; color: var(--ink); text-decoration: underline; text-decoration-color: rgba(130, 104, 63, 0.55); text-decoration-thickness: 2px; text-underline-offset: 5px; }
+@media (hover: hover) and (pointer: fine) { .hw2-svcs a:hover { color: var(--tan-ink); text-decoration-color: var(--tan-ink); } }
+.hw2-soft { max-width: 760px; margin: clamp(56px, 8vw, 100px) auto 0; text-align: center; border-top: 2px solid var(--ink); padding-top: 26px; }
+.hw2-soft-line { font-family: var(--font-headline); font-weight: 500; font-size: clamp(1.5rem, 2.6vw, 2.1rem); line-height: 1.2; color: var(--ink); }
+.hw2-soft-body { margin-top: 12px; font-size: 1.04rem; line-height: 1.6; color: var(--text-2); }
+.hw2-soft-more { margin-top: 18px; }
+@media (max-width: 720px) {
+  .hw2-text .hw2-svcs, .hw2-flip .hw2-text .hw2-svcs { justify-items: start; }
 }

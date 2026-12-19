@@ -129,58 +129,23 @@ export const SERVICE_GROUPS: ServiceGroup[] = [
 ]
 
 export const ALL_SERVICES: Service[] = SERVICE_GROUPS.flatMap((g) => g.services)
-const byId = (id: string) => ALL_SERVICES.find((s) => s.id === id)!
+export const serviceById = (id: string) => ALL_SERVICES.find((s) => s.id === id)!
 
 /** Problems we solve: general on purpose, so a visitor finds theirs. */
 export const PROBLEMS = [
-  {
-    problem: 'Not enough people know about you.',
-    fix: 'We put you in front of buyers who are already looking, with paid ads, search, content and creators.',
-    uses: ['ads', 'seo', 'content', 'influencers'].map(byId),
-  },
-  {
-    problem: "Leads come in but don't buy.",
-    fix: 'We answer them in minutes, ask the right questions, and book the good ones onto your calendar.',
-    uses: ['lead-systems', 'crm'].map(byId),
-  },
-  {
-    problem: 'Calls go to voicemail and old leads go cold.',
-    fix: 'An AI receptionist picks up every call, and your CRM keeps following up until each person buys or says no.',
-    uses: ['voice-agents', 'crm'].map(byId),
-  },
-  {
-    problem: "Your tools don't fit how you work.",
-    fix: 'We build the site, app or tool you actually need and connect it to the rest.',
-    uses: ['software'].map(byId),
-  },
+  { problem: 'Not enough people know about you.', fix: 'We put you in front of buyers who are already looking.' },
+  { problem: "Leads come in but don't buy.", fix: 'We answer them in minutes and book the good ones.' },
+  { problem: 'Calls go to voicemail.', fix: 'An AI receptionist picks up every call, day or night.' },
+  { problem: "Your tools don't fit how you work.", fix: 'We build the one you actually need.' },
 ]
 
-/** The proof band under the hero. */
-export const PROOF = [
-  { big: 'Stanford and Penn', small: 'Five founders run every account. No account managers.' },
-  { big: '90 days', small: "If we don't hit the goal we set together, we keep working free until we do." },
-  { big: 'Minutes', small: 'How fast a new lead hears back from you, nights and weekends included.' },
-  { big: 'You own it', small: 'Ad accounts, data and leads stay in your name.' },
-]
-
-/** Business types we have built for. No client names until we have permission. */
-export const BUILT_FOR = ['private schools', 'psychiatry practices', 'real estate teams', 'water delivery', 'home cleaning']
-
-export const WHY = [
-  {
-    head: 'One team for the whole job.',
-    body: 'The people who run your ads also build your follow-up, so nothing gets lost between two agencies.',
-  },
-  {
-    head: 'You talk to the founders.',
-    body: 'No account managers and no ticket queue. The people who build your system answer your texts.',
-  },
-  {
-    head: 'We get paid to hit a number.',
-    body: "Before launch we agree on a goal. Miss it in 90 days and we keep working for free until we hit it.",
-  },
-  {
-    head: 'No startup fee, no lock-in.',
-    body: 'Month to month or longer, your choice. Ad spend goes straight to the platforms, never through us.',
-  },
+/** The black strip under the hero: proof first, then the terms. */
+export const STRIP = [
+  { strong: 'Founded by Stanford and Penn graduates', rest: 'The five founders run every account' },
+  { strong: '90-day guarantee', rest: "If we don't hit the goal we set together, we work free until we do" },
+  { strong: 'Replies in minutes', rest: 'Every new lead hears back, nights and weekends included' },
+  { strong: 'No startup fee', rest: 'You pay for the program, not the setup' },
+  { strong: 'You own everything', rest: 'Ad accounts, audiences and leads stay in your name' },
+  { strong: 'Month to month', rest: 'Or sign on longer, your choice' },
+  { strong: 'Ad spend never touches us', rest: 'The platforms bill you directly' },
 ]

@@ -26,7 +26,7 @@ import { STEPS as HOW_STEPS } from '../src/components/sections/HowWeWork'
 import { TERMS } from '../src/lib/terms'
 import { NEXT_STEPS } from '../src/lib/nextSteps'
 import { SYSTEM_STAGES } from '../src/lib/systemStages'
-import { SERVICE_GROUPS, PROBLEMS, PROOF, WHY, BUILT_FOR } from '../src/lib/services'
+import { SERVICE_GROUPS, PROBLEMS, STRIP, serviceById } from '../src/lib/services'
 
 const DIST = join(process.cwd(), 'dist')
 const SITE = 'https://staybookedmarketing.com'
@@ -131,26 +131,24 @@ const homeContent = [
       body('We run the ads, SEO, content and influencers that bring people in, then the AI receptionist, texts and CRM that turn them into booked customers.'),
     'hero',
   ),
-  section(
-    PROOF.map((p) => `<p class="body"><strong>${esc(p.big)}.</strong> ${esc(p.small)}</p>`).join('') +
-      body(`Systems we've built run for ${BUILT_FOR.join(', ')} businesses.`),
-    'proof',
-  ),
+  section(STRIP.map((t) => `<p class="body"><strong>${esc(t.strong)}.</strong> ${esc(t.rest)}.</p>`).join(''), 'terms'),
   section(
     title('What we do') +
-      body('The front end finds people who want what you sell. The back end answers them, follows up and books them. We build and run both, plus the software that ties it together.') +
-      servicesHtml('h3') +
-      `<p class="body"><a href="/services">See every service in detail</a></p>`,
+      body('One team runs all of it: we find your customers, answer them, and put them on your calendar.') +
+      HOW_STEPS.map(
+        (s) =>
+          `<h3>${esc(s.word)}</h3><p class="body">${esc(s.desc)}</p><ul>${s.services
+            .map((id) => `<li><a href="/services#${id}">${esc(serviceById(id).name)}</a></li>`)
+            .join('')}</ul>`,
+      ).join('') +
+      body("And when off-the-shelf software doesn't fit, we build it. Websites, booking flows, client portals and custom tools, wired into your CRM, calendar and ad accounts.") +
+      `<p class="body"><a href="/services">See every service and how we do it</a></p>`,
     'services',
   ),
   section(
     title("Tell us what's wrong. We'll find the fix.") +
-      PROBLEMS.map((p) => `<p class="body"><strong>${esc(p.problem)}</strong> ${esc(p.fix)} (${p.uses.map((u) => esc(u.name)).join(', ')})</p>`).join(''),
+      PROBLEMS.map((p) => `<p class="body"><strong>${esc(p.problem)}</strong> ${esc(p.fix)}</p>`).join(''),
     'problems',
-  ),
-  section(
-    title('Why businesses pick StayBooked') + WHY.map((w) => `<p class="body"><strong>${esc(w.head)}</strong> ${esc(w.body)}</p>`).join(''),
-    'why',
   ),
   section(
     title("Most businesses answer too slowly. Yours won't.") +
@@ -165,6 +163,7 @@ const homeContent = [
       `<p class="body"><strong>${esc(TERMS[0].strong)}.</strong> ${esc(TERMS[0].rest)}.</p>`,
     'how',
   ),
+  section(`<p class="body">People are always asking how we built this system. <a href="/the-system">Here's how.</a></p>`, 'the-system'),
   section(
     title('We make it happen.') +
       `<p class="body">No account managers and no ticket queue: ${FOUNDERS.map((f) => `${esc(f.name)} (${esc(f.title)})`).join(', ')}.</p><p class="body"><a href="/team">Read their bios</a></p>`,
