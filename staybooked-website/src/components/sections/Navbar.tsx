@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'react'
 import { Link, useLocation } from 'react-router-dom'
 import { motion, useReducedMotion } from 'framer-motion'
-import logo from '@/assets/logo-nav.webp'
+import Logo from '@/components/ui/Logo'
 import { EASE } from '@/components/ui/Reveal'
 import SiteSearch from '@/components/ui/SiteSearch'
 import AnimatedLabel from '@/components/ui/AnimatedLabel'
@@ -70,14 +70,14 @@ export default function Navbar({ revealed = true, delay = 0 }: NavbarProps) {
       <div className="nav-left">
         {onHome ? (
           <a href="#hero" className="nav-logo-link" aria-label="Stay Booked Marketing home">
-            <img className="nav-logo" src={logo} alt="Stay Booked Marketing" />
+            <Logo className="nav-logo" />
           </a>
         ) : (
           <Link to="/" className="nav-logo-link" aria-label="Stay Booked Marketing home">
-            <img className="nav-logo" src={logo} alt="Stay Booked Marketing" />
+            <Logo className="nav-logo" />
           </Link>
         )}
-        <span className="nav-wordmark">Stay Booked Marketing</span>
+        <span className="nav-wordmark">StayBooked Marketing</span>
       </div>
       <div className="nav-right">
         <ul className="nav-links">

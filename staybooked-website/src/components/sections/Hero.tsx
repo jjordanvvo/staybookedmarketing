@@ -36,11 +36,8 @@ export default function Hero({ revealed = true, intro = false }: HeroProps) {
     <header className="hero" id="hero" ref={ref}>
       <div className="hero-inner">
         <div className="hero-copy">
-          <motion.p className="hero-cred" {...enter(0)}>
-            Founded by Stanford and Penn graduates
-          </motion.p>
           <motion.h1 className="hero-title" {...enter(0.08)}>
-            The marketing team that finds your customers and keeps you booked.
+            Get found. Get booked.
           </motion.h1>
           <motion.div className="hero-ctas" {...enter(0.18)}>
             <a className="contact-book-btn btn-tan hero-pitch-btn anim-btn" href="/book">
@@ -51,7 +48,7 @@ export default function Hero({ revealed = true, intro = false }: HeroProps) {
             </a>
           </motion.div>
           <motion.p className="hero-pitch-line" {...enter(0.28)}>
-            We run the ads, SEO, content and influencers that bring people in, then the AI receptionist, texts and CRM that turn them into booked customers.
+            One team for your ads, your follow-up and your calendar.
           </motion.p>
         </div>
         <motion.div

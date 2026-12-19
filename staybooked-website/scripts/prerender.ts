@@ -125,10 +125,9 @@ const servicesHtml = (level: 'h3' | 'h2') =>
 
 const homeContent = [
   section(
-    `<p class="body">Founded by Stanford and Penn graduates</p>` +
-      h1('The marketing team that finds your customers and keeps you booked.') +
+    h1('Get found. Get booked.') +
       `<p class="body"><a href="/book">Book a free strategy call</a> or call <a href="tel:+18134805818">(813) 480-5818</a>.</p>` +
-      body('We run the ads, SEO, content and influencers that bring people in, then the AI receptionist, texts and CRM that turn them into booked customers.'),
+      body('One team for your ads, your follow-up and your calendar.'),
     'hero',
   ),
   section(STRIP.map((t) => `<p class="body"><strong>${esc(t.strong)}.</strong> ${esc(t.rest)}.</p>`).join(''), 'terms'),

@@ -44,11 +44,11 @@ function build(): SearchEntry[] {
   return [
     // ---- Home ----
     {
-      title: 'The marketing team that finds your customers and keeps you booked.',
+      title: 'Get found. Get booked.',
       section: 'Overview',
       page: home,
       path: '/#hero',
-      text: 'Founded by Stanford and Penn graduates. We run the ads, SEO, content and influencers that bring people in, then the AI receptionist, texts and CRM that turn them into booked customers. Book a free strategy call or call (813) 480-5818.',
+      text: 'We run the ads, SEO, content and influencers that bring people in, then the AI receptionist, texts and CRM that turn them into booked customers. Book a free strategy call or call (813) 480-5818.',
       keywords: 'about lead generation marketing agency',
     },
     ...SERVICE_GROUPS.flatMap((g) =>
