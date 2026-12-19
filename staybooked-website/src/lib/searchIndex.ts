@@ -11,6 +11,7 @@ import { TERMS_INTRO, TERMS_SECTIONS } from '@/pages/Terms'
 import type { LegalSection } from '@/components/sections/LegalPage'
 import { slugify } from '@/lib/utils'
 import { prepare, type SearchEntry } from '@/lib/search'
+import { SERVICE_GROUPS, PROBLEMS, WHY } from '@/lib/services'
 
 /**
  * The site search index: one entry per section, row, question, or clause on
@@ -43,18 +44,42 @@ function build(): SearchEntry[] {
   return [
     // ---- Home ----
     {
-      title: 'StayBooked makes growing your business look easy.',
+      title: 'The marketing team that finds your customers and keeps you booked.',
       section: 'Overview',
       page: home,
       path: '/#hero',
-      text: 'Founded by Stanford and Penn graduates. We run your ads, reply to every new lead within minutes, and book them onto your calendar. Book a free strategy call or call (813) 480-5818.',
-      keywords: 'about lead generation agency',
+      text: 'Founded by Stanford and Penn graduates. We run the ads, SEO, content and influencers that bring people in, then the AI receptionist, texts and CRM that turn them into booked customers. Book a free strategy call or call (813) 480-5818.',
+      keywords: 'about lead generation marketing agency',
     },
+    ...SERVICE_GROUPS.flatMap((g) =>
+      g.services.map((sv) => ({
+        title: sv.name,
+        section: `Services / ${g.title}`,
+        page: 'Services',
+        path: `/services#${sv.id}`,
+        text: `${sv.line} ${sv.how.join('. ')}.`,
+        keywords: 'service what we do offer',
+      })),
+    ),
+    ...PROBLEMS.map((pr) => ({
+      title: pr.problem,
+      section: 'Problems we solve',
+      page: home,
+      path: '/#problems',
+      text: pr.fix,
+    })),
+    ...WHY.map((w) => ({
+      title: w.head,
+      section: 'Why StayBooked',
+      page: home,
+      path: '/#why',
+      text: w.body,
+    })),
     ...HOW_STEPS.map((s) => ({
       title: s.word,
-      section: 'How we work',
-      page: home,
-      path: '/#how',
+      section: 'How a lead system works',
+      page: 'Services',
+      path: '/services#lead-system',
       text: s.desc,
     })),
     ...SYSTEM_STAGES.map((st) => ({
@@ -66,11 +91,11 @@ function build(): SearchEntry[] {
       keywords: 'how we built it system backend crm automation ai reply booking',
     })),
     {
-      title: 'See what we can do for you',
-      section: 'Get started',
+      title: 'How we work',
+      section: 'How we work',
       page: home,
-      path: '/#get-started',
-      text: 'If customers reach you by calling, booking, reserving or buying, the system works for you. Tell us about your business. ' + NEXT_STEPS.map((n) => `${n.name}. ${n.desc}`).join(' '),
+      path: '/#how',
+      text: 'Four steps, and you know what you are getting and what you are paying before anything goes live. ' + NEXT_STEPS.map((n) => `${n.name}. ${n.desc}`).join(' '),
       keywords: 'industry niche who we help form contact get started restaurants law firms contractors clinics schools brands',
     },
     {
@@ -85,7 +110,7 @@ function build(): SearchEntry[] {
       title: t.strong,
       section: 'Pricing and guarantee',
       page: home,
-      path: '/#terms',
+      path: '/#why',
       text: `${t.strong}. ${t.rest}.`,
       keywords: 'price cost fee pricing guarantee contract terms month to month',
     })),

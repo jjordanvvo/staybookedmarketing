@@ -9,14 +9,13 @@ import StepTree from '@/components/ui/StepTree'
  */
 export default function SeeWhatWeCanDo() {
   return (
-    <section className="swc" id="get-started">
+    <section className="swc" id="how">
       <div className="swc-inner">
         <div className="swc-copy">
           <Reveal amount={0.2}>
-            <RevealItem as="h2" className="title">See what we can do for you</RevealItem>
+            <RevealItem as="h2" className="title">How we work</RevealItem>
             <RevealItem as="p" className="body swc-lede">
-              Restaurants, law firms, contractors, clinics, schools, brands: if customers reach you by calling,
-              booking, reserving or buying, the system works for you. Here's what happens after you reach out.
+              Four steps, and you know what you're getting and what you're paying before anything goes live.
             </RevealItem>
           </Reveal>
           <StepTree />

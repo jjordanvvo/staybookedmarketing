@@ -16,13 +16,12 @@ type NavbarProps = {
 // Section anchors on the home page. Off "/" they route to /#id and the
 // ScrollToTop handler in App.tsx finishes the scroll once the section mounts.
 const ANCHORS = [
-  { label: 'How it works', id: 'how' },
-  { label: 'Get started', id: 'get-started' },
+  { label: 'Services', id: 'services', page: '/services' },
+  { label: 'How we work', id: 'how' },
   { label: 'Founders', id: 'founders' },
-  { label: 'Pricing', id: 'terms' },
   { label: 'FAQ', id: 'faq' },
   { label: 'Contact', id: 'contact' },
-]
+] as { label: string; id: string; page?: string }[]
 
 /**
  * The one site-wide navigation bar — identical on every page. Desktop shows
@@ -52,7 +51,9 @@ export default function Navbar({ revealed = true, delay = 0 }: NavbarProps) {
   }, [pathname])
 
   const anchor = (a: (typeof ANCHORS)[number]) =>
-    onHome ? (
+    a.page ? (
+      <Link to={a.page} onClick={close}>{a.label}</Link>
+    ) : onHome ? (
       <a href={`#${a.id}`} onClick={close}>{a.label}</a>
     ) : (
       <Link to={`/#${a.id}`} onClick={close}>{a.label}</Link>

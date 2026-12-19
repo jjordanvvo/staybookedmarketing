@@ -37,6 +37,7 @@ const TAGS = {
   h1: motion.h1,
   h2: motion.h2,
   h3: motion.h3,
+  h4: motion.h4,
   span: motion.span,
   a: motion.a,
   article: motion.article,

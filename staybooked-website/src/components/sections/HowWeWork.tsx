@@ -39,12 +39,12 @@ export default function HowWeWork() {
   const dotTop = useTransform(p, [0, 1], ['0%', '100%'])
 
   return (
-    <section className="hw2" id="how" ref={ref}>
+    <section className="hw2" id="lead-system" ref={ref}>
       <div className="hw2-inner">
         <Reveal amount={0.3} className="hw2-head">
-          <RevealItem as="h2" className="title">How it works</RevealItem>
+          <RevealItem as="h2" className="title">How a lead system works</RevealItem>
           <RevealItem as="p" className="body hw2-sub">
-            Three steps that run every day, nights and weekends included.
+            The front end and the back end working together, every day, nights and weekends included.
           </RevealItem>
         </Reveal>
 

@@ -2393,25 +2393,6 @@ body { background: var(--page); }
 }
 .hero-tree-canvas { position: absolute; inset: 0; width: 100%; height: 100%; display: block; }
 
-/* ---- Terms strip: the guarantee and pricing, looping ---- */
-.tm { background: var(--ink); color: var(--hero-cream); overflow: hidden; position: relative; }
-.tm::before, .tm::after { content: ""; position: absolute; top: 0; bottom: 0; width: 80px; z-index: 2; pointer-events: none; }
-.tm::before { left: 0; background: linear-gradient(90deg, var(--ink), transparent); }
-.tm::after { right: 0; background: linear-gradient(270deg, var(--ink), transparent); }
-.tm-rail { display: flex; width: max-content; animation: tm-slide 48s linear infinite; }
-.tm:hover .tm-rail { animation-play-state: paused; }
-.tm-track { display: flex; list-style: none; margin: 0; padding: 0; }
-.tm-item { display: flex; align-items: baseline; gap: 10px; padding: 22px 34px; white-space: nowrap; font-size: 1rem; }
-.tm-item strong { font-family: var(--font-display); font-weight: 800; font-size: 1.12rem; color: var(--logo-fill); letter-spacing: -0.005em; }
-.tm-item span { color: rgba(240, 235, 224, 0.86); }
-.tm-item::after { content: ""; width: 7px; height: 7px; border-radius: 50%; background: var(--logo-fill); margin-left: 34px; align-self: center; opacity: 0.7; }
-@keyframes tm-slide { to { transform: translateX(-50%); } }
-@media (prefers-reduced-motion: reduce) {
-  .tm-rail { animation: none; width: auto; }
-  .tm-track { flex-wrap: wrap; justify-content: center; }
-  .tm-track[aria-hidden] { display: none; }
-  .tm-item { white-space: normal; }
-}
 
 
 /* ---- How it works: alternating rows on a scroll-drawn spine ---- */
@@ -3016,3 +2997,80 @@ body {
 .tree-root, .tree-trunk, .tree-trunk-up, .tree-branch, .tree-twig { stroke: #54341C; }
 .tree-leaf { fill: #3F7A35; }
 .tree-leaf.is-alt { fill: #8DBB6C; stroke: #2F5E28; }
+
+
+/* ============================================================
+   STRUCTURE (12/18): hero, proof, the menu, problems, why us, process.
+   Same paper, same ink and tan; hairlines instead of boxes.
+   ============================================================ */
+
+/* -- Proof band: the one dark object under the hero -- */
+.pb { background: var(--ink); color: var(--hero-cream); padding: clamp(30px, 4vw, 46px) 48px clamp(22px, 3vw, 30px); }
+.pb-inner { list-style: none; margin: 0 auto; padding: 0; max-width: 1200px; display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 28px 40px; }
+.pb-item { display: flex; flex-direction: column; gap: 8px; padding-left: 16px; border-left: 1px solid rgba(207, 180, 142, 0.45); }
+.pb-big { font-family: var(--font-headline); font-weight: 500; font-size: clamp(1.45rem, 2.2vw, 1.9rem); line-height: 1.1; color: var(--logo-fill); letter-spacing: -0.01em; }
+.pb-small { font-size: 0.95rem; line-height: 1.5; color: rgba(240, 235, 224, 0.84); }
+.pb-note { max-width: 1200px; margin: clamp(22px, 3vw, 30px) auto 0; padding-top: 16px; border-top: 1px solid rgba(240, 235, 224, 0.14); font-size: 0.92rem; color: rgba(240, 235, 224, 0.7); }
+
+/* -- The menu -- */
+.menu { padding: clamp(80px, 10vh, 130px) 48px clamp(40px, 6vh, 80px); }
+.menu-page { padding-top: clamp(30px, 4vh, 50px); }
+.menu-inner { max-width: 1200px; margin: 0 auto; }
+.menu-head { max-width: 760px; }
+.menu-lede { margin-top: 16px; font-size: 1.15rem; color: var(--text-2); }
+.menu-group { margin-top: clamp(56px, 7vw, 90px); display: grid; grid-template-columns: minmax(0, 0.8fr) minmax(0, 2fr); gap: 24px clamp(32px, 5vw, 80px); align-items: start; }
+.menu-page .menu-group:first-child { margin-top: 0; }
+.menu-group-head { position: sticky; top: 110px; border-top: 2px solid var(--ink); padding-top: 18px; }
+.menu-tag { display: block; font-size: 0.78rem; font-weight: 600; letter-spacing: 0.14em; text-transform: uppercase; color: var(--tan-ink); }
+.menu-group-title { font-family: var(--font-headline); font-weight: 500; font-size: clamp(1.9rem, 3vw, 2.6rem); line-height: 1.05; letter-spacing: -0.02em; margin: 10px 0 12px; color: var(--ink); }
+.menu-group-intro { font-size: 1.02rem; line-height: 1.6; color: var(--text-2); max-width: 22em; }
+.menu-list { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0 clamp(28px, 4vw, 56px); }
+.menu-item { position: relative; border-top: 1px solid rgba(20, 20, 20, 0.28); padding: 20px 0 34px; }
+.menu-anchor { position: absolute; top: -110px; }
+.menu-num { font-family: var(--font-display); font-weight: 800; font-size: 0.9rem; color: var(--tan-ink); }
+.menu-name { font-family: var(--font-headline); font-weight: 500; font-size: clamp(1.45rem, 2vw, 1.75rem); line-height: 1.12; letter-spacing: -0.015em; margin: 6px 0 10px; color: var(--ink); }
+.menu-line { font-size: 1.04rem; line-height: 1.55; color: var(--ink); }
+.menu-how { list-style: none; margin: 14px 0 0; padding: 0; display: grid; gap: 8px; }
+.menu-how li { position: relative; padding-left: 20px; font-size: 0.95rem; line-height: 1.5; color: var(--text-2); }
+.menu-how li::before { content: ""; position: absolute; left: 3px; top: 0.55em; width: 6px; height: 6px; border-radius: 50%; background: var(--tan-ink); }
+.menu-more { margin-top: 20px; text-align: right; }
+.menu-more a, .pr-uses a { color: var(--ink); font-weight: 600; text-decoration: underline; text-decoration-color: var(--tan-ink); text-decoration-thickness: 2px; text-underline-offset: 5px; }
+@media (hover: hover) and (pointer: fine) { .menu-more a:hover, .pr-uses a:hover { color: var(--tan-ink); } }
+
+/* -- Problems we solve -- */
+.pr { padding: clamp(70px, 9vh, 120px) 48px clamp(20px, 3vh, 40px); }
+.pr-inner { max-width: 1200px; margin: 0 auto; }
+.pr-head { max-width: 780px; }
+.pr-lede { margin-top: 16px; font-size: 1.12rem; color: var(--text-2); }
+.pr-list { list-style: none; margin: clamp(36px, 5vw, 60px) 0 0; padding: 0; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: clamp(30px, 4vw, 48px) clamp(28px, 4vw, 56px); }
+.pr-item { border-top: 2px solid var(--ink); padding-top: 18px; }
+.pr-problem { font-family: var(--font-headline); font-weight: 500; font-style: italic; font-size: clamp(1.5rem, 2.3vw, 2rem); line-height: 1.15; letter-spacing: -0.015em; color: var(--ink); }
+.pr-fix { margin-top: 10px; font-size: 1.04rem; line-height: 1.6; color: var(--text-2); max-width: 32em; }
+.pr-uses { margin-top: 12px; font-size: 0.92rem; }
+.pr-sep { color: rgba(20, 20, 20, 0.35); }
+
+/* -- Why us -- */
+.why { padding: clamp(80px, 10vh, 130px) 48px 0; }
+.why-inner { max-width: 1200px; margin: 0 auto; }
+.why-list { list-style: none; margin: clamp(30px, 4vw, 50px) 0 0; padding: 0; display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 28px clamp(24px, 3vw, 40px); }
+.why-item { border-top: 2px solid var(--ink); padding-top: 16px; }
+.why-head { font-family: var(--font-headline); font-weight: 500; font-size: 1.4rem; line-height: 1.15; color: var(--ink); }
+.why-body-text { margin-top: 10px; font-size: 0.98rem; line-height: 1.6; color: var(--text-2); }
+
+/* -- /services header -- */
+.svc-hero { padding: clamp(40px, 6vh, 80px) 48px clamp(50px, 7vh, 90px); }
+.svc-hero-inner { max-width: 1200px; margin: 0 auto; }
+.svc-hero .title { max-width: 14em; }
+.svc-lede { margin-top: 18px; max-width: 40em; font-size: 1.15rem; color: var(--text-2); }
+.svc-ctas { margin-top: 28px; display: flex; flex-wrap: wrap; align-items: center; gap: 14px 22px; }
+
+@media (max-width: 1024px) {
+  .pb-inner, .why-list { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .menu-group { grid-template-columns: minmax(0, 1fr); }
+  .menu-group-head { position: static; }
+}
+@media (max-width: 720px) {
+  .pb, .menu, .pr, .why, .svc-hero { padding-left: 20px; padding-right: 20px; }
+  .menu-list, .pr-list, .why-list { grid-template-columns: minmax(0, 1fr); }
+  .pb-inner { grid-template-columns: minmax(0, 1fr); gap: 18px; }
+}

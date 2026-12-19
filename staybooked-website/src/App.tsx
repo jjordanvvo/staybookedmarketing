@@ -12,6 +12,7 @@ import Analytics from '@/components/Analytics'
 import Team from '@/pages/Team'
 import NotFound from '@/pages/NotFound'
 import System from '@/pages/System'
+import Services from '@/pages/Services'
 import SmoothScroll from '@/components/ui/SmoothScroll'
 
 /** Route changes land at the top of the new page (browsers only restore
@@ -55,6 +56,7 @@ export default function App() {
       <Route path="/team" element={<Team />} />
       <Route path="/book" element={<Book />} />
       <Route path="/the-system" element={<System />} />
+      <Route path="/services" element={<Services />} />
       <Route path="*" element={<NotFound />} />
       </Routes>
     </BrowserRouter>

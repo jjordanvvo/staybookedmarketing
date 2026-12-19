@@ -26,6 +26,7 @@ import { STEPS as HOW_STEPS } from '../src/components/sections/HowWeWork'
 import { TERMS } from '../src/lib/terms'
 import { NEXT_STEPS } from '../src/lib/nextSteps'
 import { SYSTEM_STAGES } from '../src/lib/systemStages'
+import { SERVICE_GROUPS, PROBLEMS, PROOF, WHY, BUILT_FOR } from '../src/lib/services'
 
 const DIST = join(process.cwd(), 'dist')
 const SITE = 'https://staybookedmarketing.com'
@@ -108,18 +109,48 @@ function writeRoute(r: Route) {
 
 /* ---------- home ---------- */
 
+const servicesHtml = (level: 'h3' | 'h2') =>
+  SERVICE_GROUPS.map(
+    (g) =>
+      `<${level} id="${g.id}">${esc(g.title)}</${level}><p class="body">${esc(g.intro)}</p>` +
+      g.services
+        .map(
+          (sv) =>
+            `<article id="${level === 'h2' ? sv.id : `svc-${sv.id}`}"><h4>${esc(sv.name)}</h4><p class="body">${esc(sv.line)}</p><ul>${sv.how
+              .map((h) => `<li>${esc(h)}</li>`)
+              .join('')}</ul></article>`,
+        )
+        .join(''),
+  ).join('')
+
 const homeContent = [
   section(
     `<p class="body">Founded by Stanford and Penn graduates</p>` +
-      h1('StayBooked makes growing your business look easy.') +
+      h1('The marketing team that finds your customers and keeps you booked.') +
       `<p class="body"><a href="/book">Book a free strategy call</a> or call <a href="tel:+18134805818">(813) 480-5818</a>.</p>` +
-      body('We run your ads, reply to every new lead within minutes, and book them straight onto your calendar.'),
+      body('We run the ads, SEO, content and influencers that bring people in, then the AI receptionist, texts and CRM that turn them into booked customers.'),
     'hero',
   ),
   section(
-    title('Our guarantee and terms') +
-      TERMS.map((t) => `<p class="body"><strong>${esc(t.strong)}.</strong> ${esc(t.rest)}.</p>`).join(''),
-    'terms',
+    PROOF.map((p) => `<p class="body"><strong>${esc(p.big)}.</strong> ${esc(p.small)}</p>`).join('') +
+      body(`Systems we've built run for ${BUILT_FOR.join(', ')} businesses.`),
+    'proof',
+  ),
+  section(
+    title('What we do') +
+      body('The front end finds people who want what you sell. The back end answers them, follows up and books them. We build and run both, plus the software that ties it together.') +
+      servicesHtml('h3') +
+      `<p class="body"><a href="/services">See every service in detail</a></p>`,
+    'services',
+  ),
+  section(
+    title("Tell us what's wrong. We'll find the fix.") +
+      PROBLEMS.map((p) => `<p class="body"><strong>${esc(p.problem)}</strong> ${esc(p.fix)} (${p.uses.map((u) => esc(u.name)).join(', ')})</p>`).join(''),
+    'problems',
+  ),
+  section(
+    title('Why businesses pick StayBooked') + WHY.map((w) => `<p class="body"><strong>${esc(w.head)}</strong> ${esc(w.body)}</p>`).join(''),
+    'why',
   ),
   section(
     title("Most businesses answer too slowly. Yours won't.") +
@@ -129,18 +160,11 @@ const homeContent = [
     'evidence',
   ),
   section(
-    title('How it works') +
-      HOW_STEPS.map((s) => `<p class="body"><strong>${esc(s.word)}.</strong> ${esc(s.desc)}</p>`).join(''),
-    'how',
-  ),
-  section(
-    title('See what we can do for you') +
-      body("If customers reach you by calling, booking, reserving or buying, the system works for you. Here's what happens after you reach out.") +
+    title('How we work') +
       NEXT_STEPS.map((n, i) => `<p class="body"><strong>${String(i + 1).padStart(2, '0')}. ${esc(n.name)}.</strong> ${esc(n.desc)}</p>`).join('') +
       `<p class="body"><strong>${esc(TERMS[0].strong)}.</strong> ${esc(TERMS[0].rest)}.</p>`,
-    'get-started',
+    'how',
   ),
-  section(`<p class="body">People are always asking how we built this system. <a href="/the-system">Here's how.</a></p>`, 'the-system'),
   section(
     title('We make it happen.') +
       `<p class="body">No account managers and no ticket queue: ${FOUNDERS.map((f) => `${esc(f.name)} (${esc(f.title)})`).join(', ')}.</p><p class="body"><a href="/team">Read their bios</a></p>`,
@@ -164,6 +188,22 @@ const routes: Route[] = [
       'Stay Booked Marketing builds lead generation systems, multi-platform advertising, and custom software for local businesses that want more customers.',
     content: homeContent,
     schema: jsonLd(faqSchema(FAQS)),
+  },
+  {
+    path: '/services',
+    title: 'Services | Stay Booked Marketing',
+    description:
+      'Paid ads, SEO and AI search, organic content, influencer campaigns, lead generation systems, AI voice agents, email, SMS and CRM automation, and custom software.',
+    content: section(
+      h1('Everything we do, in one place.') +
+        body('Most of what we build is one system with two halves. The front end finds people who want what you sell and gets them to raise their hand. The back end answers them in minutes, follows up until they decide, and puts them on your calendar. Hire us for one half or both.') +
+        servicesHtml('h2') +
+        `<h2 id="lead-system">How a lead system works</h2>` +
+        HOW_STEPS.map((s) => `<p class="body"><strong>${esc(s.word)}.</strong> ${esc(s.desc)}</p>`).join('') +
+        `<p class="body"><a href="/the-system">See the system behind the scenes</a> or <a href="/book">book a free strategy call</a>.</p>`,
+      'services-page',
+      'section-offwhite',
+    ),
   },
   {
     path: '/team',
