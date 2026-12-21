@@ -3383,7 +3383,9 @@ body input, body textarea, body select, body [contenteditable] { text-transform:
 
 /* -- PARASTOO everywhere (12/21, Kolby trying it): one override so it is easy to swap. Headlines at 1.15 line height. -- */
 :root { --font-site: 'Parastoo', Georgia, serif; --font-headline: var(--font-site); --font-body: var(--font-site); }
-body, body * { font-family: var(--font-site) !important; }
+/* 12/21: Reddit Mono for everything except headlines (Kolby trial); headlines stay Parastoo */
+body, body * { font-family: 'Reddit Mono', ui-monospace, monospace !important; }
+h1, h2, h3, h4, .hero-title, .title, .wwd-word, .fold-name, .fold-lead, .fold-items h3, .contact-headline, .fc-title, .sys-title, .lp-headline, .hw2-word, .legal-title, .wwd-soft-line, .st-line, .fr-name, .hero-title *, h1 *, h2 *, h3 *, h4 * { font-family: var(--font-site) !important; }
 h1, h2, h3, h4, .hero-title, .title, .wwd-word, .fold-name, .fold-lead, .fold-items h3, .contact-headline, .fc-title,
 .sys-title, .lp-headline, .hw2-word, .legal-title, .wwd-soft-line, .st-line, .fr-name { line-height: 1.15 !important; }
 
