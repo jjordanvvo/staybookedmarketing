@@ -3428,3 +3428,6 @@ body { font-size-adjust: ex-height 0.466; }
 h1, h2, h3, h4, .hero-title, .title, .wwd-word, .fold-name, .fold-lead, .fold-items h3, .contact-headline, .fc-title,
 .sys-title, .lp-headline, .hw2-word, .legal-title, .wwd-soft-line, .st-line, .fr-name,
 h1 *, h2 *, h3 *, h4 *, .hero-title * { font-size-adjust: none !important; }
+
+/* 12/21: hero pitch line at regular weight (Kolby) */
+.hero .hero-pitch-line { font-weight: 400 !important; }
