@@ -97,9 +97,11 @@ void main(){
   // transparent where nothing is drawn, so the paper texture behind the
   // canvas shows through; the rgb is un-composited so the result over the
   // cream matches the old opaque output (12/13)
-  vec3 outc = mix(uBg, col, edge);
-  float al = clamp(length(outc - uBg) * 3.0, 0.0, 1.0);
-  vec3 rgb = al > 0.003 ? clamp((outc - uBg * (1.0 - al)) / al, 0.0, 1.0) : vec3(0.0);
+  // 12/21: the edge fade now lowers opacity instead of mixing toward the white page colour, which had
+  // left a white glow on the left-hand branches (Kolby). Branches keep their real colour as they fade.
+  float al = clamp(length(col - uBg) * 3.0, 0.0, 1.0);
+  vec3 rgb = al > 0.003 ? clamp((col - uBg * (1.0 - al)) / al, 0.0, 1.0) : vec3(0.0);
+  al *= edge;
   // premultiplied output: empty pixels are exactly (0,0,0,0). Phones (iOS
   // Safari especially) drew the old un-premultiplied cream as a flat box.
   gl_FragColor = vec4(rgb * al, al);
