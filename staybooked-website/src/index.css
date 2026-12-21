@@ -3458,8 +3458,8 @@ h1 *, h2 *, h3 *, h4 *, .hero-title * { font-size-adjust: none !important; }
   .pitch-inner { grid-template-columns: minmax(0, 1fr); }
 }
 
-/* 12/21: Find's service buttons in logo orange (Kolby) */
-.wwd-tone-blue .wwd-svcs a { background: var(--logo-sun) !important; border-color: var(--logo-sun) !important; color: #FFFFFF !important; }
+/* 12/21: Find's service buttons: orange outline, navy letters; fill orange on hover (Kolby) */
+.wwd-tone-blue .wwd-svcs a { background: transparent !important; border: 1.5px solid var(--logo-sun) !important; color: var(--logo-navy) !important; }
 @media (hover: hover) {
-  .wwd-tone-blue .wwd-svcs a:hover { background: #C95F1E !important; border-color: #C95F1E !important; color: #FFFFFF !important; }
+  .wwd-tone-blue .wwd-svcs a:hover { background: var(--logo-sun) !important; border-color: var(--logo-sun) !important; color: var(--logo-navy) !important; }
 }
