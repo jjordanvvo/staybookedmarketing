@@ -2,6 +2,7 @@ import Navbar from '@/components/sections/Navbar'
 import Hero from '@/components/sections/Hero'
 import TermsMarquee from '@/components/sections/TermsMarquee'
 import WhatWeDo from '@/components/sections/WhatWeDo'
+import HowWeDoIt from '@/components/sections/HowWeDoIt'
 import FitCheck from '@/components/sections/FitCheck'
 import SpeedEvidence from '@/components/sections/SpeedEvidence'
 import SeeWhatWeCanDo from '@/components/sections/SeeWhatWeCanDo'
@@ -25,6 +26,7 @@ export default function Home() {
       <Hero />
       <TermsMarquee />
       <WhatWeDo />
+      <HowWeDoIt />
       <SpeedEvidence />
       <SeeWhatWeCanDo />
       <SystemTeaser />

@@ -3283,3 +3283,41 @@ section#faq.section-offwhite { background: var(--cambridge) !important; }
 @media (max-width: 760px) {
   .hero-sbm { width: 120vw; top: 30%; transform: translate(-50%, -50%); }
 }
+
+/* -- How we do it (12/21): fewer tools, more strategy. Sage band, headline + struck-out list left, ledger right -- */
+.hwd {
+  background: var(--sage);
+  color: var(--plum);
+  display: grid;
+  grid-template-columns: minmax(0, 5fr) minmax(0, 7fr);
+  gap: clamp(40px, 7vw, 120px);
+  padding: clamp(80px, 11vw, 150px) clamp(24px, 6vw, 96px);
+}
+.hwd-title { margin: 0; color: var(--plum); }
+.hwd-mark { position: relative; display: inline-block; white-space: nowrap; }
+.hwd-mark svg { position: absolute; left: -2%; bottom: -0.16em; width: 104%; height: 0.32em; overflow: visible; }
+.hwd-mark path { fill: none; stroke: var(--logo-sun); stroke-width: 4; stroke-linecap: round; vector-effect: non-scaling-stroke; }
+.hwd-struck { list-style: none; margin: clamp(32px, 4vw, 48px) 0 0; padding: 0; display: grid; gap: 6px; }
+.hwd-struck li { font: italic 400 clamp(1.4rem, 2.2vw, 1.9rem)/1.25 var(--font-headline); }
+.hwd-struck s { position: relative; text-decoration: none; }
+.hwd-struck s::after {
+  content: ''; position: absolute; left: -4px; right: -6px; top: 54%; height: 3px; border-radius: 3px;
+  background: var(--logo-sun); transform: rotate(-2.2deg);
+}
+.hwd-struck li:nth-child(2) s::after { transform: rotate(1.4deg); top: 50%; }
+.hwd-struck li:nth-child(3) s::after { transform: rotate(-0.8deg); top: 57%; }
+.hwd-note { margin: clamp(28px, 3vw, 40px) 0 0; max-width: 26ch; font-size: 1.14rem; line-height: 1.5; color: var(--plum); }
+.hwd-list { list-style: none; margin: 0; padding: 0; align-self: center; }
+.hwd-item {
+  display: grid; grid-template-columns: clamp(56px, 7vw, 96px) 1fr; gap: clamp(16px, 2vw, 28px);
+  padding: clamp(26px, 3.2vw, 40px) 0; border-top: 1px solid rgba(48, 37, 62, 0.35);
+}
+.hwd-item:last-child { border-bottom: 1px solid rgba(48, 37, 62, 0.35); }
+.hwd-item:nth-child(2) { margin-left: clamp(0px, 4vw, 56px); }
+.hwd-num { font: italic 400 clamp(3.4rem, 6vw, 5.4rem)/0.8 var(--font-headline); color: var(--logo-navy); }
+.hwd-word { margin: 0 0 10px; font: 400 clamp(1.8rem, 3vw, 2.6rem)/1.05 var(--font-headline); color: var(--plum); }
+.hwd-line { margin: 0; max-width: 44ch; font-size: 1.14rem; line-height: 1.55; color: var(--plum); }
+@media (max-width: 860px) {
+  .hwd { grid-template-columns: 1fr; }
+  .hwd-item:nth-child(2) { margin-left: 0; }
+}
