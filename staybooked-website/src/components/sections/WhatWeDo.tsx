@@ -36,19 +36,11 @@ export default function WhatWeDo() {
                 ))}
               </ul>
             </div>
-            <div className="wwd-art">
+            <div className={`wwd-art ${TONE[i]}`}>
               <img src={ART[i]} alt="" loading="lazy" width={1000} height={1000} />
             </div>
           </div>
         ))}
-      </div>
-
-      <div className="wwd-soft">
-        <p className="wwd-soft-line">And when off-the-shelf software doesn't fit, we build it.</p>
-        <p className="wwd-soft-body">
-          Websites, booking flows, client portals and custom tools, wired into your CRM, calendar and ad accounts.
-        </p>
-        <Link className="wwd-soft-more" to="/services">See every service and how we do it</Link>
       </div>
     </section>
   )

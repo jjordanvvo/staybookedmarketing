@@ -235,7 +235,13 @@ export default function TreeShader({ src, className }: { src?: string; className
     const canvas = ref.current
     if (!canvas) return
     const gl = canvas.getContext('webgl', { antialias: true, alpha: true, premultipliedAlpha: true })
-    if (!gl) return
+    if (!gl || gl.isContextLost()) {
+      canvas.style.visibility = 'hidden' // no tree beats a white box
+      return
+    }
+    canvas.style.visibility = ''
+    const onLost = () => (canvas.style.visibility = 'hidden')
+    canvas.addEventListener('webglcontextlost', onLost)
     const reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches
 
     const compile = (type: number, code: string) => {
@@ -389,7 +395,12 @@ export default function TreeShader({ src, className }: { src?: string; className
       io.disconnect()
       host.removeEventListener('pointermove', onMove)
       host.removeEventListener('pointerleave', onLeave)
-      gl.getExtension('WEBGL_lose_context')?.loseContext()
+      canvas.removeEventListener('webglcontextlost', onLost)
+      // 12/21: free the GPU objects but never loseContext(): React (StrictMode in dev, or a remount) can
+      // reuse this same canvas, and a lost context paints the whole canvas as a white block.
+      gl.deleteTexture(tex)
+      gl.deleteBuffer(buf)
+      gl.deleteProgram(prog)
     }
   }, [src])
 
