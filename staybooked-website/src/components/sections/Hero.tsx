@@ -5,7 +5,6 @@ import AnimatedLabel from '@/components/ui/AnimatedLabel'
 import TreeShader from '@/components/ui/TreeShader'
 import HeroPetals from '@/components/ui/HeroPetals'
 import { HERO_TREE_SRC } from '@/lib/heroTree'
-import sbmShape from '@/assets/hero-sbm-shape.webp'
 
 type HeroProps = {
   /** False while the intro title card is still up. */
@@ -36,8 +35,7 @@ export default function Hero({ revealed = true, intro = false }: HeroProps) {
 
   return (
     <header className="hero" id="hero" ref={ref}>
-      {/* layers, back to front (12/21): painted meadow (CSS background), imperfect white SBM, tree, copy */}
-      <img className="hero-sbm" src={sbmShape} alt="" aria-hidden="true" width={1400} height={471} />
+      {/* layers, back to front (12/21): painted meadow (CSS background), tree, petals, copy (white SBM removed 12/21) */}
       <div className="hero-inner">
         <div className="hero-copy">
           <motion.h1 className="hero-title" {...enter(0.08)}>
