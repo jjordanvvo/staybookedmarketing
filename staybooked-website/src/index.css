@@ -3480,3 +3480,10 @@ h1 *, h2 *, h3 *, h4 *, .hero-title * { font-size-adjust: none !important; }
 /* 12/21: folder titles smaller, open and closed (Kolby) */
 .fold .fold-name { font-size: clamp(2.4rem, 5.6vw, 5.2rem) !important; }
 .fold:not(.is-open) .fold-name { font-size: clamp(1.8rem, 3.6vw, 3.3rem) !important; }
+
+/* 12/21: PHONES ONLY (Kolby). Taller hero so the tree has room, tree pushed right and leaned slightly so it
+   sits beside "FIRE." / "your marketing agency." instead of behind them. Desktop and tablet untouched. */
+@media (max-width: 600px) {
+  .hero { min-height: 540px !important; padding-bottom: 24px !important; }
+  .hero-tree { width: 80% !important; right: -26% !important; height: 98% !important; rotate: 4deg; }
+}

@@ -1,4 +1,4 @@
-import { useId, useState } from 'react'
+import { useEffect, useId, useState } from 'react'
 import { Link } from 'react-router-dom'
 
 /**
@@ -41,6 +41,10 @@ const FOLDERS: Folder[] = [
 
 export default function WorkFolders() {
   const [open, setOpen] = useState(0)
+  // 12/21: on phones every folder starts closed (Kolby); desktop keeps Strategy open
+  useEffect(() => {
+    if (window.matchMedia('(max-width: 760px)').matches) setOpen(-1)
+  }, [])
   const uid = useId()
 
   return (
