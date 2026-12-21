@@ -16,11 +16,7 @@ const TONE = ['wwd-tone-blue', 'wwd-tone-green', 'wwd-tone-plum']
 export default function WhatWeDo() {
   return (
     <section className="wwd" id="services">
-      <header className="wwd-head">
-        <h2 className="title">What we <em>do</em></h2>
-        <p className="body wwd-sub">One team runs all of it: we find your customers, answer them, and put them on your calendar.</p>
-      </header>
-
+      {/* 12/21: the 'What we do' title moved into the section above (Intro.tsx); its subline was dropped (Kolby) */}
       <div className="wwd-grid">
         {STEPS.map(({ num, word, desc, services }, i) => (
           <div key={num} className={`wwd-row${i % 2 ? ' wwd-flip' : ''}`}>
