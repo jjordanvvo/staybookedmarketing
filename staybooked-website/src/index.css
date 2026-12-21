@@ -3380,3 +3380,21 @@ section#faq.section-offwhite { background: var(--cambridge) !important; }
    One rule so it is easy to tune later. Form fields keep normal case so people can type emails and names. -- */
 body, body * { text-transform: uppercase !important; }
 body input, body textarea, body select, body [contenteditable] { text-transform: none !important; }
+
+/* -- PARASTOO everywhere (12/21, Kolby trying it): one override so it is easy to swap. Headlines at 1.15 line height. -- */
+:root { --font-site: 'Parastoo', Georgia, serif; --font-headline: var(--font-site); --font-body: var(--font-site); }
+body, body * { font-family: var(--font-site) !important; }
+h1, h2, h3, h4, .hero-title, .title, .wwd-word, .fold-name, .fold-lead, .fold-items h3, .contact-headline, .fc-title,
+.sys-title, .lp-headline, .hw2-word, .legal-title, .wwd-soft-line, .st-line, .fr-name { line-height: 1.15 !important; }
+
+/* -- Hero copy (12/21): title pinned top-left, the line below it with room to breathe, both white. -- */
+.hero { justify-content: flex-start !important; align-items: flex-start !important; padding-top: 100px !important; }
+.hero-inner { align-items: start !important; max-width: none !important; width: 100%; margin: 0 !important; }
+.hero-copy { align-self: start; padding-top: 0; gap: 0 !important; }
+.hero-title { color: #FFFFFF !important; margin: 0; text-shadow: 0 2px 18px rgba(30, 40, 30, 0.35), 0 1px 2px rgba(30, 40, 30, 0.25) !important; }
+.hero-pitch-line {
+  color: #FFFFFF !important; border-top: 0 !important; padding-top: 0 !important;
+  margin-top: clamp(22px, 2.6vw, 40px) !important; max-width: 34ch !important;
+  font-size: clamp(1.1rem, 1.4vw, 1.35rem) !important; line-height: 1.5 !important;
+  text-shadow: 0 1px 12px rgba(30, 40, 30, 0.45), 0 1px 2px rgba(30, 40, 30, 0.3) !important;
+}

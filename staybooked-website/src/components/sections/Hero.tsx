@@ -1,7 +1,6 @@
 import { motion, useReducedMotion, useScroll, useTransform } from 'framer-motion'
 import { useRef } from 'react'
 import { EASE } from '@/components/ui/Reveal'
-import AnimatedLabel from '@/components/ui/AnimatedLabel'
 import TreeShader from '@/components/ui/TreeShader'
 import HeroPetals from '@/components/ui/HeroPetals'
 import { HERO_TREE_SRC } from '@/lib/heroTree'
@@ -41,16 +40,10 @@ export default function Hero({ revealed = true, intro = false }: HeroProps) {
           <motion.h1 className="hero-title" {...enter(0.08)}>
             Get found. Get <em>booked.</em>
           </motion.h1>
-          <motion.div className="hero-ctas" {...enter(0.18)}>
-            <a className="contact-book-btn btn-tan hero-pitch-btn anim-btn" href="/book">
-              <AnimatedLabel>Book a Free Strategy Call</AnimatedLabel>
-            </a>
-            <a className="hero-phone" href="tel:+18134805818">
-              or call (813) 480-5818
-            </a>
-          </motion.div>
-          <motion.p className="hero-pitch-line" {...enter(0.28)}>
-            One team for your ads, your follow-up and your calendar.
+          {/* 12/21: CTA button and phone removed from the hero (Kolby); the line is longer and more personal */}
+          <motion.p className="hero-pitch-line" {...enter(0.22)}>
+            We're a small team, and we treat your business like it's our own. We run the ads, answer every new
+            lead and keep your calendar full, so you can get on with the work in front of you.
           </motion.p>
         </div>
         <motion.div
