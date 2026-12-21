@@ -4,8 +4,7 @@ import { Link } from 'react-router-dom'
 /**
  * HOW WE WORK (home, 12/21 v2). Kolby's reference: stacked file folders, each with a tab number and a big
  * title, so three ideas fit in little space. Click a folder to open it; one open at a time.
- * 01 Strategy (the homework), 02 Tools (fewer tools, built when off-the-shelf doesn't fit; replaces the old
- * 'off-the-shelf software' line), 03 Results (the guarantee and terms that used to scroll in the strip).
+ * 01 Strategy (the homework), 02 Tools (12/21: the modern systems we run: ad platforms, GoHighLevel, AI), 03 Results (the guarantee and terms that used to scroll in the strip).
  */
 type Folder = { name: string; lead: string; items: { h: string; p: string }[]; link?: { to: string; label: string } }
 
@@ -21,11 +20,11 @@ const FOLDERS: Folder[] = [
   },
   {
     name: 'Tools',
-    lead: 'Fewer tools, set up properly.',
+    lead: 'Modern systems, run by people who use them every day.',
     items: [
-      { h: 'Proven software first', p: 'We use what already works for businesses like yours, set up around how you actually run things.' },
-      { h: "Built when it doesn't fit", p: "When off-the-shelf software falls short, we build it: websites, booking flows, client portals and custom tools." },
-      { h: 'Wired together', p: 'Everything connects to your CRM, calendar and ad accounts, so no lead gets typed in twice.' },
+      { h: 'Ad platforms', p: 'Meta, Google and TikTok, set up with tracking that tells each platform who actually became a customer, so it finds more people like them.' },
+      { h: 'CRM and automation', p: 'GoHighLevel keeps every lead in one place. Texts, emails and reminders go out on their own until the lead books or says no.' },
+      { h: 'AI that does real work', p: "AI receptionists answer calls and texts when you can't, and AI helps us make and test more ads in less time." },
     ],
     link: { to: '/services', label: 'See every service' },
   },
