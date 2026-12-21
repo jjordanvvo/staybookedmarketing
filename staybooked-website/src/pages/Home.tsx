@@ -1,8 +1,7 @@
 import Navbar from '@/components/sections/Navbar'
 import Hero from '@/components/sections/Hero'
 import TermsMarquee from '@/components/sections/TermsMarquee'
-import HowWeWork from '@/components/sections/HowWeWork'
-import Problems from '@/components/sections/Problems'
+import WhatWeDo from '@/components/sections/WhatWeDo'
 import FitCheck from '@/components/sections/FitCheck'
 import SpeedEvidence from '@/components/sections/SpeedEvidence'
 import SeeWhatWeCanDo from '@/components/sections/SeeWhatWeCanDo'
@@ -15,9 +14,9 @@ import Footer from '@/components/sections/Footer'
 /**
  * The one-page site at "/" (restructured 12/18). Within one scroll a visitor
  * knows who we are (hero), sees the proof (the black strip), and sees what we
- * do (the Find / Qualify / Book rows, each listing its services). Then the
- * problems we solve with the fit-check chat, the speed research, how we work,
- * the system teaser, the founders, questions, and the close. No intro.
+ * do (Find / Qualify / Book boxes beside artwork, each listing its services). Then the
+ * speed research, how we work, the system teaser, the founders, the fit-check chat,
+ * questions, and the close. 12/21: 'Tell us what's wrong' removed; a tools section comes after What we do later.
  */
 export default function Home() {
   return (
@@ -25,13 +24,12 @@ export default function Home() {
       <Navbar />
       <Hero />
       <TermsMarquee />
-      <HowWeWork home />
-      <Problems />
-      <FitCheck />
+      <WhatWeDo />
       <SpeedEvidence />
       <SeeWhatWeCanDo />
       <SystemTeaser />
       <Founders />
+      <FitCheck />
       <Faq />
       <Contact>
         <Footer />

@@ -37,7 +37,7 @@ export default function Hero({ revealed = true, intro = false }: HeroProps) {
       <div className="hero-inner">
         <div className="hero-copy">
           <motion.h1 className="hero-title" {...enter(0.08)}>
-            Get found. Get booked.
+            Get found. Get <em>booked.</em>
           </motion.h1>
           <motion.div className="hero-ctas" {...enter(0.18)}>
             <a className="contact-book-btn btn-tan hero-pitch-btn anim-btn" href="/book">

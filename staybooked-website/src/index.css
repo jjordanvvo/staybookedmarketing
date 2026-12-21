@@ -3162,17 +3162,100 @@ body { background-color: var(--page-bg) !important; background-image: none !impo
 /* body copy was weight 300: too faint on a mid-tone page */
 body { font-weight: 400; }
 
-/* ---- Headline depth options (12/18, review picker "Text" row; no attribute = flat) ----
-   Light comes from the top left. Highlights are a pale latte, shadows a deep brown,
-   never grey, so the depth reads as the same material as the page. */
-/* 2 Pressed: letters stamped into the page, a light lip catches under each stroke */
-html[data-txt="2"] .hero-title, html[data-txt="2"] .title, html[data-txt="2"] .contact-headline, html[data-txt="2"] .fc-title, html[data-txt="2"] .sys-title, html[data-txt="2"] .lp-headline, html[data-txt="2"] .hw2-word, html[data-txt="2"] .legal-title, html[data-txt="2"] .fr-title, html[data-txt="2"] .founder-title { text-shadow: 0 1px 0 rgba(255, 244, 228, 0.6), 0 -1px 0 rgba(58, 38, 20, 0.28) !important; }
-/* 3 Raised: embossed, light edge top left, dark edge bottom right */
-html[data-txt="3"] .hero-title, html[data-txt="3"] .title, html[data-txt="3"] .contact-headline, html[data-txt="3"] .fc-title, html[data-txt="3"] .sys-title, html[data-txt="3"] .lp-headline, html[data-txt="3"] .hw2-word, html[data-txt="3"] .legal-title, html[data-txt="3"] .fr-title, html[data-txt="3"] .founder-title { text-shadow: -1px -1px 0 rgba(255, 244, 228, 0.55), 1px 1px 0 rgba(58, 38, 20, 0.4), 2px 3px 5px rgba(58, 38, 20, 0.3) !important; }
-/* 4 Lifted: cut letters standing just off the page, tight contact shadow plus a soft spread */
-html[data-txt="4"] .hero-title, html[data-txt="4"] .title, html[data-txt="4"] .contact-headline, html[data-txt="4"] .fc-title, html[data-txt="4"] .sys-title, html[data-txt="4"] .lp-headline, html[data-txt="4"] .hw2-word, html[data-txt="4"] .legal-title, html[data-txt="4"] .fr-title, html[data-txt="4"] .founder-title { text-shadow: 0 1px 0 rgba(255, 244, 228, 0.45), 0 2px 2px rgba(48, 30, 14, 0.35), 0 10px 22px rgba(48, 30, 14, 0.3) !important; }
-/* 5 Block: solid extruded depth in deep brown, like a carved sign */
-html[data-txt="5"] .hero-title, html[data-txt="5"] .title, html[data-txt="5"] .contact-headline, html[data-txt="5"] .fc-title, html[data-txt="5"] .sys-title, html[data-txt="5"] .lp-headline, html[data-txt="5"] .hw2-word, html[data-txt="5"] .legal-title, html[data-txt="5"] .fr-title, html[data-txt="5"] .founder-title { text-shadow: 1px 1px 0 #6E5238, 2px 2px 0 #6E5238, 3px 3px 0 #604630, 4px 4px 0 #604630, 5px 5px 0 #533C28, 6px 8px 12px rgba(40, 24, 10, 0.35) !important; }
-/* 6 Sunlit: raised edge plus a long low shadow cast down and right, like late sun */
-html[data-txt="6"] .hero-title, html[data-txt="6"] .title, html[data-txt="6"] .contact-headline, html[data-txt="6"] .fc-title, html[data-txt="6"] .sys-title, html[data-txt="6"] .lp-headline, html[data-txt="6"] .hw2-word, html[data-txt="6"] .legal-title, html[data-txt="6"] .fr-title, html[data-txt="6"] .founder-title { text-shadow: 0 1px 0 rgba(255, 244, 228, 0.55), 1px 2px 1px rgba(48, 30, 14, 0.35), 4px 8px 6px rgba(48, 30, 14, 0.22), 10px 18px 26px rgba(48, 30, 14, 0.18) !important; }
 
+/* ============================================================
+   SAGE MEADOW + EDITORIAL (12/21, Kolby picked palette 10).
+   Each section is its own colour band; headings move to an editorial
+   serif with italic accents, body copy to a book serif, so the site reads
+   printed rather than digital. Overrides everything above.
+   ============================================================ */
+:root {
+  --sage: #C3C88C;
+  --plum: #30253E;
+  --moss: #638872;
+  --pewter: #80B9B1;
+  --cambridge: #94C7B4;
+  --paper: #EFEEDC;          /* light sage-cream: the resting band between colours */
+  --logo-red: #DE3A26;       /* the sun in the logo; saved for accents later */
+
+  --page-bg: var(--sage); --page: var(--sage); --offwhite: var(--sage);
+  --nav-bg: rgba(239, 238, 220, 0.94);
+  --alt-bg: #B8BD80; --deep-bg: #DDE0B8;
+  --white-surface: rgba(239, 238, 220, 0.85);
+  --ink: var(--plum); --text: var(--plum); --logo-blue: var(--plum); --accent: var(--plum); --footer-bg: var(--plum);
+  --text-2: #4A3F57;
+  --border: rgba(48, 37, 62, 0.2); --rule: rgba(48, 37, 62, 0.2); --card-border: rgba(48, 37, 62, 0.2);
+  --logo-fill: var(--cambridge); --tan-ink: var(--plum);
+  --green: var(--moss); --green-hover: #557562; --green-ink: var(--plum); --btn-ink: var(--paper);
+
+  --font-headline: 'Instrument Serif', 'Newsreader', Georgia, serif;
+  --font-body: 'Newsreader', Georgia, serif;
+}
+.contact-book-btn.btn-tan, .lf-submit, .fc-send, .fc-book, .lf-done .contact-book-btn {
+  box-shadow: 0 10px 24px -14px rgba(48, 37, 62, 0.55);
+}
+
+/* -- type -- */
+.hero-title, .title, .contact-headline, .fc-title, .sys-title, .lp-headline, .hw2-word, .legal-title, .wwd-word {
+  font-family: var(--font-headline);
+  font-weight: 400;
+  letter-spacing: -0.01em;
+}
+.hero-title em, .title em, .wwd-word em { font-style: italic; }
+.hero-title { font-size: clamp(3rem, 6.6vw, 6rem); line-height: 0.95; }
+.title { font-size: clamp(2.6rem, 5.4vw, 4.6rem); line-height: 1; }
+#root section p, #root section li, #root .hero p, #root .body { font-family: var(--font-body); }
+.body, .wwd-desc, .wwd-soft-body { font-size: 1.14rem; line-height: 1.55; }
+
+/* -- section bands: each section its own colour (!important beats the 12/13 'transparent sections' rule) -- */
+.hero { background: var(--sage) !important; }
+.tm { background: var(--plum) !important; }
+.wwd { background: var(--paper) !important; }
+.sm { background: var(--pewter) !important; }
+.swc { background: var(--paper) !important; }
+.st { background: var(--cambridge) !important; }
+#founders { background: var(--sage) !important; }
+.fc { background: var(--paper) !important; padding-bottom: clamp(56px, 8vw, 104px); }
+section#faq.section-offwhite { background: var(--cambridge) !important; }
+
+/* -- What we do: edge-to-edge checkerboard of boxes and artwork -- */
+.wwd { padding: clamp(72px, 10vw, 128px) 0 0; }
+.wwd-head { max-width: 760px; margin: 0 auto clamp(40px, 6vw, 72px); padding: 0 24px; text-align: center; }
+.wwd-sub { margin-top: 16px; color: var(--text-2); }
+.wwd-grid { display: grid; }
+.wwd-row { display: grid; grid-template-columns: 1fr 1fr; }
+.wwd-flip .wwd-box { order: 2; }
+.wwd-box {
+  display: flex; flex-direction: column; justify-content: center; gap: 14px;
+  padding: clamp(40px, 7vw, 104px) clamp(28px, 6vw, 96px);
+  aspect-ratio: 1 / 1;
+}
+.wwd-tone-blue { background: var(--cambridge); color: var(--plum); }
+.wwd-tone-green { background: var(--moss); color: var(--paper); }
+.wwd-tone-plum { background: var(--plum); color: var(--paper); }
+.wwd-num { font: 600 0.8rem/1 'DM Sans', sans-serif; letter-spacing: 0.18em; opacity: 0.75; }
+.wwd-word { font-size: clamp(3.4rem, 7vw, 6.4rem); line-height: 0.9; margin: 0; color: inherit; }
+.wwd-desc { max-width: 30ch; margin: 0; color: inherit; opacity: 0.92; }
+.wwd-svcs { list-style: none; margin: 10px 0 0; padding: 0; display: flex; flex-wrap: wrap; gap: 8px; }
+.wwd-svcs a {
+  display: inline-block; padding: 7px 14px; border-radius: 999px;
+  border: 1px solid currentColor; color: inherit; text-decoration: none;
+  font: 500 0.86rem/1.2 'DM Sans', sans-serif;
+  transition: background-color 160ms ease, color 160ms ease;
+}
+@media (hover: hover) and (pointer: fine) {
+  .wwd-tone-blue .wwd-svcs a:hover { background: var(--plum); color: var(--cambridge); }
+  .wwd-tone-green .wwd-svcs a:hover, .wwd-tone-plum .wwd-svcs a:hover { background: var(--paper); color: var(--plum); }
+}
+.wwd-art { aspect-ratio: 1 / 1; overflow: hidden; }
+.wwd-art img { width: 100%; height: 100%; object-fit: cover; display: block; }
+.wwd-soft { max-width: 760px; margin: 0 auto; padding: clamp(56px, 8vw, 96px) 24px; text-align: center; }
+.wwd-soft-line { font-family: var(--font-headline); font-size: clamp(1.8rem, 3.4vw, 2.6rem); line-height: 1.1; margin: 0 0 12px; }
+.wwd-soft-body { color: var(--text-2); margin: 0 0 18px; }
+.wwd-soft-more { color: var(--plum); font: 600 0.95rem/1 'DM Sans', sans-serif; text-underline-offset: 4px; }
+@media (max-width: 760px) {
+  .wwd-row { grid-template-columns: 1fr; }
+  .wwd-flip .wwd-box { order: 0; }
+  .wwd-box { aspect-ratio: auto; }
+  .wwd-art { aspect-ratio: 16 / 10; }
+}

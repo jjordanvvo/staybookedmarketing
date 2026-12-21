@@ -65,7 +65,7 @@ function build(): SearchEntry[] {
       title: pr.problem,
       section: 'Problems we solve',
       page: home,
-      path: '/#problems',
+      path: '/#services',
       text: pr.fix,
     })),
     ...STRIP.map((t) => ({

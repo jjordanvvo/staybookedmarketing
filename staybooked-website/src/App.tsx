@@ -14,8 +14,6 @@ import NotFound from '@/pages/NotFound'
 import System from '@/pages/System'
 import Services from '@/pages/Services'
 import SmoothScroll from '@/components/ui/SmoothScroll'
-import Picker from '@/review/Picker'
-import { REVIEW } from '@/review/choices'
 
 /** Route changes land at the top of the new page (browsers only restore
  *  scroll on history navigation, not on pushed links). A /#section hash keeps
@@ -48,7 +46,6 @@ export default function App() {
       <SmoothScroll />
       <ScrollToTop />
       <Analytics />
-      {REVIEW && <Picker />}
       <Routes>
         <Route path="/" element={<Home />} />
         <Route path="/privacy" element={<Privacy />} />
