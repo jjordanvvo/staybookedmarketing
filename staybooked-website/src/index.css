@@ -3495,3 +3495,12 @@ h1 *, h2 *, h3 *, h4 *, .hero-title * { font-size-adjust: none !important; }
   /* v3: lifted 70px so the crown nearly meets the top edge and the pale base clears the text */
   .hero-tree { width: 72% !important; right: -11% !important; height: 100% !important; bottom: 70px !important; }
 }
+
+/* 12/21 casing pass (Kolby): headlines, buttons, folder names + folder subtitles stay in caps; reading text goes to
+   normal sentence case so the page stops feeling blunt. */
+.wwd-desc,
+.hww-intro,
+.fold-lead, .fold-items p,
+.st-line, .st-line span,
+#founders .why-body,
+.fr-name { text-transform: none !important; letter-spacing: 0 !important; }

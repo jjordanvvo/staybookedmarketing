@@ -39,7 +39,7 @@ export default function Founders() {
         </Reveal>
         <Reveal amount={0.5}>
           <RevealItem as="p" className="fr-more">
-            <Link to="/team">Read their bios and contact details</Link>
+            <Link to="/team">Learn more about our team</Link>
           </RevealItem>
         </Reveal>
       </div>
