@@ -38,7 +38,8 @@ export default function Hero({ revealed = true, intro = false }: HeroProps) {
       <div className="hero-inner">
         <div className="hero-copy">
           <motion.h1 className="hero-title" {...enter(0.08)}>
-            Fire your marketing agency.
+            <span className="hero-fire">Fire.</span>{" "}
+            <span className="hero-rest">your marketing agency.</span>
           </motion.h1>
           {/* 12/21: CTA button and phone removed from the hero (Kolby); the line is longer and more personal */}
           <motion.p className="hero-pitch-line" {...enter(0.22)}>
