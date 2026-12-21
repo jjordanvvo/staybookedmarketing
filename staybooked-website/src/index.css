@@ -3451,7 +3451,7 @@ h1 *, h2 *, h3 *, h4 *, .hero-title * { font-size-adjust: none !important; }
 .pitch-inner { max-width: 1280px; margin: 0 auto; display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
   gap: clamp(40px, 6vw, 96px); align-items: center; }
 .pitch-pitch { margin: 0; font-size: clamp(1.15rem, 1.6vw, 1.5rem); line-height: 1.6; color: var(--logo-navy); max-width: 32em; }
-.pitch-wwd { margin: 0; justify-self: end; text-align: right; color: var(--logo-navy); font-weight: 300 !important;
+.pitch-wwd { margin: 0; justify-self: end; text-align: right; color: var(--logo-sun) !important; font-weight: 300 !important;
   font-size: clamp(3.2rem, 7vw, 6.4rem) !important; line-height: 0.88 !important; }
 .wwd { padding-top: 0 !important; }
 @media (max-width: 860px) {
