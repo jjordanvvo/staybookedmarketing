@@ -3430,7 +3430,7 @@ h1, h2, h3, h4, .hero-title, .title, .wwd-word, .fold-name, .fold-lead, .fold-it
 h1 *, h2 *, h3 *, h4 *, .hero-title * { font-size-adjust: none !important; }
 
 /* 12/21: hero pitch line at regular weight (Kolby) */
-.hero .hero-pitch-line { font-weight: 200 !important; text-shadow: 0 1px 8px rgba(30,40,30,0.3) !important; }
+.hero .hero-pitch-line { font-weight: 400 !important; }
 
 /* 12/21: hero layout E (Kolby): orange "FIRE." alone in the top corner, "your marketing agency." and the
    pitch line sit at the bottom left of the hero, open sky between. */
@@ -3439,3 +3439,5 @@ h1 *, h2 *, h3 *, h4 *, .hero-title * { font-size-adjust: none !important; }
 .hero .hero-title { flex: 1 1 auto; display: flex !important; flex-direction: column; }
 .hero-fire { display: block; color: #E8742A !important; font-size: 2.1em; line-height: 0.8; }
 .hero-rest { display: block; margin-top: auto; padding-top: 1em; }
+/* 12/21: "your marketing agency." thinner (Kolby) */
+.hero .hero-rest { font-weight: 300 !important; }
