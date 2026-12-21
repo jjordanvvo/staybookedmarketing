@@ -23,6 +23,7 @@ import { SPEED_EVIDENCE } from '../src/lib/evidence'
 import { FAQS } from '../src/lib/faqs'
 import { FOUNDERS } from '../src/lib/founders'
 import { STEPS as HOW_STEPS } from '../src/components/sections/HowWeWork'
+import { FOLDERS } from '../src/components/sections/WorkFolders'
 import { TERMS } from '../src/lib/terms'
 import { NEXT_STEPS } from '../src/lib/nextSteps'
 import { SYSTEM_STAGES } from '../src/lib/systemStages'
@@ -196,8 +197,12 @@ const routes: Route[] = [
       h1('Everything we do, in one place.') +
         body('Most of what we build is one system with two halves. The front end finds people who want what you sell and gets them to raise their hand. The back end answers them in minutes, follows up until they decide, and puts them on your calendar. Hire us for one half or both.') +
         servicesHtml('h2') +
-        `<h2 id="lead-system">How a lead system works</h2>` +
-        HOW_STEPS.map((s) => `<p class="body"><strong>${esc(s.word)}.</strong> ${esc(s.desc)}</p>`).join('') +
+        `<h2 id="how">How we work</h2>` +
+        FOLDERS.map(
+          (f) =>
+            `<h3>${esc(f.name)}</h3><p class="body">${esc(f.lead)}</p>` +
+            f.items.map((it) => `<p class="body"><strong>${esc(it.h)}.</strong> ${esc(it.p)}</p>`).join(''),
+        ).join('') +
         `<p class="body"><a href="/the-system">See the system behind the scenes</a> or <a href="/book">book a free strategy call</a>.</p>`,
       'services-page',
       'section-offwhite',

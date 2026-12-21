@@ -3,7 +3,7 @@ import { Reveal, RevealItem } from '@/components/ui/Reveal'
 import AnimatedLabel from '@/components/ui/AnimatedLabel'
 import Navbar from '@/components/sections/Navbar'
 import ServicesMenu from '@/components/sections/ServicesMenu'
-import HowWeWork from '@/components/sections/HowWeWork'
+import WorkFolders from '@/components/sections/WorkFolders'
 import SystemTeaser from '@/components/sections/SystemTeaser'
 import Footer from '@/components/sections/Footer'
 
@@ -37,7 +37,7 @@ export default function Services() {
         </Reveal>
       </header>
       <ServicesMenu page />
-      <HowWeWork />
+      <WorkFolders onServices />
       <SystemTeaser />
       <Footer />
     </>

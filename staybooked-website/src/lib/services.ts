@@ -31,10 +31,11 @@ export const SERVICE_GROUPS: ServiceGroup[] = [
       {
         id: 'ads',
         name: 'Paid ads on every platform',
-        line: 'Facebook, Instagram, Google, YouTube and more, aimed at people already shopping for what you sell.',
+        line: 'Meta (Facebook and Instagram), Google, YouTube, TikTok and AI ads on the new AI platforms, aimed at people already shopping for what you sell.',
         how: [
           "We pull your competitors' live ads and study what they're promising before we write anything",
-          'We write and design the ads ourselves and test new angles every week',
+          'We write and design the ads ourselves, and AI helps us make and test more of them every week',
+          'Tracking tells each platform who actually became a customer, so it finds more people like them',
           'Every lead traces back to the ad that brought it in, so the budget moves to what works',
         ],
       },

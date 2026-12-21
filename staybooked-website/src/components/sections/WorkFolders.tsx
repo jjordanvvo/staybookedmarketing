@@ -7,22 +7,26 @@ import { Link } from 'react-router-dom'
  * 01 Strategy (the homework), 02 Tools (12/21: the modern systems we run: ad platforms, GoHighLevel, AI), 03 Results (the guarantee and terms that used to scroll in the strip).
  */
 type Folder = { name: string; lead: string; items: { h: string; p: string }[]; link?: { to: string; label: string } }
+type Props = {
+  /** On /services the folders sit on the services page itself, so the 'See every service' link is hidden. */
+  onServices?: boolean
+}
 
-const FOLDERS: Folder[] = [
+export const FOLDERS: Folder[] = [
   {
     name: 'Strategy',
     lead: 'Before we spend a dollar, we do the homework.',
     items: [
       { h: 'Study the competition', p: "We read your competitors' ads, offers and reviews, and find the gap they leave open." },
       { h: 'Understand the customer', p: 'We learn what your customers worry about, in the words they use, and write every ad and text around it.' },
-      { h: 'Test, then double down', p: 'We start small with a few angles at once. Money moves to whatever books appointments. The rest gets cut.' },
+      { h: 'Test, then double down', p: 'We start small with a few angles at once. Money moves to whatever brings in customers. The rest gets cut.' },
     ],
   },
   {
     name: 'Tools',
     lead: 'Modern systems, run by people who use them every day.',
     items: [
-      { h: 'Ad platforms', p: 'Meta, Google and TikTok, set up with tracking that tells each platform who actually became a customer, so it finds more people like them.' },
+      { h: 'Ad platforms', p: 'Meta, Google, YouTube, TikTok and AI ads on the new AI platforms, set up with tracking that tells each platform who actually became a customer, so it finds more people like them.' },
       { h: 'CRM and automation', p: 'GoHighLevel keeps every lead in one place. Texts, emails and reminders go out on their own until the lead books or says no.' },
       { h: 'AI that does real work', p: "AI receptionists answer calls and texts when you can't, and AI helps us make and test more ads in less time." },
     ],
@@ -39,7 +43,7 @@ const FOLDERS: Folder[] = [
   },
 ]
 
-export default function WorkFolders() {
+export default function WorkFolders({ onServices = false }: Props) {
   const [open, setOpen] = useState(0)
   // 12/21: on phones every folder starts closed (Kolby); desktop keeps Strategy open
   useEffect(() => {
@@ -83,7 +87,7 @@ export default function WorkFolders() {
                       </li>
                     ))}
                   </ul>
-                  {f.link && (
+                  {f.link && !onServices && (
                     <Link className="fold-link" to={f.link.to}>
                       {f.link.label}
                     </Link>
