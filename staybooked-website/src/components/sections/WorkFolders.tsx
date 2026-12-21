@@ -45,10 +45,13 @@ export default function WorkFolders() {
   const uid = useId()
 
   return (
-    <section className="hww" id="how" aria-labelledby={`${uid}-t`}>
-      <h2 className="title hww-title" id={`${uid}-t`}>
-        How we <em>work</em>
-      </h2>
+    <section className="hww" id="how" aria-label="How we work">
+      {/* 12/21: the 'How we work' title became a short intro paragraph (Kolby) */}
+      <p className="hww-intro">
+        Every business is different. A clinic, a contractor and an online store don't win customers the same
+        way, so we don't hand anyone a template. We start by learning how your business actually makes money,
+        then build the plan around it. Here's what that looks like.
+      </p>
 
       <div className="hww-stack">
         {FOLDERS.map((f, i) => {

@@ -3468,3 +3468,10 @@ h1 *, h2 *, h3 *, h4 *, .hero-title * { font-size-adjust: none !important; }
 }
 /* 12/21: Qualify's "02" in orange (Kolby) */
 .wwd-tone-green .wwd-num { color: var(--logo-sun) !important; }
+
+/* 12/21: How we work intro paragraph (replaces the title) + slimmer closed folders (Kolby) */
+.hww-intro { margin: 0 0 clamp(36px, 4.5vw, 60px); padding-left: clamp(4px, 1vw, 12px); max-width: 40em;
+  font-size: clamp(1.1rem, 1.5vw, 1.4rem); line-height: 1.6; color: var(--plum); }
+.fold:not(.is-open) .fold-name { font-size: clamp(2rem, 4.6vw, 4.2rem) !important; }
+.fold:not(.is-open) .fold-head { padding-top: clamp(10px, 1.2vw, 14px); padding-bottom: clamp(8px, 1vw, 12px); }
+.fold:not(.is-open) .fold-toggle { margin-bottom: 0.2em; }
