@@ -3155,6 +3155,9 @@ body { background-color: var(--page-bg) !important; background-image: none !impo
   --ab-ring: var(--green);
 }
 .contact-book-btn.btn-tan:not(.anim-btn):hover { background: var(--green-hover); border-color: var(--green-hover); color: var(--ink); }
+/* button label colour (12/20 palette review): --btn-ink falls back to ink */
+.contact-book-btn.btn-tan, .lf-submit, .fc-send, .fc-book, .lf-done .contact-book-btn, .nav-cta.anim-btn,
+.contact-book-btn.btn-tan:not(.anim-btn):hover { color: var(--btn-ink, var(--ink)); --ab-ink: var(--btn-ink, var(--ink)); }
 
 /* body copy was weight 300: too faint on a mid-tone page */
 body { font-weight: 400; }
