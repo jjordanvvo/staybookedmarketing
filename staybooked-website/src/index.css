@@ -3459,7 +3459,7 @@ h1 *, h2 *, h3 *, h4 *, .hero-title * { font-size-adjust: none !important; }
 }
 /* 12/21: paragraph sits flush left under "your marketing agency." (same left edge as the hero title) and reads in
    sentence case, not all caps (Kolby: the copy felt blunt). Title stays on the right. */
-.pitch { padding-left: clamp(10px, 1vw, 14px); }
+.pitch { padding-left: calc(clamp(10px, 1vw, 14px) + 0.62 * clamp(2.1rem, 4vw, 3.6rem)); } /* left edge under the right side of the A in "agency." (tracks the hero size) */
 .pitch-inner { max-width: none; margin: 0; }
 .pitch-pitch { text-transform: none !important; letter-spacing: 0 !important; }
 
