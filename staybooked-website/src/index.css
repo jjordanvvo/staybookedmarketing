@@ -3462,8 +3462,9 @@ h1 *, h2 *, h3 *, h4 *, .hero-title * { font-size-adjust: none !important; }
    Book sits on dark plum, where navy can't be read, so its letters are cream until hovered. */
 .wwd-svcs a { background: transparent !important; border: 1.5px solid var(--logo-sun) !important; color: var(--logo-navy) !important; }
 .wwd-tone-plum .wwd-svcs a { color: var(--paper) !important; }
+.wwd-tone-green .wwd-svcs a { color: #FFFFFF !important; }
 @media (hover: hover) {
-  .wwd-svcs a:hover, .wwd-tone-plum .wwd-svcs a:hover { background: var(--logo-sun) !important; border-color: var(--logo-sun) !important; color: var(--logo-navy) !important; }
+  .wwd-svcs a:hover, .wwd-tone-plum .wwd-svcs a:hover, .wwd-tone-green .wwd-svcs a:hover { background: var(--logo-sun) !important; border-color: var(--logo-sun) !important; color: var(--logo-navy) !important; }
 }
 /* 12/21: Qualify's "02" in orange (Kolby) */
 .wwd-tone-green .wwd-num { color: var(--logo-sun) !important; }
