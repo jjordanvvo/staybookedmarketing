@@ -85,7 +85,10 @@ void main(){
   // 12/21: all glow removed (growth tips, root-to-tip pulse, node light, cursor light); Kolby wants a plain painted tree
   // bark is brown; leaf dots (node) are green, deeper where the blue channel is lower
   vec3 leafC = mix(vec3(0.16, 0.34, 0.14), vec3(0.36, 0.58, 0.24), smoothstep(0.55, 1.0, node));
-  vec3 col = mix(uBg, mix(uInk, leafC, step(0.4, node)), ink);
+  // blossoms (blue 60-100): dusty pink, a touch deeper toward the petal edge
+  float bloom = step(0.15, node) * (1.0 - step(0.4, node));
+  vec3 pinkC = mix(vec3(0.95, 0.70, 0.78), vec3(0.86, 0.50, 0.62), smoothstep(0.25, 0.38, node));
+  vec3 col = mix(uBg, mix(mix(uInk, leafC, step(0.4, node)), pinkC, bloom), ink);
 
 
 
@@ -199,6 +202,26 @@ function drawTree(W: number, H: number, dpr: number): HTMLCanvasElement {
     g.quadraticCurveTo(len * 0.5, len * 0.42, 0, 0)
     g.fill()
     g.restore()
+  }
+  // a few pink blossoms (12/21): five round petals at the big tips and a handful of twig tips.
+  // Blue 60-100 marks a blossom (node 0.23-0.39), below the leaf range, so the shader paints it pink.
+  // Own RNG so the leaf layout above stays the same.
+  let fseed = 29
+  const frnd = () => ((fseed = (fseed * 16807) % 2147483647) / 2147483647)
+  for (const t of tips) {
+    if (!(t.big ? frnd() > 0.35 : frnd() > 0.95)) continue
+    const gv = Math.round(Math.min(1, t.s / maxS) * 255)
+    g.fillStyle = `rgb(255,${gv},${Math.round(60 + frnd() * 40)})`
+    const r = (t.big ? 3.6 : 2.8) * dpr
+    const cx = rootX + t.x * k
+    const cy = rootY + t.y * k
+    const rot = frnd() * Math.PI
+    for (let p = 0; p < 5; p++) {
+      const a = rot + (p / 5) * Math.PI * 2
+      g.beginPath()
+      g.arc(cx + Math.cos(a) * r * 0.95, cy + Math.sin(a) * r * 0.95, r * 0.78, 0, Math.PI * 2)
+      g.fill()
+    }
   }
   return c
 }
