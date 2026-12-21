@@ -3421,3 +3421,10 @@ body, body * { font-style: normal !important; }
 .fc-title { font-size: clamp(1.5rem, 2.8vw, 2.2rem) !important; }
 .contact-headline { font-size: clamp(2rem, 5.9vw, 4.5rem) !important; }
 @media (max-width: 720px) { .hero-title { font-size: clamp(2rem, 9vw, 2.8rem) !important; } }
+
+/* 12/21: all non-headline text about 10% smaller (Kolby). Reddit Mono x-height is 0.518 of its size;
+   font-size-adjust 0.466 draws it at 90% without touching every size rule. Headlines opt out. */
+body { font-size-adjust: ex-height 0.466; }
+h1, h2, h3, h4, .hero-title, .title, .wwd-word, .fold-name, .fold-lead, .fold-items h3, .contact-headline, .fc-title,
+.sys-title, .lp-headline, .hw2-word, .legal-title, .wwd-soft-line, .st-line, .fr-name,
+h1 *, h2 *, h3 *, h4 *, .hero-title * { font-size-adjust: none !important; }
