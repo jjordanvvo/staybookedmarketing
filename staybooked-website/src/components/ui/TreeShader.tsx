@@ -4,10 +4,9 @@ import { useEffect, useRef } from 'react'
  * TreeShader — the hero's growth tree, drawn through a small WebGL shader.
  *
  * A tree is generated once (seeded, so it's the same tree every visit) from
- * the bottom-right corner of the canvas. Each pixel stores how far along the
- * branches it sits from the root, so the shader can grow the tree outward
- * limb by limb, light up the growing tips, run pulses root-to-tip while it
- * holds, then fade and grow again. Sway and a cursor lens on top.
+ * the bottom-right corner of the canvas. 12/21: always full grown (the grow /
+ * fade loop is gone); wind sways the crown with slow gusts, and the cursor lens
+ * pushes the branches. Petals falling into the hero live in HeroPetals.
  * Pauses offscreen and in background tabs; reduced motion gets the full tree.
  */
 
@@ -15,12 +14,6 @@ const BG: [number, number, number] = [1, 1, 1] // --page-bg white (12/18; was cr
 const INK: [number, number, number] = [84 / 255, 52 / 255, 28 / 255] // bark brown #54341C (12/13: real tree colours)
 const GOLD: [number, number, number] = [1, 0.93, 0.78] // warm gold glow on the tan page (12/18 all tan; was leaf green [0.45, 0.72, 0.3] on white)
 
-// One loop, in seconds
-const GROW = 6.5
-const HOLD = 4.5
-const FADE = 1.4
-const GAP = 0.6
-const CYCLE = GROW + HOLD + FADE + GAP
 
 const VERT = `
 attribute vec2 p;
@@ -53,11 +46,16 @@ void main(){
     else uv.y = uv.y * uImgAspect / aspect;
   }
 
-  // sway grows with distance from the root (bottom-right)
+  // wind (12/21): the trunk barely moves, the crown sways, twigs flutter. A slow gust swell rides on top,
+  // so it reads as wind moving through the tree rather than a metronome.
   vec2 fromRoot = (vUv - vec2(1.0, 0.0)) * vec2(aspect, 1.0);
   float reach = clamp(length(fromRoot) / 1.4, 0.0, 1.0);
-  uv.x += sin(uTime * 0.6 + vUv.y * 3.0) * 0.005 * reach * reach;
-  uv.y += sin(uTime * 0.45 + vUv.x * 4.0) * 0.003 * reach * reach;
+  float r2 = reach * reach;
+  float gust = 0.55 + 0.45 * sin(uTime * 0.21) * sin(uTime * 0.13 + 1.7);
+  float sway = sin(uTime * 0.85 + vUv.y * 2.2) * 0.010 + sin(uTime * 1.9 + vUv.y * 6.0 + vUv.x * 3.0) * 0.0035;
+  float flutter = sin(uTime * 4.3 + vUv.x * 40.0 + vUv.y * 33.0) * 0.0012 * smoothstep(0.55, 1.0, reach);
+  uv.x += (sway * gust + 0.006 * gust) * r2 + flutter;
+  uv.y += (sin(uTime * 0.7 + vUv.x * 3.0) * 0.0025 * gust) * r2 + flutter * 0.6;
 
   // cursor: a soft lens that pushes the lines outward
   vec2 d = vUv - uMouse;
@@ -87,7 +85,8 @@ void main(){
   vec3 leafC = mix(vec3(0.16, 0.34, 0.14), vec3(0.36, 0.58, 0.24), smoothstep(0.55, 1.0, node));
   // blossoms (blue 60-100): dusty pink, a touch deeper toward the petal edge
   float bloom = step(0.15, node) * (1.0 - step(0.4, node));
-  vec3 pinkC = mix(vec3(0.95, 0.70, 0.78), vec3(0.86, 0.50, 0.62), smoothstep(0.25, 0.38, node));
+  // 12/21: lighter pink (Kolby)
+  vec3 pinkC = mix(vec3(0.99, 0.85, 0.89), vec3(0.95, 0.72, 0.80), smoothstep(0.25, 0.38, node));
   vec3 col = mix(uBg, mix(mix(uInk, leafC, step(0.4, node)), pinkC, bloom), ink);
 
 
@@ -212,7 +211,7 @@ function drawTree(W: number, H: number, dpr: number): HTMLCanvasElement {
     if (!(t.big ? frnd() > 0.35 : frnd() > 0.95)) continue
     const gv = Math.round(Math.min(1, t.s / maxS) * 255)
     g.fillStyle = `rgb(255,${gv},${Math.round(60 + frnd() * 40)})`
-    const r = (t.big ? 3.6 : 2.8) * dpr
+    const r = (t.big ? 2.7 : 2.1) * dpr // 12/21: smaller (Kolby)
     const cx = rootX + t.x * k
     const cy = rootY + t.y * k
     const rot = frnd() * Math.PI
@@ -226,7 +225,6 @@ function drawTree(W: number, H: number, dpr: number): HTMLCanvasElement {
   return c
 }
 
-const easeOut = (x: number) => 1 - Math.pow(1 - x, 2.4)
 
 export default function TreeShader({ src, className }: { src?: string; className?: string }) {
   const ref = useRef<HTMLCanvasElement>(null)
@@ -357,24 +355,10 @@ export default function TreeShader({ src, className }: { src?: string; className
       if (reduce && !dirty) return
       dirty = false
       clock += dt
-      const c = clock % CYCLE
-      let grow = 1.08
-      let fade = 1
-      let hold = 0
-      if (reduce) {
-        // full tree, still
-      } else if (c < GROW) {
-        grow = easeOut(c / GROW) * 1.08
-      } else if (c < GROW + HOLD) {
-        hold = Math.min(1, (c - GROW) / 0.8)
-      } else if (c < GROW + HOLD + FADE) {
-        const f = (c - GROW - HOLD) / FADE
-        fade = 1 - f * f
-        hold = 1 - f
-      } else {
-        fade = 0
-        grow = 0
-      }
+      // 12/21: no grow / fade loop any more (Kolby: distracting). The tree is always full; the wind does the moving.
+      const grow = 1.08
+      const fade = 1
+      const hold = 0
       mouse.x += (mouse.tx - mouse.x) * 0.08
       mouse.y += (mouse.ty - mouse.y) * 0.08
       mouse.hover += (mouse.th - mouse.hover) * 0.06

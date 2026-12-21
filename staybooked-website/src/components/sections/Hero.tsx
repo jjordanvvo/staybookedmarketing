@@ -3,6 +3,7 @@ import { useRef } from 'react'
 import { EASE } from '@/components/ui/Reveal'
 import AnimatedLabel from '@/components/ui/AnimatedLabel'
 import TreeShader from '@/components/ui/TreeShader'
+import HeroPetals from '@/components/ui/HeroPetals'
 import { HERO_TREE_SRC } from '@/lib/heroTree'
 import sbmShape from '@/assets/hero-sbm-shape.webp'
 
@@ -64,6 +65,7 @@ export default function Hero({ revealed = true, intro = false }: HeroProps) {
           <TreeShader src={HERO_TREE_SRC} className="hero-tree-canvas" />
         </motion.div>
       </div>
+      <HeroPetals />
     </header>
   )
 }
