@@ -3457,6 +3457,11 @@ h1 *, h2 *, h3 *, h4 *, .hero-title * { font-size-adjust: none !important; }
 @media (max-width: 860px) {
   .pitch-inner { grid-template-columns: minmax(0, 1fr); }
 }
+/* 12/21: paragraph sits flush left under "your marketing agency." (same left edge as the hero title) and reads in
+   sentence case, not all caps (Kolby: the copy felt blunt). Title stays on the right. */
+.pitch { padding-left: clamp(10px, 1vw, 14px); }
+.pitch-inner { max-width: none; margin: 0; }
+.pitch-pitch { text-transform: none !important; letter-spacing: 0 !important; }
 
 /* 12/21: all What we do service buttons: orange outline, navy letters; fill orange on hover (Kolby).
    Book sits on dark plum, where navy can't be read, so its letters are cream until hovered. */
