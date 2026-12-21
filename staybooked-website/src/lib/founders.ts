@@ -17,17 +17,17 @@ export type Founder = {
 export const FOUNDERS: Founder[] = [
   {
     name: 'Trevor Mayberry',
-    title: 'Chief Financial Officer',
+    title: 'Chief Executive Officer',
     degree: 'Graduated from Stanford University with a degree in Science, Technology, and Society.',
-    bio: "Trevor Mayberry is the Chief Financial Officer of Stay Booked Marketing. He set up the company's entity structure and financial framework, and he runs budgeting and cash flow. He tracks every dollar across the business, from client ad spend to payroll. His job is making sure each account stays profitable as the company grows.",
+    bio: "Trevor Mayberry is the Chief Executive Officer of Stay Booked Marketing. He sets the company's direction and oversees ad strategy and campaign results on every account. Clients hear from him directly, in plain-language updates they can act on. He builds the client relationships the business runs on, and he keeps them going well past the first campaign.",
     email: 'trevor@staybookedmarketing.com',
     phone: '+1 (813) 480-5818',
     photo: 'trevor',
   },
   {
     name: 'Jordan Vo',
-    title: 'Founder & Chief Executive Officer',
-    bio: "Jordan Vo founded Stay Booked Marketing and leads it as Chief Executive Officer. He sets the company's direction and oversees ad strategy and campaign results on every account. Clients hear from him directly, in plain-language updates they can act on. He built the client relationships the business runs on, and he keeps them going well past the first campaign.",
+    title: 'Founder & Chief Financial Officer',
+    bio: "Jordan Vo founded Stay Booked Marketing and serves as its Chief Financial Officer. He set up the company's entity structure and financial framework, and he runs budgeting and cash flow. He tracks every dollar across the business, from client ad spend to payroll. His job is making sure each account stays profitable as the company grows.",
     email: 'jordan@staybookedmarketing.com',
     phone: '+1 (408) 712-0017',
     photo: 'jordan',
