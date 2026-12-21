@@ -41,11 +41,7 @@ export default function Hero({ revealed = true, intro = false }: HeroProps) {
             <span className="hero-fire">Fire.</span>{" "}
             <span className="hero-rest">your marketing agency.</span>
           </motion.h1>
-          {/* 12/21: CTA button and phone removed from the hero (Kolby); the line is longer and more personal */}
-          <motion.p className="hero-pitch-line" {...enter(0.22)}>
-            We're a small team, and we treat your business like it's our own. We run the ads, answer every new
-            lead and keep your calendar full, so you can get on with the work in front of you. When you call, you talk to the people doing the work, not a call center.
-          </motion.p>
+          {/* 12/21: the pitch paragraph moved to the Intro section below the hero (Kolby) */}
         </div>
         <motion.div
           className="hero-tree"

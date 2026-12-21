@@ -3441,3 +3441,51 @@ h1 *, h2 *, h3 *, h4 *, .hero-title * { font-size-adjust: none !important; }
 .hero-rest { display: block; margin-top: auto; padding-top: 1em; }
 /* 12/21: "your marketing agency." thinner (Kolby) */
 .hero .hero-rest { font-weight: 300 !important; }
+
+/* 12/21: hero = "FIRE." top-left, "your marketing agency." bigger in the bottom-left corner (Kolby) */
+.hero .hero-rest { font-size: 1.3em; line-height: 0.9 !important; }
+.hero { padding-bottom: clamp(20px, 2.4vw, 36px) !important; }
+
+/* 12/21: INTRO section under the hero: pitch on the left, "How it works" paper card on the right */
+.pitch { background: var(--paper); padding: clamp(64px, 8vw, 120px) clamp(18px, 4vw, 56px); }
+.pitch-inner { max-width: 1280px; margin: 0 auto; display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  gap: clamp(40px, 6vw, 96px); align-items: center; }
+.pitch-pitch { margin: 0; font-size: clamp(1.15rem, 1.6vw, 1.5rem); line-height: 1.6; color: var(--logo-navy); max-width: 32em; }
+.pitch-card { position: relative; z-index: 0; padding: clamp(28px, 3.4vw, 48px); color: var(--logo-navy);
+  background-color: #F7F3E6; background-image: url('@/assets/paper-tile.webp'); background-size: 360px;
+  background-blend-mode: multiply; }
+.pitch-card-title { margin: 0 0 clamp(18px, 2.4vw, 30px); font-size: clamp(1.8rem, 3vw, 2.6rem); line-height: 1 !important; }
+.pitch-steps { list-style: none; margin: 0; padding: 0; display: grid; gap: clamp(16px, 2vw, 24px); }
+.pitch-steps li { display: grid; grid-template-columns: auto 1fr; gap: 18px; align-items: baseline;
+  padding-top: clamp(14px, 1.8vw, 20px); border-top: 1px solid rgba(31, 43, 71, 0.25); }
+.pitch-num { font-size: 0.85rem; color: var(--logo-sun); font-weight: 600; }
+.pitch-step-title { margin: 0 0 6px; font-size: clamp(1.15rem, 1.5vw, 1.4rem); }
+.pitch-step-text { margin: 0; font-size: 0.95rem; line-height: 1.55; }
+
+/* card treatments (options for Kolby) */
+.pitch-card--paper { transform: rotate(-1.2deg); box-shadow: 0 1px 2px rgba(31,43,71,.12), 0 18px 40px -12px rgba(31,43,71,.35); }
+.pitch-card--stack { box-shadow: 0 14px 32px -12px rgba(31,43,71,.35); }
+.pitch-card--stack::before, .pitch-card--stack::after { content: ''; position: absolute; inset: 0; z-index: -1;
+  background: inherit; background-color: #EDE6D2; box-shadow: 0 8px 22px -10px rgba(31,43,71,.35); }
+.pitch-card--stack::before { transform: rotate(-4deg) translate(-10px, 8px); }
+.pitch-card--stack::after { transform: rotate(2.5deg) translate(12px, 10px); background-color: #E6DDC5; }
+.pitch-card--index { background-image: linear-gradient(90deg, transparent 52px, rgba(232,116,42,.55) 52px, rgba(232,116,42,.55) 54px, transparent 54px),
+  repeating-linear-gradient(transparent 0 31px, rgba(31,43,71,.14) 31px 32px), url('@/assets/paper-tile.webp');
+  background-size: auto, auto, 360px; padding-left: 76px; transform: rotate(1deg); box-shadow: 0 16px 36px -14px rgba(31,43,71,.4); }
+.pitch-card--index .pitch-steps li { border-top: 0; }
+.pitch-card--tape { transform: rotate(-1.5deg); box-shadow: 0 16px 36px -14px rgba(31,43,71,.38); }
+.pitch-card--tape::before, .pitch-card--tape::after { content: ''; position: absolute; top: -14px; width: 110px; height: 30px;
+  background: rgba(232, 222, 190, 0.78); box-shadow: 0 1px 3px rgba(0,0,0,.12); }
+.pitch-card--tape::before { left: -18px; transform: rotate(-32deg); }
+.pitch-card--tape::after { right: -18px; transform: rotate(30deg); }
+.pitch-card--torn { padding-bottom: clamp(48px, 5vw, 70px); filter: drop-shadow(0 14px 18px rgba(31,43,71,.28));
+  -webkit-mask: linear-gradient(#000 0 0) top / 100% calc(100% - 14px) no-repeat,
+    conic-gradient(from -45deg at bottom, #0000, #000 1deg 89deg, #0000 90deg) bottom / 22px 14px repeat-x;
+  mask: linear-gradient(#000 0 0) top / 100% calc(100% - 14px) no-repeat,
+    conic-gradient(from -45deg at bottom, #0000, #000 1deg 89deg, #0000 90deg) bottom / 22px 14px repeat-x; }
+.pitch-card--navy { box-shadow: 14px 14px 0 var(--logo-navy); border: 1.5px solid var(--logo-navy); }
+
+@media (max-width: 860px) {
+  .pitch-inner { grid-template-columns: minmax(0, 1fr); }
+  .pitch-card { transform: none !important; }
+}

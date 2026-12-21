@@ -1,5 +1,6 @@
 import Navbar from '@/components/sections/Navbar'
 import Hero from '@/components/sections/Hero'
+import Intro from '@/components/sections/Intro'
 import WhatWeDo from '@/components/sections/WhatWeDo'
 import WorkFolders from '@/components/sections/WorkFolders'
 import FitCheck from '@/components/sections/FitCheck'
@@ -20,6 +21,7 @@ export default function Home() {
     <>
       <Navbar />
       <Hero />
+      <Intro />
       <WhatWeDo />
       <WorkFolders />
       <SystemTeaser />
