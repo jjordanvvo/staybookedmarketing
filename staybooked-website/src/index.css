@@ -3484,6 +3484,8 @@ h1 *, h2 *, h3 *, h4 *, .hero-title * { font-size-adjust: none !important; }
 /* 12/21: PHONES ONLY (Kolby). Taller hero so the tree has room, tree pushed right and leaned slightly so it
    sits beside "FIRE." / "your marketing agency." instead of behind them. Desktop and tablet untouched. */
 @media (max-width: 600px) {
-  .hero { min-height: 540px !important; padding-bottom: 24px !important; }
-  .hero-tree { width: 80% !important; right: -26% !important; height: 98% !important; rotate: 4deg; }
+  /* 12/21 v2: shorter hero; smaller tree from the bottom-right corner, crown filling the space between
+     "FIRE." and "your marketing agency." (top right, middle, mid right) */
+  .hero { min-height: 440px !important; padding-bottom: 24px !important; }
+  .hero-tree { width: 72% !important; right: -11% !important; height: 100% !important; }
 }
