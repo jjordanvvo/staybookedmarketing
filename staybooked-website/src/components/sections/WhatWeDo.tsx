@@ -1,7 +1,6 @@
 import { Link } from 'react-router-dom'
 import { STEPS } from './HowWeWork'
 import { serviceById } from '@/lib/services'
-import PaperPlane from '@/components/ui/PaperPlane'
 import find from '@/assets/wwd/find.webp'
 import qualify from '@/assets/wwd/qualify.webp'
 import book from '@/assets/wwd/book.webp'
@@ -17,18 +16,9 @@ const TONE = ['wwd-tone-blue', 'wwd-tone-green', 'wwd-tone-plum']
 export default function WhatWeDo() {
   return (
     <section className="wwd" id="services">
-      {/* 12/21: the title and its line are printed on a paper plane that crosses from the hero into this section.
-          The real h2/p stay for search and screen readers; the plane's text is decorative. */}
-      <header className="wwd-head wwd-head-plane">
-        <h2 className="sr-only">What we do</h2>
-        <p className="sr-only">One team runs all of it: we find your customers, answer them, and put them on your calendar.</p>
-        <PaperPlane
-          title={['What we', 'do']}
-          line={['One team runs all of it:', 'we find your customers, answer them,', 'and put them on your calendar.']}
-        />
-        <p className="body wwd-sub wwd-sub-mobile" aria-hidden="true">
-          One team runs all of it: we find your customers, answer them, and put them on your calendar.
-        </p>
+      <header className="wwd-head">
+        <h2 className="title">What we <em>do</em></h2>
+        <p className="body wwd-sub">One team runs all of it: we find your customers, answer them, and put them on your calendar.</p>
       </header>
 
       <div className="wwd-grid">

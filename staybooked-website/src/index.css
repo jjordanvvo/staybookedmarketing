@@ -3225,7 +3225,7 @@ section#faq.section-offwhite { background: var(--cambridge) !important; }
 .wwd-sub { margin-top: 16px; color: var(--text-2); }
 /* 12/21 v2: one grid for all rows (rows are display:contents) so neighbouring cells share edges: no seams.
    The box sets the row height (square at least, taller if the copy needs it); the art fills whatever that is. */
-.wwd-grid { display: grid; grid-template-columns: 1fr 1fr; grid-auto-flow: row dense; overflow: hidden; }
+.wwd-grid { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); grid-auto-flow: row dense; overflow: hidden; }
 .wwd-row { display: contents; }
 .wwd-flip .wwd-box { grid-column: 2; }
 .wwd-flip .wwd-art { grid-column: 1; }
@@ -3367,27 +3367,6 @@ section#faq.section-offwhite { background: var(--cambridge) !important; }
   .fold-body, .fold.is-open .fold-body { transition: none; }
 }
 
-/* -- Paper plane (12/21): crosses the seam from the hero into What we do; title + line printed on its wings -- */
-.sr-only { position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; border: 0; }
-.wwd { position: relative; z-index: 3; overflow-x: clip; } /* clip, not hidden: the plane can still rise over the hero */
-.wwd { padding-top: 0 !important; display: flow-root; } /* flow-root: the plane's negative margin lifts the plane, not the whole section */
-.wwd-head.wwd-head-plane { max-width: none; margin: 0 auto clamp(8px, 2vw, 24px); padding: 0; text-align: left; }
-.paper-plane {
-  display: block; width: min(1240px, 96vw); height: auto; overflow: visible;
-  margin: calc(min(1240px, 96vw) * -0.2) auto calc(min(1240px, 96vw) * -0.13);   /* lift it over the hero's bottom edge; tuck the shadow space under it */
-  transform: translateX(-2%) rotate(-3deg);
-}
-.paper-plane text { fill: var(--plum); mix-blend-mode: multiply; }
-.pp-title { font: 400 104px/1 var(--font-headline); letter-spacing: -0.01em; }
-.pp-title .pp-em { font-family: var(--font-headline); font-style: italic; }
-.pp-line text { font: 400 33px/1 var(--font-body); }
-.wwd-sub-mobile { display: none; }
-@media (max-width: 760px) {
-  .paper-plane { width: 112vw; margin: -24vw 0 -12vw -6vw; transform: rotate(-3deg); }
-  .pp-line { display: none; }
-  .wwd-sub-mobile { display: block; max-width: 34ch; margin: 0 auto 28px; padding: 0 24px; text-align: center; color: var(--plum); }
-}
-
 /* -- How we work folders as real paper (12/21): fibre tile multiplied over each folder colour, a lit top edge,
    a hairline shadow under each sheet and a soft lift off the green band. Tile: creative/sbm-site-art/make_paper_tile.py -- */
 .fold, .fold-tab, .fold-tab::after {
@@ -3403,3 +3382,8 @@ section#faq.section-offwhite { background: var(--cambridge) !important; }
     0 26px 40px -30px rgba(48, 37, 62, 0.55);
 }
 .fold-tab { box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.45); }
+
+/* -- ALL CAPS (12/21, Kolby): every piece of type on the site is uppercase while he picks the new brand fonts.
+   One rule so it is easy to tune later. Form fields keep normal case so people can type emails and names. -- */
+body, body * { text-transform: uppercase !important; }
+body input, body textarea, body select, body [contenteditable] { text-transform: none !important; }
