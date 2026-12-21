@@ -4,16 +4,14 @@ import { Link } from 'react-router-dom'
 /**
  * HOW WE WORK (home, 12/21 v2). Kolby's reference: stacked file folders, each with a tab number and a big
  * title, so three ideas fit in little space. Click a folder to open it; one open at a time.
- * 12/21: order is Strategy, Results, Tools (Kolby swapped them; each keeps its colour via `tone`).
  * 01 Strategy (the homework), 02 Tools (fewer tools, built when off-the-shelf doesn't fit; replaces the old
  * 'off-the-shelf software' line), 03 Results (the guarantee and terms that used to scroll in the strip).
  */
-type Folder = { name: string; tone: number; lead: string; items: { h: string; p: string }[]; link?: { to: string; label: string } }
+type Folder = { name: string; lead: string; items: { h: string; p: string }[]; link?: { to: string; label: string } }
 
 const FOLDERS: Folder[] = [
   {
     name: 'Strategy',
-    tone: 1,
     lead: 'Before we spend a dollar, we do the homework.',
     items: [
       { h: 'Study the competition', p: "We read your competitors' ads, offers and reviews, and find the gap they leave open." },
@@ -22,18 +20,7 @@ const FOLDERS: Folder[] = [
     ],
   },
   {
-    name: 'Results',
-    tone: 3,
-    lead: 'We put our own pay on the line.',
-    items: [
-      { h: '90-day guarantee', p: "If we don't hit the goal we set together, we work free until we do." },
-      { h: 'You own everything', p: 'Ad accounts, audiences and leads stay in your name. The platforms bill you directly.' },
-      { h: 'No startup fee', p: 'You pay for the program, not the setup. Month to month, or sign on longer, your choice.' },
-    ],
-  },
-  {
     name: 'Tools',
-    tone: 2,
     lead: 'Fewer tools, set up properly.',
     items: [
       { h: 'Proven software first', p: 'We use what already works for businesses like yours, set up around how you actually run things.' },
@@ -41,6 +28,15 @@ const FOLDERS: Folder[] = [
       { h: 'Wired together', p: 'Everything connects to your CRM, calendar and ad accounts, so no lead gets typed in twice.' },
     ],
     link: { to: '/services', label: 'See every service' },
+  },
+  {
+    name: 'Results',
+    lead: 'We put our own pay on the line.',
+    items: [
+      { h: '90-day guarantee', p: "If we don't hit the goal we set together, we work free until we do." },
+      { h: 'You own everything', p: 'Ad accounts, audiences and leads stay in your name. The platforms bill you directly.' },
+      { h: 'No startup fee', p: 'You pay for the program, not the setup. Month to month, or sign on longer, your choice.' },
+    ],
   },
 ]
 
@@ -61,7 +57,7 @@ export default function WorkFolders() {
         {FOLDERS.map((f, i) => {
           const isOpen = open === i
           return (
-            <article key={f.name} className={`fold fold-${f.tone}${isOpen ? ' is-open' : ''}`}>
+            <article key={f.name} className={`fold fold-${i + 1}${isOpen ? ' is-open' : ''}`}>
               <button
                 type="button"
                 className="fold-head"
