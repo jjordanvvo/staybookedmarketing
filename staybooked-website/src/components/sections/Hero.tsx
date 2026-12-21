@@ -4,6 +4,7 @@ import { EASE } from '@/components/ui/Reveal'
 import AnimatedLabel from '@/components/ui/AnimatedLabel'
 import TreeShader from '@/components/ui/TreeShader'
 import { HERO_TREE_SRC } from '@/lib/heroTree'
+import sbmShape from '@/assets/hero-sbm-shape.webp'
 
 type HeroProps = {
   /** False while the intro title card is still up. */
@@ -13,9 +14,9 @@ type HeroProps = {
 }
 
 /**
- * Hero — the offer on the left, the growth tree on the right. The tree is a
- * shader (TreeShader): it sways, pulses light up its branches and bends
- * around the cursor. Scrolling away lifts the tree slightly slower than the
+ * Hero — the offer on the left, the growth tree on the right, over a painted meadow with a
+ * hand-cut white SBM behind the tree. The tree is a shader (TreeShader): it grows and sways
+ * (no glow since 12/21). Scrolling away lifts the tree slightly slower than the
  * copy, so the hero hands off to the page instead of ending at a hard edge.
  */
 export default function Hero({ revealed = true, intro = false }: HeroProps) {
@@ -34,6 +35,8 @@ export default function Hero({ revealed = true, intro = false }: HeroProps) {
 
   return (
     <header className="hero" id="hero" ref={ref}>
+      {/* layers, back to front (12/21): painted meadow (CSS background), imperfect white SBM, tree, copy */}
+      <img className="hero-sbm" src={sbmShape} alt="" aria-hidden="true" width={1400} height={471} />
       <div className="hero-inner">
         <div className="hero-copy">
           <motion.h1 className="hero-title" {...enter(0.08)}>

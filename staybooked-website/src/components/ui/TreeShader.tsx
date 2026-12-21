@@ -80,24 +80,15 @@ void main(){
 
   // growth: only what the front has passed is drawn; the front itself glows
   float grown = 1.0 - smoothstep(uGrow - 0.018, uGrow, g);
-  float tip = smoothstep(uGrow - 0.07, uGrow - 0.005, g) * grown;
   float ink = a * grown * uFade;
 
+  // 12/21: all glow removed (growth tips, root-to-tip pulse, node light, cursor light); Kolby wants a plain painted tree
   // bark is brown; leaf dots (node) are green, deeper where the blue channel is lower
   vec3 leafC = mix(vec3(0.16, 0.34, 0.14), vec3(0.36, 0.58, 0.24), smoothstep(0.55, 1.0, node));
   vec3 col = mix(uBg, mix(uInk, leafC, step(0.4, node)), ink);
-  col += uGold * tip * a * uFade * 0.95;
 
-  // while the tree holds, light runs from the root out to the tips
-  float band = fract(g * 1.6 - uTime * 0.32);
-  float pulse = exp(-pow(band - 0.5, 2.0) * 70.0);
-  col += uGold * pulse * ink * 0.6 * uHold;
 
-  // nodes light up as the growth reaches them, and stay warm
-  col = mix(col, uGold, node * ink * tip);
 
-  // cursor light on nearby branches
-  col += uGold * fall * ink * 0.8;
 
   // fade into the copy on the left and the sky at the top; the corner stays hard
   float edge = smoothstep(0.0, 0.28, vUv.x) * smoothstep(1.0, 0.9, vUv.y);
