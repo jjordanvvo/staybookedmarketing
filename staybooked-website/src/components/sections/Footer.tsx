@@ -1,10 +1,10 @@
 import { Link } from 'react-router-dom'
-import logo from '@/assets/logo-nav.webp'
+import Logo from '@/components/ui/Logo'
 
 export default function Footer() {
   return (
     <footer className="footer">
-      <img className="footer-logo" src={logo} alt="Stay Booked Marketing" />
+      <Logo className="footer-logo" tone="light" />
       <a className="footer-phone" href="tel:+18134805818">(813) 480-5818</a>
       <div className="footer-legal">
         <span className="footer-phone">© {new Date().getFullYear()} Stay Booked Marketing LLC</span>

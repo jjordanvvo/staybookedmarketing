@@ -3,7 +3,7 @@ import { Link } from 'react-router-dom'
 import { Reveal, RevealItem } from '@/components/ui/Reveal'
 import Navbar from '@/components/sections/Navbar'
 import Faq, { type FaqEntry } from '@/components/sections/Faq'
-import logo from '@/assets/logo-nav.webp'
+import Logo from '@/components/ui/Logo'
 import AnimatedLabel from '@/components/ui/AnimatedLabel'
 
 // The compliance pillars — short versions; the full detail lives in the FAQ
@@ -154,7 +154,7 @@ export default function Healthcare() {
 
       {/* 5. Minimal footer — same as the free-call page */}
       <footer className="footer lp-footer">
-        <img className="footer-logo" src={logo} alt="Stay Booked Marketing" />
+        <Logo className="footer-logo" tone="light" />
         <span className="footer-domain">staybookedmarketing.com</span>
         <a className="footer-phone" href="tel:+18134805818">(813) 480-5818</a>
         <div className="footer-legal">

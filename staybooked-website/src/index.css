@@ -3176,7 +3176,8 @@ body { font-weight: 400; }
   --pewter: #80B9B1;
   --cambridge: #94C7B4;
   --paper: #EFEEDC;          /* light sage-cream: the resting band between colours */
-  --logo-red: #DE3A26;       /* the sun in the logo; saved for accents later */
+  --logo-navy: #1F2B47;      /* logo letters (colourway 02, picked 12/21) */
+  --logo-sun: #E8742A;       /* logo sun orange; the one pop colour for accents */
 
   --page-bg: var(--sage); --page: var(--sage); --offwhite: var(--sage);
   --nav-bg: rgba(239, 238, 220, 0.94);
