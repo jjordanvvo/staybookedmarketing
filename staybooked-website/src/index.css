@@ -3259,3 +3259,14 @@ section#faq.section-offwhite { background: var(--cambridge) !important; }
   .wwd-box { aspect-ratio: auto; }
   .wwd-art { aspect-ratio: 16 / 10; }
 }
+
+/* -- Hero on handmade sage paper (12/21): code-drawn texture, lit from the upper left (creative/sbm-site-art/make_paper.py).
+   Type is plum, pressed into the sheet: a pale highlight under each letter reads as letterpress. -- */
+.hero {
+  background: var(--sage) url('@/assets/hero-paper.webp') center / cover no-repeat !important;
+}
+.hero-title {
+  color: var(--plum) !important;
+  text-shadow: 0 1px 0 rgba(246, 247, 224, 0.55), 0 -1px 0 rgba(48, 37, 62, 0.12) !important;
+}
+.hero-pitch-line, .hero-phone { color: var(--plum) !important; }
