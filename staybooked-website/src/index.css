@@ -3447,7 +3447,7 @@ h1 *, h2 *, h3 *, h4 *, .hero-title * { font-size-adjust: none !important; }
 .hero { padding-bottom: clamp(20px, 2.4vw, 36px) !important; }
 
 /* 12/21: PITCH section under the hero: paragraph on the left, "What / we / do" stacked flush right */
-.pitch { background: var(--paper); padding: clamp(64px, 8vw, 120px) clamp(18px, 4vw, 56px); }
+.pitch { background: var(--paper); padding: clamp(32px, 4vw, 56px) clamp(18px, 4vw, 56px); }
 .pitch-inner { max-width: 1280px; margin: 0 auto; display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
   gap: clamp(40px, 6vw, 96px); align-items: center; }
 .pitch-pitch { margin: 0; font-size: clamp(1.15rem, 1.6vw, 1.5rem); line-height: 1.6; color: var(--logo-navy); max-width: 32em; }
