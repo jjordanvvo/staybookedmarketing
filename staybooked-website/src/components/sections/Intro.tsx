@@ -8,9 +8,12 @@ export default function Intro() {
     <section className="pitch" id="pitch">
       <div className="pitch-inner">
         <p className="pitch-pitch">
-          We're a small team, and we treat your business like it's our own. We run the ads, answer every new
-          lead and keep your calendar full, so you can get on with the work in front of you. When you call, you
-          talk to the people doing the work, not a call center.
+          We've made quite the claim, we know. Allow us to explain. Most businesses hand their marketing team a
+          check and hope for the best. But online advertising isn't the same as it was in 2010, and most agencies
+          can't keep up with how fast it keeps changing. We don't blame them, but that's exactly why we take a
+          different approach. StayBooked was started by a group of young entrepreneurs who grew up inside this new
+          world of marketing. Through modern advertising strategies, we turn a massive amount of exposure into
+          real customers, with one goal: to scale your business, no matter the niche.
         </p>
         <h2 className="pitch-wwd" id="what-we-do">
           What<br />we<br />do
