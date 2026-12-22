@@ -5,27 +5,30 @@ import { Reveal, RevealItem } from '@/components/ui/Reveal'
 import { AdScene, CalendarScene, ChatScene } from './StepScenes'
 import { serviceById } from '@/lib/services'
 
-export const STEPS = [
+// 12/21 (Kolby): Find / Qualify / Book became Strategize / Advertise / Convert. Qualifying now lives inside Convert,
+// and Convert covers any next step (call, visit, checkout), not only appointments.
+export const STEPS: { num: string; word: string; desc: string; services: string[]; cta?: { to: string; label: string }; Scene: typeof AdScene }[] = [
   {
     num: '01',
-    word: 'Find',
-    desc: 'We put you in front of people already looking for what you sell, wherever they spend their time.',
+    word: 'Strategize',
+    desc: 'We sit down with you, learn how your business makes money, and build the plan around it: who to go after, what to offer them, and which tools will get it done.',
+    services: [],
+    cta: { to: '/book', label: 'Book a strategy call' },
+    Scene: CalendarScene,
+  },
+  {
+    num: '02',
+    word: 'Advertise',
+    desc: 'We put you in front of people already looking for what you sell, wherever they spend their time: Meta, Google, YouTube, TikTok and the new AI platforms.',
     services: ['ads', 'seo', 'content', 'influencers'],
     Scene: AdScene,
   },
   {
-    num: '02',
-    word: 'Qualify',
-    desc: 'Every new lead gets an answer within minutes, by text or by our AI receptionist, with a few questions that screen out the tire-kickers.',
-    services: ['lead-systems', 'voice-agents'],
-    Scene: ChatScene,
-  },
-  {
     num: '03',
-    word: 'Book',
-    desc: 'Qualified customers land on your calendar, and the follow-up keeps going until every lead buys or says no.',
-    services: ['crm'],
-    Scene: CalendarScene,
+    word: 'Convert',
+    desc: 'A lead is only worth something if it turns into a customer. Every one hears back in minutes, by text or by our AI receptionist, and the ones who are a fit get a clear next step: a booked call, a visit or a checkout. The follow-up keeps going until each lead buys or says no.',
+    services: ['lead-systems', 'voice-agents', 'crm'],
+    Scene: ChatScene,
   },
 ]
 

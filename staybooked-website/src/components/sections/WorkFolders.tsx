@@ -15,11 +15,11 @@ type Props = {
 export const FOLDERS: Folder[] = [
   {
     name: 'Strategy',
-    lead: 'Before we spend a dollar, we do the homework.',
+    lead: 'Before we spend a dollar, we sit down with you.',
     items: [
-      { h: 'Study the competition', p: "We read your competitors' ads, offers and reviews, and find the gap they leave open." },
-      { h: 'Understand the customer', p: 'We learn what your customers worry about, in the words they use, and write every ad and text around it.' },
-      { h: 'Test, then double down', p: 'We start small with a few angles at once. Money moves to whatever brings in customers. The rest gets cut.' },
+      { h: 'Learn your business', p: "We meet with you to learn how you make money, who your best customers are and what's worked before. That tells us the right approach and the right tools for the job." },
+      { h: 'Study the market', p: "We read your competitors' ads, offers and reviews, and learn what your customers worry about, in the words they use." },
+      { h: 'Test, then scale', p: "We test everything: the ads, the pages, the offers and the follow-up. We don't stop at more clicks. We track what turns into customers, adjust until the numbers are at their best, then scale what works." },
     ],
   },
   {

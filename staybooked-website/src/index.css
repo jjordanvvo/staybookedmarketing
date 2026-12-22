@@ -3504,3 +3504,5 @@ h1 *, h2 *, h3 *, h4 *, .hero-title * { font-size-adjust: none !important; }
 .st-line, .st-line span,
 #founders .why-body,
 .fr-name { text-transform: none !important; letter-spacing: 0 !important; }
+/* 12/21: wider step text now that it reads in sentence case and Convert runs longer (Kolby: too squished) */
+.wwd-desc { max-width: 44ch !important; }

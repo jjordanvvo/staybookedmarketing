@@ -134,12 +134,12 @@ const homeContent = [
   section(STRIP.map((t) => `<p class="body"><strong>${esc(t.strong)}.</strong> ${esc(t.rest)}.</p>`).join(''), 'terms'),
   section(
     title('What we do') +
-      body('One team runs all of it: we find your customers, answer them, and put them on your calendar.') +
+      body('One team runs all of it: we plan with you, put you in front of the right people, and turn them into customers.') +
       HOW_STEPS.map(
         (s) =>
           `<h3>${esc(s.word)}</h3><p class="body">${esc(s.desc)}</p><ul>${s.services
             .map((id) => `<li><a href="/services#${id}">${esc(serviceById(id).name)}</a></li>`)
-            .join('')}</ul>`,
+            .join('')}${s.cta ? `<li><a href="${s.cta.to}">${esc(s.cta.label)}</a></li>` : ''}</ul>`,
       ).join('') +
       body("And when off-the-shelf software doesn't fit, we build it. Websites, booking flows, client portals and custom tools, wired into your CRM, calendar and ad accounts.") +
       `<p class="body"><a href="/services">See every service and how we do it</a></p>`,
