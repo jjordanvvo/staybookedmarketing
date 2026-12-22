@@ -3506,3 +3506,17 @@ h1 *, h2 *, h3 *, h4 *, .hero-title * { font-size-adjust: none !important; }
 .fr-name { text-transform: none !important; letter-spacing: 0 !important; }
 /* 12/21: wider step text now that it reads in sentence case and Convert runs longer (Kolby: too squished) */
 .wwd-desc { max-width: 44ch !important; }
+/* 12/21 (Kolby): phones keep the side-by-side checkerboard (box | art, art | box) instead of stacking.
+   Everything scales down to fit half the screen; the art stretches to the height of its box. */
+@media (max-width: 760px) {
+  .wwd-grid { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr) !important; }
+  .wwd-flip .wwd-box { grid-column: 2 !important; }
+  .wwd-flip .wwd-art { grid-column: 1 !important; }
+  .wwd-box { aspect-ratio: auto !important; min-height: 50vw; padding: 22px 14px !important; gap: 9px !important; justify-content: center; }
+  .wwd-art { aspect-ratio: auto !important; min-height: 50vw; }
+  .wwd-num { font-size: 0.62rem !important; }
+  .wwd-word { font-size: clamp(1.25rem, 6vw, 2rem) !important; line-height: 1 !important; }
+  .wwd-desc { font-size: 0.8rem !important; line-height: 1.45 !important; max-width: none !important; }
+  .wwd-svcs { gap: 5px !important; margin-top: 4px !important; }
+  .wwd-svcs a { font-size: 0.66rem !important; padding: 6px 9px !important; letter-spacing: 0.01em !important; line-height: 1.25 !important; }
+}
