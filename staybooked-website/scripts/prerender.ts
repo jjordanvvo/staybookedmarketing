@@ -165,7 +165,7 @@ const homeContent = [
   ),
   section(`<p class="body">People are always asking how we built this system. <a href="/the-system">Here's how.</a></p>`, 'the-system'),
   section(
-    title('We make it happen.') +
+    title('Meet Our Team.') +
       `<p class="body">No account managers and no ticket queue: ${FOUNDERS.map((f) => `${esc(f.name)} (${esc(f.title)})`).join(', ')}.</p><p class="body"><a href="/team">Read their bios</a></p>`,
     'founders',
   ),

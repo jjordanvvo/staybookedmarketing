@@ -3561,3 +3561,6 @@ h1 *, h2 *, h3 *, h4 *, .hero-title * { font-size-adjust: none !important; }
 
 /* 12/21: "your marketing agency." a bit bigger on desktop and phones (Kolby) */
 .hero .hero-rest { font-size: clamp(2.6rem, 5vw, 4.5rem) !important; }
+
+/* 12/21: founders heading "Meet Our Team." in title case, not all caps (Kolby) */
+#founders .founders-title { text-transform: none !important; }
