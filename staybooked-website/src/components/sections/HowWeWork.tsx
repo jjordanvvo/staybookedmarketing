@@ -22,7 +22,7 @@ export const STEPS: { num: string; word: string; desc: string; short?: string; s
     word: 'Advertise',
     desc: 'We put you in front of people already looking for what you sell, wherever they spend their time: Meta, Google, YouTube, TikTok and the new AI platforms.',
     short: 'We put you in front of people already looking for you.',
-    services: ['ads', 'seo', 'content', 'influencers'],
+    services: ['ads', 'seo'],
     Scene: AdScene,
   },
   {

@@ -49,26 +49,6 @@ export const SERVICE_GROUPS: ServiceGroup[] = [
           'We get your business named in answers from ChatGPT, Gemini and Perplexity',
         ],
       },
-      {
-        id: 'content',
-        name: 'Organic content',
-        line: 'Posts and short videos that keep you in front of people between purchases.',
-        how: [
-          'A monthly calendar planned around your busy seasons',
-          'We plan, script and edit the posts',
-          'Posting handled on every account you use',
-        ],
-      },
-      {
-        id: 'influencers',
-        name: 'Influencer campaigns',
-        line: 'Creators your customers already follow, talking about you.',
-        how: [
-          'We find creators whose followers look like your buyers',
-          'Outreach, briefs and contracts handled for you',
-          'Each creator gets their own link or code, so you can see who actually sells',
-        ],
-      },
     ],
   },
   {

@@ -43,13 +43,13 @@ const jsonLd = (data: unknown) =>
 
 const slug = (id: string) => `${id}-marketing`
 
-/* Same palette and type as the main site (cream, ink, tan; Archivo + DM Sans). */
+/* Same palette and type as the main site (white and black; Archivo + DM Sans). */
 const CSS = `
-:root{--cream:#F0EBE0;--ink:#141414;--tan:#CFB48E;--tan-ink:#82683F;--muted:#4a463f;--line:#d8d0be}
+:root{--cream:#FFFFFF;--ink:#000000;--tan:#000000;--tan-ink:#000000;--muted:#000000;--line:#CCCCCC}
 *{margin:0;padding:0;box-sizing:border-box}
 body{background:var(--cream);color:var(--ink);font:17px/1.65 "DM Sans",system-ui,-apple-system,Helvetica,Arial,sans-serif;-webkit-font-smoothing:antialiased}
 a{color:inherit}
-.top{display:flex;align-items:center;justify-content:space-between;gap:16px;padding:14px max(5vw,16px);border-bottom:1px solid var(--line);background:#EBE5D8}
+.top{display:flex;align-items:center;justify-content:space-between;gap:16px;padding:14px max(5vw,16px);border-bottom:1px solid var(--line);background:#FFFFFF}
 .brand{font-weight:600;text-decoration:none;font-size:16px}
 .top-cta{background:var(--ink);color:var(--cream);text-decoration:none;font-weight:600;font-size:14px;padding:12px 18px;border-radius:999px;white-space:nowrap}
 .wrap{max-width:760px;margin:0 auto;padding:48px 24px 72px}
@@ -63,7 +63,7 @@ li{margin-bottom:8px}
 .muted{color:var(--muted)}
 .rule-tan{height:3px;background:var(--tan);width:64px;margin:34px 0 6px}
 .stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(14em,1fr));gap:14px;margin:26px 0}
-.stat{border:1px solid var(--line);padding:18px;background:#F7F4EE}
+.stat{border:1px solid var(--line);padding:18px;background:#FFFFFF}
 .stat b{display:block;font-family:"Archivo",sans-serif;font-size:28px;font-weight:800}
 .stat span{font-size:14px;color:var(--muted)}
 .cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(14em,1fr));gap:14px;margin:26px 0}

@@ -22,6 +22,7 @@ import { NICHES } from '../src/lib/niches'
 import { SPEED_EVIDENCE } from '../src/lib/evidence'
 import { FAQS } from '../src/lib/faqs'
 import { FOUNDERS } from '../src/lib/founders'
+import { ABOUT } from '../src/lib/about'
 import { STEPS as HOW_STEPS } from '../src/components/sections/HowWeWork'
 import { FOLDERS } from '../src/components/sections/WorkFolders'
 import { TERMS } from '../src/lib/terms'
@@ -165,9 +166,10 @@ const homeContent = [
   ),
   section(`<p class="body">People are always asking how we built this system. <a href="/the-system">Here's how.</a></p>`, 'the-system'),
   section(
-    title('Meet Our Team.') +
-      `<p class="body">No account managers and no ticket queue: ${FOUNDERS.map((f) => `${esc(f.name)} (${esc(f.title)})`).join(', ')}.</p><p class="body"><a href="/team">Read their bios</a></p>`,
-    'founders',
+    title(ABOUT.title) +
+      ABOUT.paragraphs.map((p) => `<p class="body">${esc(p)}</p>`).join('') +
+      `<p class="body"><a href="/team">${esc(ABOUT.link)}</a></p>`,
+    'about',
   ),
   section(
     title('Questions people ask us') +
@@ -192,7 +194,7 @@ const routes: Route[] = [
     path: '/services',
     title: 'Services | Stay Booked Marketing',
     description:
-      'Paid ads, SEO and AI search, organic content, influencer campaigns, lead generation systems, AI voice agents, email, SMS and CRM automation, and custom software.',
+      'Paid ads, SEO and AI search, lead generation systems, AI voice agents, email, SMS and CRM automation, and custom software.',
     content: section(
       h1('Everything we do, in one place.') +
         body('Most of what we build is one system with two halves. The front end finds people who want what you sell and gets them to raise their hand. The back end answers them in minutes, follows up until they decide, and puts them on your calendar. Hire us for one half or both.') +

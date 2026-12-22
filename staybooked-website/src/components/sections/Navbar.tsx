@@ -1,10 +1,9 @@
 import { useEffect, useState } from 'react'
 import { Link, useLocation } from 'react-router-dom'
 import { motion, useReducedMotion } from 'framer-motion'
-import Logo from '@/components/ui/Logo'
+import Bloom from '@/components/ui/Bloom'
 import { EASE } from '@/components/ui/Reveal'
 import SiteSearch from '@/components/ui/SiteSearch'
-import AnimatedLabel from '@/components/ui/AnimatedLabel'
 
 type NavbarProps = {
   /** Held offscreen until the intro curtains start lifting. */
@@ -18,14 +17,18 @@ type NavbarProps = {
 const ANCHORS = [
   { label: 'Services', id: 'services', page: '/services' },
   { label: 'How we work', id: 'how' },
-  { label: 'Founders', id: 'founders' },
+  { label: 'About us', id: 'about' },
   { label: 'FAQ', id: 'faq' },
   { label: 'Contact', id: 'contact' },
 ] as { label: string; id: string; page?: string }[]
 
+// Waving hand in the nav button (Phosphor icons, hand-waving-fill)
+const HAND =
+  'M219.31 98.46a88 88 0 1 1-152.23 88.31l-40.93-70.89a16 16 0 0 1 27.69-16L72.4 132a8 8 0 0 0 13.86-8L47 56a16 16 0 0 1 27.69-16L114 108a8 8 0 1 0 13.85-8l-30-52a16 16 0 0 1 27.71-16L166 102.12A48.25 48.25 0 0 0 152 136a47.6 47.6 0 0 0 9.6 28.8a8 8 0 1 0 12.79-9.61a32 32 0 0 1 6.61-44.93a8 8 0 0 0 2.17-10.43L171.71 80a16 16 0 0 1 27.71-16zm-29.37-57A43.74 43.74 0 0 1 216.74 62l.33.57a8 8 0 0 0 13.86-8l-.33-.57a59.64 59.64 0 0 0-36.54-28a8 8 0 0 0-4.12 15.46M79.58 225.72A103.6 103.6 0 0 1 53.93 196a8 8 0 0 0-13.86 8a119.6 119.6 0 0 0 29.6 34.28a8 8 0 0 0 9.91-12.56'
+
 /**
  * The one site-wide navigation bar — identical on every page. Desktop shows
- * the full link row; mobile collapses to logo + Book a Call + hamburger, with
+ * the full link row; mobile collapses to logo + Talk With Us + hamburger, with
  * the links in a drop-down sheet under the bar (grid 0fr → 1fr collapse,
  * Escape and link-tap both close it).
  */
@@ -70,14 +73,13 @@ export default function Navbar({ revealed = true, delay = 0 }: NavbarProps) {
       <div className="nav-left">
         {onHome ? (
           <a href="#hero" className="nav-logo-link" aria-label="Stay Booked Marketing home">
-            <Logo className="nav-logo" />
+            <Bloom className="nav-logo" />
           </a>
         ) : (
           <Link to="/" className="nav-logo-link" aria-label="Stay Booked Marketing home">
-            <Logo className="nav-logo" />
+            <Bloom className="nav-logo" />
           </Link>
         )}
-        <span className="nav-wordmark">StayBooked Marketing</span>
       </div>
       <div className="nav-right">
         <ul className="nav-links">
@@ -88,8 +90,14 @@ export default function Navbar({ revealed = true, delay = 0 }: NavbarProps) {
         {/* Site search sits directly left of the CTA on every width */}
         <SiteSearch />
         {/* The nav CTA goes straight to the booking calendar — same link as
-            every other Book a Call button on the site. */}
-        <a className="nav-cta anim-btn" href="/book"><AnimatedLabel>Book a Call</AnimatedLabel></a>
+            every other booking button on the site. */}
+        <a className="nav-cta nav-talk anim-btn" href="/book">
+          <span className="ab-text">Talk With Us.</span>
+          <svg className="nav-hand" viewBox="0 0 256 256" aria-hidden="true">
+            <path d={HAND} />
+          </svg>
+          <span className="ab-circle" aria-hidden="true" />
+        </a>
         <button
           type="button"
           className={`nav-burger${open ? ' nav-burger-open' : ''}`}

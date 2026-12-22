@@ -4,6 +4,7 @@ import { TERMS } from '@/lib/terms'
 import { FAQS } from '@/lib/faqs'
 import { STEPS as HOW_STEPS } from '@/components/sections/HowWeWork'
 import { FOUNDERS } from '@/lib/founders'
+import { ABOUT } from '@/lib/about'
 import { PILLARS, HEALTHCARE_FAQS } from '@/pages/Healthcare'
 import { STEPS as LP_STEPS, SPEED_STATS, WHY_POINTS } from '@/pages/FreeCall'
 import { PRIVACY_INTRO, PRIVACY_SECTIONS } from '@/pages/Privacy'
@@ -48,7 +49,7 @@ function build(): SearchEntry[] {
       section: 'Overview',
       page: home,
       path: '/#hero',
-      text: 'We run the ads, SEO, content and influencers that bring people in, then the AI receptionist, texts and CRM that turn them into booked customers. Book a free strategy call or call (813) 480-5818.',
+      text: 'We run the ads and SEO that bring people in, then the AI receptionist, texts and CRM that turn them into booked customers. Book a free strategy call or call (813) 480-5818.',
       keywords: 'about lead generation marketing agency',
     },
     ...SERVICE_GROUPS.flatMap((g) =>
@@ -114,6 +115,14 @@ function build(): SearchEntry[] {
       text: `${t.strong}. ${t.rest}.`,
       keywords: 'price cost fee pricing guarantee contract terms month to month',
     })),
+    {
+      title: 'About us',
+      section: 'About us',
+      page: home,
+      path: '/#about',
+      text: ABOUT.paragraphs.join(' '),
+      keywords: 'about who we are company team founders agency',
+    },
     ...FOUNDERS.map((f) => ({
       title: f.name,
       section: 'Founders',

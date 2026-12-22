@@ -154,7 +154,7 @@ export default function Healthcare() {
 
       {/* 5. Minimal footer — same as the free-call page */}
       <footer className="footer lp-footer">
-        <Logo className="footer-logo" tone="light" />
+        <Logo className="footer-logo" />
         <span className="footer-domain">staybookedmarketing.com</span>
         <a className="footer-phone" href="tel:+18134805818">(813) 480-5818</a>
         <div className="footer-legal">

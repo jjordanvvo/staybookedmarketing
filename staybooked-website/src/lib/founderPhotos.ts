@@ -4,6 +4,6 @@ import austin from '@/assets/austin.webp'
 import trevor from '@/assets/trevor.webp'
 import niles from '@/assets/niles.webp'
 
-/** Founder headshots keyed by Founder.photo — shared by the home Founders
- *  row and the Team page. */
+/** Founder headshots keyed by Founder.photo — used by the
+ *  Team page. */
 export const FOUNDER_PHOTOS: Record<string, string> = { kolby, jordan, austin, trevor, niles }

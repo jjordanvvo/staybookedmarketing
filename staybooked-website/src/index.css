@@ -93,15 +93,6 @@ ul { list-style: none; }
 .nav-logo-link { display: inline-flex; align-items: center; }
 .nav-logo { height: 50px; width: auto; }
 
-.nav-wordmark {
-  font-family: 'Baloo 2', sans-serif;
-  font-weight: 600;
-  font-size: 1.15rem;
-  letter-spacing: 0.01em;
-  color: var(--logo-blue);
-  line-height: 1;
-}
-
 .nav-right {
   display: flex;
   align-items: center;
@@ -210,7 +201,7 @@ ul { list-style: none; }
 
 /* Anchored sections settle just below the fixed bar instead of under it
    (the second line is the search-result anchors on the other pages) */
-#statement, #how, #services, #evidence, #industries, #why, #founders, #start, #pricing, #faq, #contact,
+#statement, #how, #services, #evidence, #industries, #why, #about, #start, #pricing, #faq, #contact,
 #hc-intro, #hc-compliance, #hc-program, #guarantee, #gap, #why-it-works, #how-it-works, #why-practices, #ready,
 .legal-section[id] {
   scroll-margin-top: 84px;
@@ -1505,14 +1496,12 @@ ul { list-style: none; }
 
 /* ============================================================
    RESPONSIVE — the nav carries six links, the search input, and the
-   booking pill. Below 1400px the decorative domain wordmark gives way and
-   the gaps tighten; below 1080px they tighten again (the search input has
+   booking pill. Below 1400px the gaps tighten; below 1080px they tighten again (the search input has
    already become an icon at 1100px, see .search-trigger).
    ============================================================ */
 @media (max-width: 1400px) {
   .nav-links { gap: 28px; }
   .nav-right { gap: 28px; }
-  .nav-wordmark { display: none; }
 }
 
 @media (max-width: 1080px) {
@@ -1968,12 +1957,6 @@ ul { list-style: none; }
   .intro { display: none !important; }
 }
 
-/* Small phones: the decorative domain wordmark can't share the nav bar with
-   For Practices + LET'S TALK — the logo carries the brand alone. */
-@media (max-width: 560px) {
-  .nav-wordmark { display: none; }
-}
-
 /* ============================================================
    NICHE DETAIL OVERLAY — "Who we help" rows open into the
    one-pager's important info. Editorial cream card, tan accents.
@@ -2084,8 +2067,6 @@ ul { list-style: none; }
 }
 .ind-learnmore:hover { color: var(--ink); }
 .ind-learnmore:active { opacity: 0.6; }
-
-/* Founders home section CTA */
 
 /* Niche detail page */
 .nd-whatwedo { font-size: 19px; line-height: 1.6; }
@@ -2211,14 +2192,6 @@ body { font-weight: 400; line-height: 1.65; }
 .title { margin-top: 0; }
 .label + .title { margin-top: 12px; }
 
-/* ---- Nav: brand name instead of the domain ---- */
-.nav-wordmark {
-  font-family: 'DM Sans', sans-serif;
-  font-weight: 600;
-  font-size: 1.05rem;
-  letter-spacing: 0;
-}
-
 /* ---- Hero: headline, promise, actions; glass mark beside on desktop ---- */
 .hero {
   height: auto;
@@ -2283,34 +2256,6 @@ body { font-weight: 400; line-height: 1.65; }
 
 /* ---- Industries: plus icon that turns into a close mark ---- */
 
-/* ---- Founders row: five faces on the home page ---- */
-.fr-row {
-  list-style: none;
-  margin-top: clamp(32px, 5vw, 52px);
-  display: grid;
-  grid-template-columns: repeat(5, minmax(0, 1fr));
-  gap: clamp(14px, 2vw, 28px);
-}
-.fr-link { display: flex; flex-direction: column; gap: 6px; text-decoration: none; color: inherit; }
-.fr-photo {
-  display: block;
-  aspect-ratio: 4 / 5;
-  border-radius: 14px;
-  overflow: hidden;
-  background: var(--deep-bg);
-  margin-bottom: 8px;
-}
-.fr-photo img { width: 100%; height: 100%; object-fit: cover; transition: transform 0.8s var(--ease); }
-.fr-name { font-family: var(--font-display); font-weight: 800; font-size: 1.08rem; line-height: 1.2; }
-.fr-title { font-size: 0.95rem; color: var(--text-2); line-height: 1.35; }
-.fr-more { margin-top: 28px; }
-.fr-more a { font-weight: 600; text-decoration: underline; text-underline-offset: 4px; display: inline-flex; min-height: 44px; align-items: center; }
-@media (hover: hover) and (pointer: fine) {
-  .fr-link:hover .fr-photo img { transform: scale(1.04); }
-}
-@media (max-width: 900px) { .fr-row { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
-@media (max-width: 560px) { .fr-row { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
-
 /* ---- Why Stay Booked stats: never wrap, never overrun ---- */
 @media (max-width: 768px) {
   .stat { border-right: 0; border-bottom: 1px solid var(--rule); }
@@ -2361,7 +2306,7 @@ body { font-weight: 400; line-height: 1.65; }
 :root { --page: #F5EFE2; --panel-r: clamp(22px, 3vw, 40px); }
 body { background: var(--page); }
 
-/* ---- Hero: copy left, shader tree right ---- */
+/* ---- Hero ---- */
 .hero { background: var(--page); padding-bottom: 40px; overflow: hidden; }
 .hero-inner { grid-template-columns: minmax(0, 1.05fr) minmax(0, 1fr); }
 .hero .hero-pitch-line {
@@ -2376,13 +2321,6 @@ body { background: var(--page); }
 .hero-inner { grid-template-columns: minmax(0, 1.3fr) minmax(0, 0.7fr); }
 .hero-copy { position: relative; z-index: 1; }
 .hero-title { font-size: clamp(2.6rem, 5vw, 4.6rem); }
-/* the tree grows out of the hero's bottom-right corner, behind the copy */
-.hero-tree {
-  position: absolute; right: 0; bottom: 0; z-index: 0;
-  width: 58%; height: 100%;
-  transform-origin: 100% 100%; will-change: transform; pointer-events: none;
-}
-.hero-tree-canvas { position: absolute; inset: 0; width: 100%; height: 100%; display: block; }
 
 /* ---- Terms strip: the guarantee and pricing, looping ---- */
 .tm { background: var(--ink); color: var(--hero-cream); overflow: hidden; position: relative; }
@@ -2656,8 +2594,8 @@ body { background: var(--page); }
   .sm-stage { order: -1; }
 }
 
-/* ---- Founders on the continuous page ---- */
-#founders { background: var(--page); }
+/* ---- About us on the continuous page ---- */
+#about { background: var(--page); }
 .faq-list, #faq { background: transparent; }
 #faq.section-offwhite { background: var(--page); }
 
@@ -2720,7 +2658,6 @@ body { background: var(--page); }
 @media (max-width: 900px) {
   .hero-inner { grid-template-columns: minmax(0, 1fr); }
   .hero { padding-bottom: 330px; }
-  .hero-tree { width: 100%; height: 380px; }
   .hero-title { font-size: clamp(2.5rem, 11vw, 3.4rem); }
 }
 @media (max-width: 960px) {
@@ -2858,7 +2795,7 @@ body {
   background-repeat: repeat !important;
 }
 .hero, .statement, .howwework, .section-light, .section-offwhite, .legal,
-.lp-hero, .flow, .hw2, .st, .sm, #founders, #faq, #faq.section-offwhite,
+.lp-hero, .flow, .hw2, .st, .sm, #about, #faq, #faq.section-offwhite,
 .sys-hero, .sys-stage, .fc, .section-deep {
   background: transparent !important;
 }
@@ -2987,10 +2924,6 @@ body {
 .fc-field:focus { background: transparent; border-color: var(--tan-ink); }
 .fc-err { color: #a8321c; }
 .fc-consent { color: rgba(20, 20, 20, 0.6); }
-
-/* -- Founders: portraits print straight onto the paper -- */
-.fr-photo { background: transparent; border-radius: 0; }
-.fr-photo img { mix-blend-mode: multiply; filter: brightness(1.08) contrast(1.04); }   /* lifts the off-white studio backdrops to pure white so they vanish into the paper */
 
 /* chat bubbles are objects: give them a body now that the card behind them is gone */
 .sc-bubble.sc-lead { align-self: flex-start; background: var(--offwhite); color: var(--ink); box-shadow: 0 8px 18px -10px rgba(20, 20, 20, 0.45); }
@@ -3215,7 +3148,7 @@ body { font-weight: 400; }
 .sm { background: var(--pewter) !important; }
 .swc { background: var(--paper) !important; }
 .st { background: var(--cambridge) !important; }
-#founders { background: var(--sage) !important; }
+#about { background: var(--sage) !important; }
 .fc { background: var(--paper) !important; padding-bottom: clamp(56px, 8vw, 104px); }
 section#faq.section-offwhite { background: var(--cambridge) !important; }
 
@@ -3265,14 +3198,12 @@ section#faq.section-offwhite { background: var(--cambridge) !important; }
   .wwd-art { aspect-ratio: 16 / 10; }
 }
 
-/* -- Hero (12/21): layers back to front = painted meadow photo, imperfect white SBM at low opacity, tree, copy.
-   Meadow = Higgsfield gpt_image_2_6 (creative/sbm-site-art/hero_prompt.txt); SBM shape = make_sbm_shape.py.
+/* -- Hero (12/21): painted meadow behind the copy (tree and petals removed 12/22).
+   Meadow = Higgsfield gpt_image_2_6 (creative/sbm-site-art/hero_prompt.txt).
    Type is plum with a pale letterpress edge so it holds on the painting. -- */
 .hero {
-  background: var(--sage) url('@/assets/hero-meadow.webp') center 40% / cover no-repeat !important;
+  background: var(--c-main) !important;
 }
-.hero-tree { z-index: 1; }
-.hero-petals { position: absolute; inset: 0; width: 100%; height: 100%; z-index: 1; pointer-events: none; }
 .hero-copy { z-index: 2; }
 .hero-title {
   color: var(--plum) !important;
@@ -3386,9 +3317,9 @@ body input, body textarea, body select, body [contenteditable] { text-transform:
 :root { --font-site: 'Onest', system-ui, sans-serif; --font-headline: var(--font-site); --font-body: var(--font-site); }
 /* 12/21: Reddit Mono for everything except headlines (Kolby trial); headlines use --font-site */
 body, body * { font-family: 'Reddit Mono', ui-monospace, monospace !important; }
-h1, h2, h3, h4, .hero-title, .title, .wwd-word, .fold-name, .fold-lead, .fold-items h3, .contact-headline, .fc-title, .sys-title, .lp-headline, .hw2-word, .legal-title, .wwd-soft-line, .st-line, .fr-name, .hero-title *, h1 *, h2 *, h3 *, h4 * { font-family: var(--font-site) !important; }
+h1, h2, h3, h4, .hero-title, .title, .wwd-word, .fold-name, .fold-lead, .fold-items h3, .contact-headline, .fc-title, .sys-title, .lp-headline, .hw2-word, .legal-title, .wwd-soft-line, .st-line, .hero-title *, h1 *, h2 *, h3 *, h4 * { font-family: var(--font-site) !important; }
 h1, h2, h3, h4, .hero-title, .title, .wwd-word, .fold-name, .fold-lead, .fold-items h3, .contact-headline, .fc-title,
-.sys-title, .lp-headline, .hw2-word, .legal-title, .wwd-soft-line, .st-line, .fr-name { line-height: 1.15 !important; }
+.sys-title, .lp-headline, .hw2-word, .legal-title, .wwd-soft-line, .st-line { line-height: 1.15 !important; }
 
 /* -- Hero copy (12/21): title pinned top-left, the line below it with room to breathe, both white. -- */
 .hero { justify-content: flex-start !important; align-items: flex-start !important; padding-top: 84px !important; padding-left: clamp(10px, 1vw, 14px) !important; }
@@ -3426,7 +3357,7 @@ body, body * { font-style: normal !important; }
    font-size-adjust 0.466 draws it at 90% without touching every size rule. Headlines opt out. */
 body { font-size-adjust: ex-height 0.466; }
 h1, h2, h3, h4, .hero-title, .title, .wwd-word, .fold-name, .fold-lead, .fold-items h3, .contact-headline, .fc-title,
-.sys-title, .lp-headline, .hw2-word, .legal-title, .wwd-soft-line, .st-line, .fr-name,
+.sys-title, .lp-headline, .hw2-word, .legal-title, .wwd-soft-line, .st-line,
 h1 *, h2 *, h3 *, h4 *, .hero-title * { font-size-adjust: none !important; }
 
 /* 12/21: hero pitch line at regular weight (Kolby) */
@@ -3486,14 +3417,9 @@ h1 *, h2 *, h3 *, h4 *, .hero-title * { font-size-adjust: none !important; }
 .fold .fold-name { font-size: clamp(2.4rem, 5.6vw, 5.2rem) !important; }
 .fold:not(.is-open) .fold-name { font-size: clamp(1.8rem, 3.6vw, 3.3rem) !important; }
 
-/* 12/21: PHONES ONLY (Kolby). Taller hero so the tree has room, tree pushed right and leaned slightly so it
-   sits beside "FIRE." / "your marketing agency." instead of behind them. Desktop and tablet untouched. */
+/* 12/21: PHONES ONLY (Kolby). Taller hero. */
 @media (max-width: 600px) {
-  /* 12/21 v2: shorter hero; smaller tree from the bottom-right corner, crown filling the space between
-     "FIRE." and "your marketing agency." (top right, middle, mid right) */
   .hero { min-height: 440px !important; padding-bottom: 24px !important; }
-  /* v3: lifted 70px so the crown nearly meets the top edge and the pale base clears the text */
-  .hero-tree { width: 72% !important; right: -11% !important; height: 100% !important; bottom: 70px !important; }
 }
 
 /* 12/21 casing pass (Kolby): headlines, buttons, folder names + folder subtitles stay in caps; reading text goes to
@@ -3501,9 +3427,7 @@ h1 *, h2 *, h3 *, h4 *, .hero-title * { font-size-adjust: none !important; }
 .wwd-desc,
 .hww-intro,
 .fold-lead, .fold-items p,
-.st-line, .st-line span,
-#founders .why-body,
-.fr-name { text-transform: none !important; letter-spacing: 0 !important; }
+.st-line, .st-line span { text-transform: none !important; letter-spacing: 0 !important; }
 /* 12/21: wider step text now that it reads in sentence case and Convert runs longer (Kolby: too squished) */
 .wwd-desc { max-width: 44ch !important; }
 /* 12/21 (Kolby): phones keep the side-by-side checkerboard (box | art, art | box) instead of stacking.
@@ -3562,5 +3486,134 @@ h1 *, h2 *, h3 *, h4 *, .hero-title * { font-size-adjust: none !important; }
 /* 12/21: "your marketing agency." a bit bigger on desktop and phones (Kolby) */
 .hero .hero-rest { font-size: clamp(2.6rem, 5vw, 4.5rem) !important; }
 
-/* 12/21: founders heading "Meet Our Team." in title case, not all caps (Kolby) */
-#founders .founders-title { text-transform: none !important; }
+/* 12/22: nav button reads "Talk With Us." with a waving hand (Kolby). The hand waves once on hover. */
+.nav-cta.nav-talk { display: inline-flex; align-items: center; gap: 8px; padding-inline: 16px; }
+.nav-talk .ab-text { transform: none !important; text-transform: none !important; letter-spacing: 0.02em; }
+.nav-hand { position: relative; z-index: 2; width: 18px; height: 18px; flex: none; fill: currentColor; transform-origin: 70% 80%; }
+@keyframes nav-wave { 0%, 100% { transform: rotate(0); } 25%, 75% { transform: rotate(16deg); } 50% { transform: rotate(-10deg); } }
+@media (hover: hover) and (pointer: fine) and (prefers-reduced-motion: no-preference) {
+  .nav-talk:hover .nav-hand { animation: nav-wave 0.7s ease-in-out; }
+}
+@media (max-width: 480px) {
+  .nav-cta.nav-talk { padding-inline: 11px; gap: 5px; letter-spacing: 0; font-size: 0.68rem; }
+  .nav-talk .ab-text { letter-spacing: 0; }
+  .nav-hand { width: 16px; height: 16px; }
+  .nav .nav-right { gap: 6px; }
+  .nav { padding: 0 10px 0 14px; }
+}
+@media (max-width: 430px) { .nav .nav-logo { height: 40px; object-fit: contain; } }
+@media (max-width: 385px) { .nav .nav-logo { height: 32px; } }
+@media (max-width: 365px) { .nav .nav-logo { height: 28px; } }
+
+/* 12/22: ABOUT US replaces the "Meet Our Team" headshot row (Kolby). Title left, copy right; stacks on phones. */
+.about-inner { display: grid; grid-template-columns: minmax(0, 4fr) minmax(0, 7fr); gap: clamp(24px, 5vw, 80px); align-items: start; }
+#about .about-title, #about .about-p { text-transform: none !important; letter-spacing: 0 !important; }
+.about-copy { display: grid; gap: 1.2em; max-width: 42em; }
+.about-p { margin: 0; font-size: clamp(1.1rem, 1.5vw, 1.4rem); line-height: 1.6; color: var(--ink); }
+.about-more a { display: inline-flex; align-items: center; min-height: 44px; font-weight: 600; text-decoration: underline; text-underline-offset: 4px; }
+@media (max-width: 860px) { .about-inner { grid-template-columns: minmax(0, 1fr); } }
+
+/* ============================================================
+   WHITE + BLACK (12/22, Kolby). Every background is white, all text is black; only the pictures keep colour.
+   This block sets every colour on the site. To add accents later, change the tokens here:
+     --c-main    nav, pitch, What we do, chat        --c-second  How we work, about us, contact, page
+     --c-block1  Strategize, system teaser, FAQ      --c-block2  Advertise
+     --c-block3  Convert, footer                     --c-text / --c-button / --c-button-text / --c-accent
+   ============================================================ */
+:root {
+  --c-main: #FFFFFF; --c-second: #FFFFFF; --c-block1: #FFFFFF; --c-block2: #FFFFFF; --c-block3: #FFFFFF;
+  --c-text: #000000; --c-button: #000000; --c-button-text: #FFFFFF; --c-accent: #000000;
+  --c-line: rgba(0, 0, 0, 0.25);
+  --c-bloom: #F2D57E; /* the bloom logo, butter (Kolby 12/22) */
+
+  --sage: var(--c-second); --paper: var(--c-main); --cambridge: var(--c-block1); --moss: var(--c-block2); --pewter: var(--c-block2);
+  --page: var(--c-second); --page-bg: var(--c-second); --offwhite: var(--c-second); --deep-bg: var(--c-main); --alt-bg: var(--c-main);
+  --nav-bg: var(--c-main); --white-surface: var(--c-main); --logo-fill: var(--c-block1); --footer-bg: var(--c-block3);
+  --plum: var(--c-text); --ink: var(--c-text); --text: var(--c-text); --text-2: var(--c-text); --tan-ink: var(--c-text);
+  --logo-navy: var(--c-text); --logo-blue: var(--c-text); --accent: var(--c-text); --green-ink: var(--c-text);
+  --hero-cream: var(--c-button-text); --logo-sun: var(--c-accent);
+  --green: var(--c-button); --green-hover: var(--c-button-text); --btn-ink: var(--c-button-text);
+  --border: var(--c-line); --rule: var(--c-line); --card-border: var(--c-line);
+}
+:root body { color: var(--c-text); }
+:root .nav, :root .nav-menu, :root .pitch, :root .wwd, :root .swc, :root .fc { background-color: var(--c-main) !important; }
+:root .hww, :root #about, :root .contact-section { background-color: var(--c-second) !important; }
+:root .wwd-tone-blue, :root .st, :root section#faq.section-offwhite { background-color: var(--c-block1) !important; color: var(--c-text); }
+:root .wwd-tone-green, :root .sm { background-color: var(--c-block2) !important; color: var(--c-text); }
+:root .wwd-tone-plum, :root .tm, :root .footer { background-color: var(--c-block3) !important; color: var(--c-text); }
+:root .fold { --f-ink: var(--c-text); }
+:root .fold, :root .fold-tab { border-top: 1px solid var(--c-line); }
+
+/* buttons: solid, and they flip to white with black lettering on hover */
+:root .contact-book-btn.btn-tan, :root .lf-submit, :root .fc-send, :root .fc-book, :root .nav-cta.anim-btn { --ab-ink: var(--c-button) !important; }
+@media (hover: hover) and (pointer: fine) { :root :is(.contact-book-btn.btn-tan, .lf-submit, .fc-send, .fc-book, .nav-cta.anim-btn):not(:disabled):hover { color: var(--c-button) !important; } }
+:root :is(.contact-book-btn.btn-tan, .lf-submit, .fc-send, .fc-book, .nav-cta.anim-btn):focus-visible { color: var(--c-button) !important; }
+@media (hover: none) { :root :is(.contact-book-btn.btn-tan, .lf-submit, .fc-send, .fc-book, .nav-cta.anim-btn):active { color: var(--c-button) !important; } }
+
+/* What we do: labels and service buttons */
+:root .wwd-box .wwd-num { color: inherit !important; opacity: 1; }
+:root .wwd-box .wwd-desc { opacity: 1; }
+:root .wwd-box .wwd-svcs a { color: inherit !important; }
+@media (hover: hover) {
+  :root .wwd-box .wwd-svcs a:hover { background: var(--c-button) !important; border-color: var(--c-button) !important; color: var(--c-button-text) !important; }
+}
+
+/* hero: black on the painting, no shadow */
+:root .hero h1.hero-title { color: var(--c-text) !important; text-shadow: none !important; }
+:root .hero .hero-fire { color: var(--c-accent) !important; }
+:root .pitch-pitch a.pitch-link:hover { color: var(--c-accent); }
+
+/* form small print, footer */
+:root .contact-section .lf-opt, :root .contact-section .lf-consent, :root .contact-section .lf-consent * { color: inherit !important; }
+:root .footer { border-top: 1px solid var(--c-line); }
+:root .footer * { color: inherit !important; border-color: var(--c-line) !important; }
+
+/* ============================================================
+   WHAT WE DO, silhouettes (12/22, Kolby): big loose art on the white page, headline and copy over it.
+   ============================================================ */
+.wdo { overflow: hidden; padding: clamp(8px, 2vw, 32px) 0 clamp(40px, 6vw, 96px); }
+.wdo-row { position: relative; isolation: isolate; display: flex; align-items: center; min-height: clamp(560px, 54vw, 900px); padding: 0 clamp(18px, 4vw, 56px); }
+.wdo-row + .wdo-row { margin-top: clamp(-40px, -2vw, 0px); }
+.wdo-art { position: absolute; z-index: -1; top: 50%; width: clamp(760px, 74vw, 1300px); max-width: none; height: auto; transform: translateY(-50%); pointer-events: none; }
+.wdo-1 { background: transparent; }
+.wdo-1 .wdo-art { right: -4vw; }
+.wdo-2 .wdo-art { left: -3vw; }
+.wdo-3 .wdo-art { right: -3vw; }
+.wdo-copy { display: flex; flex-direction: column; align-items: flex-start; gap: clamp(14px, 1.6vw, 24px); width: min(100%, 60rem); color: var(--c-text); }
+.wdo-2 .wdo-copy { margin-left: 42%; width: 58%; }
+.wdo-num { font-weight: 600; font-size: 0.9rem; letter-spacing: 0.18em; }
+.wdo-word { margin: 0 0 0 -0.05em; font-family: var(--font-site) !important; font-weight: 400; font-size: clamp(3.2rem, 8.6vw, 9rem); line-height: 0.95 !important; letter-spacing: -0.02em; color: var(--c-text); font-size-adjust: none !important; }
+.wdo-desc { margin: 0; max-width: 46ch; font-size: clamp(1.1rem, 1.35vw, 1.35rem); line-height: 1.55; font-weight: 500; text-transform: none !important; }
+.wdo .wwd-svcs a { background: var(--c-main) !important; color: var(--c-text) !important; }
+@media (hover: hover) { .wdo .wwd-svcs a:hover { background: var(--c-button) !important; border-color: var(--c-button) !important; color: var(--c-button-text) !important; } }
+@media (max-width: 760px) {
+  .wdo-row { min-height: 0; padding-block: 64px; }
+  .wdo-row + .wdo-row { margin-top: 0; }
+  .wdo-art { width: 128vw; }
+  .wdo-1 .wdo-art { right: -34vw; } .wdo-2 .wdo-art { left: -8vw; } .wdo-3 .wdo-art { right: -20vw; }
+  .wdo-2 .wdo-art { opacity: 0.55; } .wdo-3 .wdo-art { opacity: 0.45; } /* small text sits right on the art here */
+  .wdo-2 .wdo-copy { margin-left: 0; width: 100%; }
+  .wdo-word { font-size: clamp(2.6rem, 14.5vw, 5rem); }
+  .wdo-desc { font-size: 1.1rem; max-width: 30ch; }
+  .wdo .wwd-svcs { gap: 8px !important; margin-top: 6px !important; }
+  .wdo .wwd-svcs a { font-size: 0.82rem !important; padding: 11px 14px !important; border-width: 1.5px !important; }
+}
+
+/* ============================================================
+   HERO, no frame (12/22, Kolby): the meadow is painted onto the white page and runs on into the pitch section.
+   ============================================================ */
+/* The hero's height follows the art's width, so the paragraph always starts where the grass runs out. */
+.hero { overflow: visible !important; z-index: 0; height: auto !important; max-height: none !important; min-height: max(636px, 44vw) !important; }
+.hero-art { position: absolute; z-index: -1; right: 0; top: 74px; width: 100%; max-width: none; height: auto; pointer-events: none; user-select: none; }
+.pitch { padding-top: clamp(64px, 8.5vw, 170px); }
+.pitch-inner { position: relative; z-index: 1; } /* words above the art, section background below it */
+#root:has(.hero-art) { overflow-x: clip; }
+@media (max-width: 1000px) {
+  .hero { min-height: 68vw !important; }
+  .hero-art { width: 130vw; right: -12vw; }
+}
+@media (max-width: 760px) {
+  .hero { min-height: max(440px, 105vw) !important; }
+  .hero-art { width: 205vw; right: -36vw; top: 70px; }
+  .pitch { padding-top: 76px; }
+}

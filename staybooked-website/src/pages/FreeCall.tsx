@@ -303,7 +303,7 @@ export default function FreeCall() {
 
       {/* 9. Minimal footer — logo, domain, phone, privacy. No other nav. */}
       <footer className="footer lp-footer">
-        <Logo className="footer-logo" tone="light" />
+        <Logo className="footer-logo" />
         <span className="footer-domain">staybookedmarketing.com</span>
         <a className="footer-phone" href="tel:+18134805818">(813) 480-5818</a>
         <div className="footer-legal">

@@ -4,7 +4,7 @@ import Logo from '@/components/ui/Logo'
 export default function Footer() {
   return (
     <footer className="footer">
-      <Logo className="footer-logo" tone="light" />
+      <Logo className="footer-logo" />
       <a className="footer-phone" href="tel:+18134805818">(813) 480-5818</a>
       <div className="footer-legal">
         <span className="footer-phone">© {new Date().getFullYear()} Stay Booked Marketing LLC</span>
