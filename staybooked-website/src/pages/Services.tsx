@@ -6,6 +6,7 @@ import ServicesMenu from '@/components/sections/ServicesMenu'
 import WorkFolders from '@/components/sections/WorkFolders'
 import SystemTeaser from '@/components/sections/SystemTeaser'
 import Footer from '@/components/sections/Footer'
+import { GuideLinks } from '@/components/Guides'
 
 /** /services: every service in detail, then how the lead system runs. */
 export default function Services() {
@@ -37,6 +38,7 @@ export default function Services() {
         </Reveal>
       </header>
       <ServicesMenu page />
+      <GuideLinks />
       <WorkFolders onServices />
       <SystemTeaser />
       <Footer />

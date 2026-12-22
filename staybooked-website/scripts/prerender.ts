@@ -17,6 +17,9 @@
  */
 
 import { readFileSync, writeFileSync, mkdirSync } from 'node:fs'
+import { createElement } from 'react'
+import { renderToStaticMarkup } from 'react-dom/server'
+import { GUIDES, GuideArticle, GuideLinks } from '../src/components/Guides'
 import { join, dirname } from 'node:path'
 import { NICHES } from '../src/lib/niches'
 import { SPEED_EVIDENCE } from '../src/lib/evidence'
@@ -180,6 +183,12 @@ const homeContent = [
 /* ---------- routes ---------- */
 
 const routes: Route[] = [
+  ...GUIDES.map(guide => ({
+    path: guide.path,
+    title: guide.title + ' | StayBooked Marketing',
+    description: guide.description,
+    content: renderToStaticMarkup(createElement(GuideArticle, { guide })),
+  })),
   {
     path: '/',
     title: 'Modern advertising, built to scale your business | StayBooked Marketing',
@@ -197,6 +206,7 @@ const routes: Route[] = [
       h1('Everything we do, in one place.') +
         body('Most of what we build is one system with two halves. The front end finds people who want what you sell and gets them to raise their hand. The back end answers them in minutes, follows up until they decide, and puts them on your calendar. Hire us for one half or both.') +
         servicesHtml('h2') +
+        renderToStaticMarkup(createElement(GuideLinks)) +
         `<h2 id="how">How we work</h2>` +
         FOLDERS.map(
           (f) =>
