@@ -13,6 +13,14 @@ import convert from '@/assets/wwd/convert.webp'
 // 12/21: Strategize keeps the lens rings; Advertise = beam over a crowd (new); Convert = the old Qualify funnel on plum
 const ART = [find, advertise, convert]
 const TONE = ['wwd-tone-blue', 'wwd-tone-green', 'wwd-tone-plum']
+// 12/21: short button labels for phones, so each box stays square at half the screen width
+const SHORT_LABEL: Record<string, string> = {
+  ads: 'Paid ads', seo: 'SEO + AI search', content: 'Content', influencers: 'Influencers',
+  'lead-systems': 'Lead systems', 'voice-agents': 'AI voice agents', crm: 'CRM + SMS',
+  '/book': 'Strategy call',
+}
+const Label = ({ full, short }: { full: string; short?: string }) =>
+  short ? (<><span className="wwd-long">{full}</span><span className="wwd-short">{short}</span></>) : <>{full}</>
 
 export default function WhatWeDo() {
   return (
@@ -37,12 +45,12 @@ export default function WhatWeDo() {
               <ul className="wwd-svcs">
                 {services.map((id) => (
                   <li key={id}>
-                    <Link to={`/services#${id}`}>{serviceById(id).name}</Link>
+                    <Link to={`/services#${id}`}><Label full={serviceById(id).name} short={SHORT_LABEL[id]} /></Link>
                   </li>
                 ))}
                 {cta && (
                   <li>
-                    <Link to={cta.to}>{cta.label}</Link>
+                    <Link to={cta.to}><Label full={cta.label} short={SHORT_LABEL[cta.to]} /></Link>
                   </li>
                 )}
               </ul>

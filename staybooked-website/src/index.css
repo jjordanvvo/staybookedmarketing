@@ -3525,3 +3525,22 @@ h1 *, h2 *, h3 *, h4 *, .hero-title * { font-size-adjust: none !important; }
 .wwd-short { display: none; }
 @media (max-width: 760px) { .wwd-long { display: none; } .wwd-short { display: inline; } }
 .wwd-long, .wwd-short { text-transform: none !important; letter-spacing: 0 !important; font: inherit; }
+
+/* 12/21 (Kolby): phones keep every What we do box SQUARE. Short lines + short button labels + tight buttons. */
+@media (max-width: 760px) {
+  .wwd-box, .wwd-art { aspect-ratio: 1 / 1 !important; min-height: 0 !important; }
+  .wwd-box { padding: 12px 12px !important; gap: 6px !important; justify-content: center; overflow: hidden; }
+  .wwd-num { font-size: 0.6rem !important; }
+  .wwd-word { font-size: clamp(1.15rem, 5.6vw, 1.7rem) !important; }
+  .wwd-desc { font-size: 0.76rem !important; line-height: 1.38 !important; }
+  .wwd-svcs { gap: 4px !important; margin-top: 2px !important; }
+  .wwd-svcs a { font-size: 0.56rem !important; padding: 4px 7px !important; line-height: 1.2 !important; border-width: 1px !important; }
+}
+.wwd-svcs .wwd-long, .wwd-svcs .wwd-short { text-transform: uppercase !important; letter-spacing: 0.02em !important; }
+@media (max-width: 380px) {
+  .wwd-box { padding: 9px 10px !important; gap: 4px !important; }
+  .wwd-word { font-size: 1.1rem !important; }
+  .wwd-desc { font-size: 0.72rem !important; line-height: 1.32 !important; }
+  .wwd-svcs { gap: 3px !important; }
+  .wwd-svcs a { font-size: 0.52rem !important; padding: 3px 6px !important; }
+}
