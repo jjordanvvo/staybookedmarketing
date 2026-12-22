@@ -3558,3 +3558,6 @@ h1 *, h2 *, h3 *, h4 *, .hero-title * { font-size-adjust: none !important; }
   transition: color 0.2s ease;
 }
 .pitch-pitch a.pitch-link:hover { color: #E8742A; }
+
+/* 12/21: "your marketing agency." a bit bigger on desktop and phones (Kolby) */
+.hero .hero-rest { font-size: clamp(2.6rem, 5vw, 4.5rem) !important; }
