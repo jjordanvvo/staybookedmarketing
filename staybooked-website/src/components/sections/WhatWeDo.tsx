@@ -2,15 +2,16 @@ import { Link } from 'react-router-dom'
 import { STEPS } from './HowWeWork'
 import { serviceById } from '@/lib/services'
 import find from '@/assets/wwd/find.webp'
-import qualify from '@/assets/wwd/qualify.webp'
-import book from '@/assets/wwd/book.webp'
+import advertise from '@/assets/wwd/advertise.webp'
+import convert from '@/assets/wwd/convert.webp'
 
 /**
  * WHAT WE DO (home, 12/21). Same words as before, no scroll effects: each step sits in its own coloured box,
  * paired with an abstract artwork, in an edge-to-edge checkerboard (box | art, art | box, box | art).
  * Art is a code-drawn placeholder (creative/sbm-site-art) until the ChatGPT/Firefly finals land.
  */
-const ART = [find, qualify, book]
+// 12/21: Strategize keeps the lens rings; Advertise = beam over a crowd (new); Convert = the old Qualify funnel on plum
+const ART = [find, advertise, convert]
 const TONE = ['wwd-tone-blue', 'wwd-tone-green', 'wwd-tone-plum']
 
 export default function WhatWeDo() {
