@@ -15,7 +15,7 @@ export default function Team() {
   useEffect(() => {
     document.title = 'Meet the Team | Stay Booked Marketing'
     return () => {
-      document.title = 'Stay Booked Marketing | Lead Generation for Local Businesses'
+      document.title = 'Modern advertising, built to scale your business | StayBooked Marketing'
     }
   }, [])
 

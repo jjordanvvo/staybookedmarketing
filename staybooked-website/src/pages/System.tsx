@@ -24,7 +24,7 @@ export default function System() {
   useEffect(() => {
     document.title = 'How Our Lead System Works | Stay Booked Marketing'
     return () => {
-      document.title = 'Stay Booked Marketing | Lead Generation for Local Businesses'
+      document.title = 'Modern advertising, built to scale your business | StayBooked Marketing'
     }
   }, [])
 

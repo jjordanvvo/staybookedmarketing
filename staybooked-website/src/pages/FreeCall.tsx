@@ -118,7 +118,7 @@ export default function FreeCall() {
   useEffect(() => {
     document.title = 'Book a Free Call | Stay Booked Marketing'
     return () => {
-      document.title = 'Stay Booked Marketing | Lead Generation for Local Businesses'
+      document.title = 'Modern advertising, built to scale your business | StayBooked Marketing'
     }
   }, [])
 

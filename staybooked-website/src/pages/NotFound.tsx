@@ -14,7 +14,7 @@ export default function NotFound() {
     document.head.appendChild(robots)
     return () => {
       robots.remove()
-      document.title = 'Stay Booked Marketing | Lead Generation for Local Businesses'
+      document.title = 'Modern advertising, built to scale your business | StayBooked Marketing'
     }
   }, [])
 

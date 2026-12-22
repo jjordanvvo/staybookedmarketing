@@ -34,7 +34,7 @@ export default function LegalPage({ docTitle, title, effectiveDate, intro, secti
   useEffect(() => {
     document.title = docTitle
     return () => {
-      document.title = 'Stay Booked Marketing | Lead Generation for Local Businesses'
+      document.title = 'Modern advertising, built to scale your business | StayBooked Marketing'
     }
   }, [docTitle])
 

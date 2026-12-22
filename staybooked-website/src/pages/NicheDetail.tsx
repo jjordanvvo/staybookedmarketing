@@ -22,7 +22,7 @@ export default function NicheDetail() {
     const meta = document.querySelector('meta[name="description"]')
     if (niche?.seo?.description && meta) meta.setAttribute('content', niche.seo.description)
     return () => {
-      document.title = 'Stay Booked Marketing | Lead Generation for Local Businesses'
+      document.title = 'Modern advertising, built to scale your business | StayBooked Marketing'
     }
   }, [niche])
 

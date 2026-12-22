@@ -94,7 +94,7 @@ export default function Healthcare() {
     })
     document.head.appendChild(ld)
     return () => {
-      document.title = 'Stay Booked Marketing | Lead Generation for Local Businesses'
+      document.title = 'Modern advertising, built to scale your business | StayBooked Marketing'
       document.getElementById('hc-faq-schema')?.remove()
     }
   }, [])

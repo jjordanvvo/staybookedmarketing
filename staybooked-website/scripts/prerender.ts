@@ -182,9 +182,9 @@ const homeContent = [
 const routes: Route[] = [
   {
     path: '/',
-    title: 'Stay Booked Marketing | Lead Generation for Local Businesses',
+    title: 'Modern advertising, built to scale your business | StayBooked Marketing',
     description:
-      'Stay Booked Marketing builds lead generation systems, multi-platform advertising, and custom software for local businesses that want more customers.',
+      "Online advertising isn't what it was in 2010. We learn your business, run your ads on Meta, Google, YouTube, TikTok and AI search, and follow up with every lead until they become customers.",
     content: homeContent,
     schema: jsonLd(faqSchema(FAQS)),
   },
