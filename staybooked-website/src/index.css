@@ -3544,3 +3544,17 @@ h1 *, h2 *, h3 *, h4 *, .hero-title * { font-size-adjust: none !important; }
   .wwd-svcs { gap: 3px !important; }
   .wwd-svcs a { font-size: 0.52rem !important; padding: 3px 6px !important; }
 }
+
+/* 12/21: "young entrepreneurs" in the pitch links down to the founders (Kolby) */
+.pitch-pitch a.pitch-link {
+  color: inherit;
+  text-decoration: underline;
+  text-decoration-thickness: 1px;
+  text-underline-offset: 0.22em;
+  text-decoration-color: currentColor;
+  text-transform: none !important;
+  font: inherit;
+  letter-spacing: inherit;
+  transition: color 0.2s ease;
+}
+.pitch-pitch a.pitch-link:hover { color: #E8742A; }
