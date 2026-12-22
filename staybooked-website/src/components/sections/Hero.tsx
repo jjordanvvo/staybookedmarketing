@@ -38,7 +38,7 @@ export default function Hero({ revealed = true, intro = false }: HeroProps) {
       <div className="hero-inner">
         <div className="hero-copy">
           <motion.h1 className="hero-title" {...enter(0.08)}>
-            <span className="hero-fire">Fire.</span>{" "}
+            <span className="hero-fire">Fire</span>{" "}
             <span className="hero-rest">your<br />marketing<br />agency.</span>
           </motion.h1>
           {/* 12/21: the pitch paragraph moved to the Intro section below the hero (Kolby) */}
