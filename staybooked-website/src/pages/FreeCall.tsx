@@ -4,7 +4,7 @@ import { motion, useReducedMotion, useScroll, useTransform } from 'framer-motion
 import { Reveal, RevealItem, EASE } from '@/components/ui/Reveal'
 import Navbar from '@/components/sections/Navbar'
 import logoTile from '@/assets/logo.webp'
-import Logo from '@/components/ui/Logo'
+import Bloom from '@/components/ui/Bloom'
 import { SPEED_EVIDENCE } from '@/lib/evidence'
 
 export const STEPS = [
@@ -303,7 +303,7 @@ export default function FreeCall() {
 
       {/* 9. Minimal footer — logo, domain, phone, privacy. No other nav. */}
       <footer className="footer lp-footer">
-        <Logo className="footer-logo" />
+        <Bloom className="footer-logo" />
         <span className="footer-domain">staybookedmarketing.com</span>
         <a className="footer-phone" href="tel:+18134805818">(813) 480-5818</a>
         <div className="footer-legal">

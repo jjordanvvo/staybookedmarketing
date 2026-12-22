@@ -3617,3 +3617,41 @@ h1 *, h2 *, h3 *, h4 *, .hero-title * { font-size-adjust: none !important; }
   .hero-art { width: 205vw; right: -36vw; top: 70px; }
   .pitch { padding-top: 76px; }
 }
+
+/* ============================================================
+   COURT BLUE + CLAY (12/22, Kolby's pick). Overrides the white + black values above; same colors as his palette sheet
+   (creative/palette-tester). Main #2A5A85, second #F5F1E6, blocks #D98A63 / #9CC3DC / #17344D, text #122A3F,
+   buttons + accent #F2D57E. Each surface carries its own text and button colors so everything stays readable.
+   ============================================================ */
+html:root{--page:#F5F1E6;--page-bg:#F5F1E6;--sage:#F5F1E6;--paper:#2A5A85;--cambridge:#D98A63;--moss:#9CC3DC;--pewter:#9CC3DC;--footer-bg:#17344D;--nav-bg:#2A5A85;--white-surface:#2A5A85;background:#F5F1E6!important;--c-button:#F2D57E;--c-button-text:#122A3F;--c-text:#122A3F;--c-line:#122A3F40;--c-accent:#122A3F;--hero-cream:#F5F1E6;--deep-bg:#F5F1E6;--alt-bg:#F5F1E6;--offwhite:#F5F1E6;--logo-fill:#D98A63;--ink:#122A3F;--text:#122A3F;--text-2:#122A3F;--plum:#122A3F;--logo-navy:#122A3F;--logo-blue:#122A3F;--accent:#122A3F;--tan-ink:#122A3F;--green-ink:#122A3F;--logo-sun:#122A3F;--green:#F2D57E;--green-hover:#122A3F;--btn-ink:#122A3F;--ab-ink:#F2D57E;--border:#122A3F40;--rule:#122A3F40;--card-border:#122A3F40;}
+html:root body{background-color:#F5F1E6!important;color:#122A3F}
+html:root .nav,html:root .nav-menu,html:root .pitch,html:root .wwd,html:root .swc,html:root .fc{background-color:#2A5A85!important;color:#F5F1E6;--c-button:#F2D57E;--c-button-text:#122A3F;--c-text:#F5F1E6;--c-line:#F5F1E640;--c-accent:#F2D57E;--hero-cream:#122A3F;--deep-bg:#2A5A85;--alt-bg:#2A5A85;--offwhite:#2A5A85;--logo-fill:#2A5A85;--ink:#F5F1E6;--text:#F5F1E6;--text-2:#F5F1E6;--plum:#F5F1E6;--logo-navy:#F5F1E6;--logo-blue:#F5F1E6;--accent:#F5F1E6;--tan-ink:#F5F1E6;--green-ink:#F5F1E6;--logo-sun:#F2D57E;--green:#F2D57E;--green-hover:#122A3F;--btn-ink:#122A3F;--ab-ink:#F2D57E;--border:#F5F1E640;--rule:#F5F1E640;--card-border:#F5F1E640;}
+html:root .hww,html:root #about,html:root .contact-section{background-color:#F5F1E6!important;color:#122A3F;--c-button:#F2D57E;--c-button-text:#122A3F;--c-text:#122A3F;--c-line:#122A3F40;--c-accent:#122A3F;--hero-cream:#F5F1E6;--deep-bg:#F5F1E6;--alt-bg:#F5F1E6;--offwhite:#F5F1E6;--logo-fill:#D98A63;--ink:#122A3F;--text:#122A3F;--text-2:#122A3F;--plum:#122A3F;--logo-navy:#122A3F;--logo-blue:#122A3F;--accent:#122A3F;--tan-ink:#122A3F;--green-ink:#122A3F;--logo-sun:#122A3F;--green:#F2D57E;--green-hover:#122A3F;--btn-ink:#122A3F;--ab-ink:#F2D57E;--border:#122A3F40;--rule:#122A3F40;--card-border:#122A3F40;}
+html:root .wdo-1,html:root .st,html:root section#faq.section-offwhite{background-color:#D98A63!important;color:#122A3F;--c-button:#F2D57E;--c-button-text:#122A3F;--c-text:#122A3F;--c-line:#122A3F40;--c-accent:#122A3F;--hero-cream:#F5F1E6;--deep-bg:#D98A63;--alt-bg:#D98A63;--offwhite:#D98A63;--logo-fill:#D98A63;--ink:#122A3F;--text:#122A3F;--text-2:#122A3F;--plum:#122A3F;--logo-navy:#122A3F;--logo-blue:#122A3F;--accent:#122A3F;--tan-ink:#122A3F;--green-ink:#122A3F;--logo-sun:#122A3F;--green:#F2D57E;--green-hover:#122A3F;--btn-ink:#122A3F;--ab-ink:#F2D57E;--border:#122A3F40;--rule:#122A3F40;--card-border:#122A3F40;}
+html:root .wdo-2,html:root .sm{background-color:#9CC3DC!important;color:#122A3F;--c-button:#F2D57E;--c-button-text:#122A3F;--c-text:#122A3F;--c-line:#122A3F40;--c-accent:#122A3F;--hero-cream:#F5F1E6;--deep-bg:#9CC3DC;--alt-bg:#9CC3DC;--offwhite:#9CC3DC;--logo-fill:#D98A63;--ink:#122A3F;--text:#122A3F;--text-2:#122A3F;--plum:#122A3F;--logo-navy:#122A3F;--logo-blue:#122A3F;--accent:#122A3F;--tan-ink:#122A3F;--green-ink:#122A3F;--logo-sun:#122A3F;--green:#F2D57E;--green-hover:#122A3F;--btn-ink:#122A3F;--ab-ink:#F2D57E;--border:#122A3F40;--rule:#122A3F40;--card-border:#122A3F40;}
+html:root .wdo-3,html:root .tm,html:root .footer{background-color:#17344D!important;color:#F5F1E6;--c-button:#F2D57E;--c-button-text:#122A3F;--c-text:#F5F1E6;--c-line:#F5F1E640;--c-accent:#F2D57E;--hero-cream:#122A3F;--deep-bg:#17344D;--alt-bg:#17344D;--offwhite:#17344D;--logo-fill:#17344D;--ink:#F5F1E6;--text:#F5F1E6;--text-2:#F5F1E6;--plum:#F5F1E6;--logo-navy:#F5F1E6;--logo-blue:#F5F1E6;--accent:#F5F1E6;--tan-ink:#F5F1E6;--green-ink:#F5F1E6;--logo-sun:#F2D57E;--green:#F2D57E;--green-hover:#122A3F;--btn-ink:#122A3F;--ab-ink:#F2D57E;--border:#F5F1E640;--rule:#F5F1E640;--card-border:#F5F1E640;}
+html:root .fold-1{--f-bg:#2A5A85;--f-ink:#F5F1E6;--c-button:#F2D57E;--c-button-text:#122A3F;--c-text:#F5F1E6;--c-line:#F5F1E640;--c-accent:#F2D57E;--hero-cream:#122A3F;--deep-bg:#2A5A85;--alt-bg:#2A5A85;--offwhite:#2A5A85;--logo-fill:#2A5A85;--ink:#F5F1E6;--text:#F5F1E6;--text-2:#F5F1E6;--plum:#F5F1E6;--logo-navy:#F5F1E6;--logo-blue:#F5F1E6;--accent:#F5F1E6;--tan-ink:#F5F1E6;--green-ink:#F5F1E6;--logo-sun:#F2D57E;--green:#F2D57E;--green-hover:#122A3F;--btn-ink:#122A3F;--ab-ink:#F2D57E;--border:#F5F1E640;--rule:#F5F1E640;--card-border:#F5F1E640;}
+html:root .fold-2{--f-bg:#D98A63;--f-ink:#122A3F;--c-button:#F2D57E;--c-button-text:#122A3F;--c-text:#122A3F;--c-line:#122A3F40;--c-accent:#122A3F;--hero-cream:#F5F1E6;--deep-bg:#D98A63;--alt-bg:#D98A63;--offwhite:#D98A63;--logo-fill:#D98A63;--ink:#122A3F;--text:#122A3F;--text-2:#122A3F;--plum:#122A3F;--logo-navy:#122A3F;--logo-blue:#122A3F;--accent:#122A3F;--tan-ink:#122A3F;--green-ink:#122A3F;--logo-sun:#122A3F;--green:#F2D57E;--green-hover:#122A3F;--btn-ink:#122A3F;--ab-ink:#F2D57E;--border:#122A3F40;--rule:#122A3F40;--card-border:#122A3F40;}
+html:root .fold-3{--f-bg:#9CC3DC;--f-ink:#122A3F;--c-button:#F2D57E;--c-button-text:#122A3F;--c-text:#122A3F;--c-line:#122A3F40;--c-accent:#122A3F;--hero-cream:#F5F1E6;--deep-bg:#9CC3DC;--alt-bg:#9CC3DC;--offwhite:#9CC3DC;--logo-fill:#D98A63;--ink:#122A3F;--text:#122A3F;--text-2:#122A3F;--plum:#122A3F;--logo-navy:#122A3F;--logo-blue:#122A3F;--accent:#122A3F;--tan-ink:#122A3F;--green-ink:#122A3F;--logo-sun:#122A3F;--green:#F2D57E;--green-hover:#122A3F;--btn-ink:#122A3F;--ab-ink:#F2D57E;--border:#122A3F40;--rule:#122A3F40;--card-border:#122A3F40;}
+html:root .fold,html:root .fold-tab{border-top:1px solid #122A3F33}
+html:root .wdo-copy .wdo-num{color:inherit!important;opacity:1!important}
+html:root .wdo-copy .wdo-desc{opacity:1!important}
+html:root .wwd-svcs a{color:inherit!important}
+@media (hover:hover){html:root .wwd-svcs li a:hover{background:currentColor!important}}
+html:root .wdo-1 .wwd-svcs a{background:#D98A63!important}
+html:root .wdo-1 .wwd-svcs li a:hover{background:#122A3F!important;border-color:#122A3F!important;color:#D98A63!important}
+html:root .wdo-2 .wwd-svcs a{background:#9CC3DC!important}
+html:root .wdo-2 .wwd-svcs li a:hover{background:#122A3F!important;border-color:#122A3F!important;color:#9CC3DC!important}
+html:root .wdo-3 .wwd-svcs a{background:#17344D!important}
+html:root .wdo-3 .wwd-svcs li a:hover{background:#F5F1E6!important;border-color:#F5F1E6!important;color:#17344D!important}
+html:root .hero .hero-fire{color:#F2D57E!important}
+html:root .hero h1.hero-title{color:#F5F1E6!important;}
+html:root .pitch a.pitch-link:hover{color:#F2D57E}
+html:root .nav{--c-bloom:#F2D57E}
+html:root .footer *{color:#F5F1E6!important;border-color:#F5F1E640!important}
+html:root .hero{background:#2A5A85!important}
+html:root .contact-section .lf-opt,html:root .contact-section .lf-consent,html:root .contact-section .lf-consent *{color:inherit!important;opacity:1}
+/* small parts that sat on fixed light or dark values */
+html:root .nav .search-input { background: transparent; border-color: #F5F1E6; color: #F5F1E6; }
+html:root .swc .fc-input::placeholder, html:root .fc .fc-input::placeholder { color: #F5F1E6; opacity: 0.85; }
+@media (max-width: 760px) { html:root .hero .hero-rest { text-shadow: 0 0 10px #2A5A85, 0 0 22px #2A5A85, 0 0 36px #2A5A85 !important; } }

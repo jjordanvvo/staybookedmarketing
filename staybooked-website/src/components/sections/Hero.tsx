@@ -1,7 +1,7 @@
 import { motion, useReducedMotion } from 'framer-motion'
 import { EASE } from '@/components/ui/Reveal'
-import art from '@/assets/hero-loose.webp'
-import artSmall from '@/assets/hero-loose-sm.webp'
+import art from '@/assets/hero-dusk.webp'
+import artSmall from '@/assets/hero-dusk-sm.webp'
 
 type HeroProps = {
   /** False while the intro title card is still up. */
@@ -11,9 +11,9 @@ type HeroProps = {
 }
 
 /**
- * Hero — "Fire" top left and "your marketing agency." bottom left, on the white page.
- * 12/22 (Kolby): the meadow has no frame. It is a see-through cutout painted straight onto the page, and it spills
- * into the pitch section below. Drawn by creative/sbm-site-art/make_hero_loose.py.
+ * Hero — "Fire" top left and "your marketing agency." bottom left, on the page color.
+ * 12/22 (Kolby): the meadow has no frame. Its own sky is the page color (#2A5A85) and every side fades into it, and it spills
+ * into the pitch section below. Drawn by creative/sbm-site-art/make_hero_dusk.py (rerun it if the main color changes).
  * 12/22: the tree and its falling petals were removed (Kolby).
  */
 export default function Hero({ revealed = true, intro = false }: HeroProps) {
