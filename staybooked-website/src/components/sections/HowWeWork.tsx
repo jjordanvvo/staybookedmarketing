@@ -7,7 +7,7 @@ import { serviceById } from '@/lib/services'
 
 // 12/21 (Kolby): Find / Qualify / Book became Strategize / Advertise / Convert. Qualifying now lives inside Convert,
 // and Convert covers any next step (call, visit, checkout), not only appointments.
-export const STEPS: { num: string; word: string; desc: string; services: string[]; cta?: { to: string; label: string }; Scene: typeof AdScene }[] = [
+export const STEPS: { num: string; word: string; desc: string; short?: string; services: string[]; cta?: { to: string; label: string }; Scene: typeof AdScene }[] = [
   {
     num: '01',
     word: 'Strategize',
@@ -27,6 +27,8 @@ export const STEPS: { num: string; word: string; desc: string; services: string[
     num: '03',
     word: 'Convert',
     desc: 'A lead is only worth something if it turns into a customer. Every one hears back in minutes, by text or by our AI receptionist, and the ones who are a fit get a clear next step: a booked call, a visit or a checkout. The follow-up keeps going until each lead buys or says no.',
+    // phones only (12/21): the full line is too tall for a half-width box
+    short: 'Every lead hears back in minutes. The right ones get a clear next step, and we follow up until they buy or say no.',
     services: ['lead-systems', 'voice-agents', 'crm'],
     Scene: ChatScene,
   },

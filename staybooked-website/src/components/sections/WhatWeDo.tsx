@@ -19,12 +19,21 @@ export default function WhatWeDo() {
     <section className="wwd" id="services">
       {/* 12/21: the 'What we do' title moved into the section above (Intro.tsx); its subline was dropped (Kolby) */}
       <div className="wwd-grid">
-        {STEPS.map(({ num, word, desc, services, cta }, i) => (
+        {STEPS.map(({ num, word, desc, short, services, cta }, i) => (
           <div key={num} className={`wwd-row${i % 2 ? ' wwd-flip' : ''}`}>
             <div className={`wwd-box ${TONE[i]}`}>
               <span className="wwd-num">{num}</span>
               <h3 className="wwd-word">{word}</h3>
-              <p className="wwd-desc">{desc}</p>
+              <p className="wwd-desc">
+                {short ? (
+                  <>
+                    <span className="wwd-long">{desc}</span>
+                    <span className="wwd-short">{short}</span>
+                  </>
+                ) : (
+                  desc
+                )}
+              </p>
               <ul className="wwd-svcs">
                 {services.map((id) => (
                   <li key={id}>
