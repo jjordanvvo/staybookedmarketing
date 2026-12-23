@@ -37,6 +37,8 @@ html:root:has(.alive) .scroll-progress { background: #D98A63; height: 3px; }
 
 /* ---------- the stage ---------- */
 .alive .lv-cv { position: fixed; left: 0; top: 0; width: 100vw; height: 100vh; z-index: 0; pointer-events: none; }
+/* the opening's own canvas: above the nav, so the logo can lift out of it; removed when the opening is over */
+.alive .lv-intro { position: fixed; left: 0; top: 0; z-index: 150; pointer-events: none; }
 
 /* ---------- sections ---------- */
 .alive .lv-sec {

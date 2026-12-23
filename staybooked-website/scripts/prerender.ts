@@ -133,7 +133,7 @@ const servicesHtml = (level: 'h3' | 'h2') =>
 
 const homeContent = [
   section(
-    h1('Get found. Get booked.') +
+    h1('A new way to scale your business.') +
       `<p class="body"><a href="/book">Book a free strategy call</a> or call <a href="tel:+18134805818">(813) 480-5818</a>.</p>` +
       body('One team for your ads, your follow-up and your calendar.'),
     'hero',

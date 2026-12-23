@@ -26,7 +26,7 @@ const Slot = () => <div className="lv-slot" data-slot="" aria-hidden="true" />
 
 export function HeroScene() {
   const agency = useRef<HTMLSpanElement>(null)
-  // "your marketing agency." is set to exactly the width of FIRE, so the two read as one block
+  // the second line is set to exactly the width of the first, so the two read as one block
   const fitAgency = (w: number) => {
     const el = agency.current
     if (!el) return
@@ -37,13 +37,13 @@ export function HeroScene() {
   return (
     <header className="lv-sec lv-hero" id="hero" data-scene="hero">
       <h1 className="lv-hero-title">
-        <span className="lv-sr">Fire your marketing agency.</span>
-        <Word text="FIRE" fill={0.38} fillM={0.78} cap={40} capM={70} className="lv-fire" onFit={fitAgency} />
-        <span className="lv-agency" ref={agency} aria-hidden="true">your marketing agency.</span>
+        <span className="lv-sr">A new way to scale your business.</span>
+        <Word text="A NEW WAY" fill={0.48} fillM={0.98} cap={40} capM={70} className="lv-fire" onFit={fitAgency} />
+        <span className="lv-agency" ref={agency} aria-hidden="true">to scale your business.</span>
       </h1>
       <Slot />
       <div className="lv-hero-foot">
-        <p className="lv-body lv-body-lg">Modern advertising, built to scale your business.</p>
+        <p className="lv-body lv-body-lg">Modern advertising, run by people who grew up in it.</p>
         <div className="lv-btns">
           <a className="lv-btn" href="/book">Talk with us</a>
           <a className="lv-btn lv-btn-ghost" href="#services">See what we do</a>
@@ -57,23 +57,15 @@ export function WhyScene() {
   return (
     <section className="lv-sec lv-why" id="pitch" data-scene="why">
       <div className="lv-left">
-        <Word text="WHY" className="lv-word-clay" />
+        <Word text="OLD WAY" className="lv-word-clay" />
         <div className="lv-copy lv-copy-wide">
           <h2 className="lv-lead lv-rv">
-            We've made quite the claim, we know. <span>Allow us to explain.</span>
+            Most agencies run your ads and send a report. <span>We stay until the lead is a customer.</span>
           </h2>
-          <div className="lv-cols">
-            <p className="lv-body lv-rv">
-              Most businesses hand their marketing team a check and hope for the best. But online advertising isn't
-              the same as it was in 2010, and most agencies can't keep up with how fast it keeps changing. We don't
-              blame them, but that's exactly why we take a different approach.
-            </p>
-            <p className="lv-body lv-rv">
-              StayBooked was started by a group of <a className="lv-link" href="#about">young entrepreneurs</a> who
-              grew up inside this new world of marketing. Through modern advertising strategies, we turn a massive
-              amount of exposure into real customers, with one goal: to scale your business, no matter the niche.
-            </p>
-          </div>
+          <p className="lv-body lv-body-lg lv-rv">
+            It takes three things done by the same team: a plan built around how you make money, ads in front of people
+            already looking for you, and follow-up on every lead. Here's each one.
+          </p>
         </div>
       </div>
       <Slot />

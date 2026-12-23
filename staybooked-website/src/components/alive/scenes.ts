@@ -29,7 +29,7 @@ const scene = (o: Partial<Scene>): Scene => ({ ...base, ...o })
 export const SCENES: Record<string, Scene> = {
   // the logo, alive: a white ribbon turning in space, the pen still running round it
   hero: scene({ x: 0.74, y: 0.53, s: 0.33, rx: 0.42, ry: -0.34, spin: 0.11, free: 1, sway: 0.07, pen: 1, hud: 1, b1x: 0.985, b1y: 0.1, b1s: 0.15, b1a: 1, b2x: 0.5, b2y: 1.04, b2s: 0.17, b2a: 1 }),
-  // "fire your agency": the claim, as a flame
+  // "old way": what we are burning, as a flame
   why: scene({ x: 0.74, y: 0.52, s: 0.28, rx: 0.16, ry: -0.3, embers: 1, b1x: 1.0, b1y: 0.9, b1s: 0.16, b1a: 1, b2x: 0.53, b2y: 1.05, b2s: 0.13, b2a: 1 }),
   // strategize: a target, three rings deep
   plan: scene({ x: 0.71, y: 0.51, s: 0.25, rx: 0.22, ry: -0.46, aim: 1, b1x: 1.0, b1y: 0.13, b1s: 0.1, b1a: 1, b2x: 0.47, b2y: 1.05, b2s: 0.14, b2a: 1 }),

@@ -1,23 +1,32 @@
 import { useEffect, useRef } from 'react'
-import { BLOOM, drawShape, mainStrokes, mixRGB, pointOn, project, tipPoints, TONES, turnOf, type Pose, type Shape } from './engine'
+import { anchorOf, BLOOM, drawFlat, drawShape, drawThread, flatAnchor, mainStrokes, mixRGB, newAnchor, pointOn, project, THREAD_N, threadPath, tipPoints, TONES, turnOf, type Pose, type RGB, type Shape } from './engine'
+import { navBloom } from '@/components/ui/NavBloom'
 import { SHAPES } from './shapes'
 import { blank, blend, HOW_SHAPES, SCENES, SCENE_SHAPE, stageBus, type Scene } from './scenes'
 import { MOBILE_MAX } from './Word'
 
 /**
- * The stage and its director (12/22, v2). One fixed canvas sits behind the home page's words. A single animation
- * loop reads the scroll position, blends the scene poses (scenes.ts) and draws the ribbon: the logo at the top,
- * then, section by section, it closes into a ring and opens as the shape that section is about. The loop also
- * hands each title its own progress number and lets the copy ease in, so type and drawing move as one.
+ * The stage and its director (12/22, v2; the thread 12/23). One fixed canvas sits behind the home page's words. A
+ * single animation loop reads the scroll position and draws the ribbon: the logo at the top, then, section by
+ * section, the shape that section is about. The loop also hands each title its own progress number and lets the
+ * copy ease in, so type and drawing move as one.
+ *
+ * How one shape becomes the next (Kolby, 12/23: closing into a ring every time "gets repetitive"): the line is
+ * pulled out of the old shape from its start, runs on as one loose thread, and that thread draws the next shape.
+ * On a wide window the old shape rises as it goes and the new one comes up from below, the way the page moves.
+ *
+ * The opening (Kolby, 12/23), once per visit and only at the top of the page: the nav logo opens from its ring as
+ * before, lifts off, grows and spins twice; one end of its line lets go, runs across to where the big logo lives
+ * and draws it there, while the small one settles back into the nav.
  *
  * How it keeps moving cleanly (12/22 motion pass):
  * - the drawing trails the scroll by a breath, so wheel steps, key presses and jumps never snap it;
- * - a shape follows the scroll into the ring and out again, but never faster than a clean close or open, and once
- *   the page rests it always finishes forming; a fast trip across several sections is flown as the ring;
+ * - a change follows the scroll, but never faster than a clean pull-out and draw, and once the page rests it is
+ *   always finished one way or the other; on a fast trip across several sections the thread turns to the newest;
  * - on phones the canvas scrolls with the page itself (it is laid out in the document, not fixed), so the drawing
  *   stays glued to its window while a thumb flicks, and it keeps its size while the address bar slides away;
- * - on phones the drawing also never travels between sections (that way runs through the copy): it fades out in
- *   one section's window and in at the next.
+ * - on phones each drawing stays in its own section's window: it is pulled out there and the next one draws itself
+ *   in its own window (no thread between them yet: that way runs through the copy).
  */
 
 const TAU = Math.PI * 2
@@ -28,7 +37,12 @@ const wrap = (a: number) => a - TAU * Math.round(a / TAU)
 const CREAM = '245,241,230'
 const BUTTER = '242,213,126'
 const CLAY = '217,138,99'
-const CLOSE = 0.34, OPEN = 0.56 // the quickest a shape may close into the ring, and open out of it (seconds)
+const DRAW = 1.2 // the quickest one shape may be pulled out and the next drawn (seconds for the whole change)
+const LIFT = 0.24 // wide windows: how far apart (in window heights) the leaving shape and the arriving one sit
+// the opening, in seconds from load: the nav logo lifts off and spins, a strand flies to the big logo and draws it
+const IN = { liftT: 0.8, spinT: 1.35, fly: 0.45, flyT: 0.65, draw: 1.05, drawT: 1.3, tail: 1.4, tailT: 0.7, back: 1.3, backT: 0.65, end: 2.5 }
+const BUTTER_RGB: RGB = [242, 213, 126]
+let opened = false // the opening has run on this visit
 const TALL = 2.2 // phones: the canvas is this many windows tall, and is moved along the page as it scrolls
 
 const ALL: Record<string, Shape> = { bloom: BLOOM, ...SHAPES }
@@ -120,7 +134,23 @@ export default function AliveStage() {
     const t0 = performance.now()
     let last = t0, spin = 0, vel = 0, lastY = window.scrollY, raf = 0
     let g = -1 // where the drawing is along the page, counted in scenes (2.4 = 40% of the way from the third to the fourth)
-    let shownName = '', shownKey = '', form = 1 // the shape that is up, its scene, and how formed it is (0 = the ring)
+    // the shape that is up and its scene; the one being drawn after it (if any); how far that change is (0..1)
+    let cur = '', curKey = '', nxt = '', nxtKey = '', tau = 0
+    let penT0 = 0 // when the pen point last set off round a finished logo
+    const A1 = newAnchor(), A2 = newAnchor(), TH = new Float32Array(THREAD_N * 2)
+    // the opening
+    const navCv = root.querySelector<HTMLCanvasElement>('canvas.nav-logo')
+    let intro = !reduce && !opened && !!navCv && window.scrollY < 8
+    opened = true
+    const lift0 = navBloom.played ? 0.25 : navBloom.open // the nav logo has to be open before it lifts off
+    let ic = 0, heroTo = intro ? 0 : 1
+    let ov: HTMLCanvasElement | null = null, octx: CanvasRenderingContext2D | null = null, ovW = 0, ovH = 0, od = 1
+    let heroPose: Pose | null = null
+    const endIntro = (time: number) => {
+      intro = false; heroTo = 1; penT0 = time
+      if (navCv) navCv.style.opacity = ''
+      ov?.remove(); ov = octx = null
+    }
     let rest = 0 // seconds since the page last moved
     let howTab = Math.max(0, stageBus.howTab) // how we work: the part whose shape is wanted
 
@@ -355,7 +385,6 @@ export default function AliveStage() {
       const t = smooth(clamp01((f - 0.2) / 0.6))
       const sa = SCENES[A.key] ?? SCENES.hero, sb = SCENES[B.key] ?? sa
       blend(sa, sb, t, S)
-      const pa = place(A, sa), pb = place(B, sb)
 
       // copy eases in once, as it comes into the window (done here so it stays in step with the drawing)
       if (waiting.length) {
@@ -370,50 +399,81 @@ export default function AliveStage() {
         if (Math.abs(p - m.p) > 0.0003) { m.p = p; m.el.style.setProperty('--p', p.toFixed(4)) }
       }
 
-      // the shape that should be up: this scene's until halfway to the next, then the next one's
-      // (how we work: the open part's)
+      // ---- which shape is up, and which is being drawn ----
+      // Between two shapes the line is pulled out of the old one, runs on as a thread and draws the next.
+      // (how we work: the open part decides the shape)
       if (stageBus.howTab >= 0) howTab = stageBus.howTab
+      const nameA = shapeOf(A.key), nameB = shapeOf(B.key)
       const wantKey = f < 0.5 ? A.key : B.key, wantName = shapeOf(wantKey)
-      // scrolling through a change closes the shape into the ring (30% to 44% of the way) and opens the next (56% to 70%)
-      const scrub = shapeOf(A.key) === shapeOf(B.key) ? 1 : f < 0.5 ? clamp01((0.44 - f) / 0.14) : clamp01((f - 0.56) / 0.14)
-      if (reduce || !shownName) { shownName = wantName; shownKey = wantKey; form = 1 }
-      else if (wantName !== shownName) {
-        // another shape is wanted: close first, and swap while it is the ring, where every shape is the same
-        form -= dt / CLOSE
-        if (form <= 0) { form = 0; shownName = wantName; shownKey = wantKey }
-      } else {
-        shownKey = wantKey
-        // follow the scroll, never faster than a clean close or open; once the page rests, finish forming
-        const aim = rest > 0.3 ? 1 : scrub
-        const step = (aim - form) * (1 - Math.exp(-dt * 14))
-        form = clamp01(form + Math.max(-dt / CLOSE, Math.min(dt / OPEN, step)))
-        if (Math.abs(aim - form) < 0.002) form = aim
+      const run = clamp01((f - 0.28) / 0.44) // how far the scroll is through the change from A to B
+      const settle = rest > 0.3 // the page has stopped: no change is left half done
+      if (reduce || !cur) { cur = wantName; curKey = wantKey; nxt = ''; tau = 0 }
+      else {
+        // what the page asks for: the shape to head for, and how far along that change should be
+        let goal = '', goalKey = '', aim = 0
+        if (cur === nameA && curKey === A.key && nameB !== cur) { goal = nameB; goalKey = B.key; aim = settle ? (f < 0.5 ? 0 : 1) : run }
+        else if (cur === nameB && curKey === B.key && nameA !== cur) { goal = nameA; goalKey = A.key; aim = settle ? (f < 0.5 ? 1 : 0) : 1 - run }
+        else if (wantName !== cur) { goal = wantName; goalKey = wantKey; aim = 1 }
+        else if (!nxt) curKey = wantKey
+        if (!nxt && goal && aim > 0) { nxt = goal; nxtKey = goalKey; tau = 0 }
+        if (nxt) {
+          let to = 1
+          if (goal === nxt && goalKey === nxtKey) to = aim
+          else if (!goal) to = 0
+          else if (tau <= 0.5) { nxt = goal; nxtKey = goalKey; to = aim } // the next drawing has not begun: the thread turns to the newer one
+          // follow the scroll, never faster than a clean change
+          const step = (to - tau) * (1 - Math.exp(-dt * 12))
+          tau = clamp01(tau + Math.max(-dt / DRAW, Math.min(dt / DRAW, step)))
+          if (Math.abs(to - tau) < 0.002) tau = to
+          if (tau >= 1) { cur = nxt; curKey = nxtKey; nxt = ''; tau = 0; penT0 = time }
+          else if (tau <= 0 && to <= 0) nxt = ''
+        }
       }
-      const name = shownName, key = shownKey
-      let knot = smooth(form)
-      if (!reduce) knot *= smooth(clamp01((time - 0.2) / 1.5)) // at load the logo opens out of the ring, once
-      const shape = ALL[name] ?? BLOOM
+
+      // the opening's clock (it only runs while frames are drawn, like the nav logo's)
+      if (intro) {
+        ic += dt
+        if (y > vh * 0.2 || ic >= lift0 + IN.end) endIntro(time)
+        else heroTo = smooth(clamp01((ic - lift0 - IN.draw) / IN.drawT))
+      }
 
       pxs += (px - pxs) * Math.min(1, dt * 3); pys += (py - pys) * Math.min(1, dt * 3)
       if (!reduce) spin = wrap(spin + S.spin * dt)
       const push = 0.3 * Math.tanh((vel * 0.00016) / 0.3) // a fast scroll tips the drawing, easing into its limit
-      const twist = (name === 'bloom' ? spin * S.free : 0) + (TURNS[name] && !reduce ? wrap(time * TURNS[name]) : 0)
-      // phones: the way from one section's window to the next runs through the copy, so the drawing does not travel
-      // there. It fades out in its window as the ring and fades in at the next one, and never crosses the words.
-      const go = mobile ? (t < 0.5 ? 0 : 1) : t
-      const trip = mobile ? smooth(Math.abs(2 * t - 1)) : 1
-      const R = pa.R + (pb.R - pa.R) * go
-      const main: Pose = {
-        cx: pa.x + (pb.x - pa.x) * go,
-        cy: pa.y + (pb.y - pa.y) * go + (reduce ? 0 : Math.sin(time * 0.8) * R * 0.02),
-        R,
-        rx: S.rx + (reduce ? 0 : Math.sin(time * 0.47) * 0.05 + pys * 0.12) + push,
-        ry: S.ry + (reduce ? 0 : Math.cos(time * 0.39) * S.sway + pxs * 0.16),
-        rz: S.rz + twist * knot + (reduce ? 0 : Math.sin(time * 0.31) * 0.02),
-        knot, depth: S.depth, alpha: (reduce ? 1 : smooth(clamp01(time / 0.7))) * trip,
-        hi: mixRGB(TONES.white.hi, TONES.butter.hi, S.butter), lo: mixRGB(TONES.white.lo, TONES.butter.lo, S.butter),
-        pen: S.pen, penAt: time * 0.085, shadow: 1, lod: mobile ? 1 : 0,
+      const fadeIn = reduce || heroTo < 1 || penT0 > 0 ? 1 : smooth(clamp01(time / 0.7))
+      const ord = (key: string) => Math.max(0, secs.findIndex((s) => s.key === key))
+      // a shape sits where its own scene puts it (on phones, in its section's window); `rise` moves it off that spot
+      const pose = (key: string, name: string, rise: number): Pose => {
+        const sc = SCENES[key] ?? SCENES.hero, pl = place(secs[ord(key)], sc)
+        const twist = (name === 'bloom' ? spin * sc.free : 0) + (TURNS[name] && !reduce ? wrap(time * TURNS[name]) : 0)
+        return {
+          cx: pl.x, cy: pl.y + rise + (reduce ? 0 : Math.sin(time * 0.8) * pl.R * 0.02), R: pl.R,
+          rx: sc.rx + (reduce ? 0 : Math.sin(time * 0.47) * 0.05 + pys * 0.12) + push,
+          ry: sc.ry + (reduce ? 0 : Math.cos(time * 0.39) * sc.sway + pxs * 0.16),
+          rz: sc.rz + twist + (reduce ? 0 : Math.sin(time * 0.31) * 0.02),
+          knot: 1, depth: sc.depth, alpha: fadeIn,
+          hi: mixRGB(TONES.white.hi, TONES.butter.hi, sc.butter), lo: mixRGB(TONES.white.lo, TONES.butter.lo, sc.butter),
+          pen: sc.pen, penAt: (time - penT0) * 0.085, shadow: 1, lod: mobile ? 1 : 0,
+        }
       }
+      // wide windows: the leaving shape rises and the arriving one comes up from below (or the other way round,
+      // scrolling back up); a change in place (the open part of How we work) does not move
+      const gap = mobile || !nxt ? 0 : Math.sign(ord(nxtKey) - ord(curKey)) * LIFT * vh, eased = smooth(tau)
+      const pa = pose(curKey, cur, -gap * eased), pb = nxt ? pose(nxtKey, nxt, gap * (1 - eased)) : null
+      // the line: pulled out of the old shape in the first half, drawn into the next in the second
+      let strA = 1, strB = 0
+      if (pb) {
+        pa.from = clamp01((tau - 0.03) / 0.47)
+        pb.to = clamp01((tau - 0.53) / 0.47)
+        const done = smooth(clamp01((tau - 0.9) / 0.1))
+        pb.pen = 1 - done * (1 - (pb.pen ?? 0)); pb.penAt = done > 0 && pb.pen > 0.99 ? 0 : pb.to - 1e-4
+        strA = 1 - smooth(clamp01(tau / 0.22)); strB = smooth(clamp01((tau - 0.78) / 0.22))
+      } else if (curKey === 'hero' && heroTo < 1) {
+        // the opening draws the big logo
+        pa.to = heroTo; pa.pen = 1; pa.penAt = heroTo - 1e-4
+        strA = smooth(heroTo)
+      }
+      heroPose = curKey === 'hero' ? pa : null
 
       // phones: the canvas lies in the page and is moved along before the window can reach its edge. Everything is
       // still drawn in window coordinates; shift is how far down the canvas the window's top edge is right now.
@@ -435,28 +495,76 @@ export default function AliveStage() {
       if (!mobile && sn.b1a * show > 0.01) drawShape(ctx, BLOOM, { cx: sn.b1x * vw, cy: sn.b1y * vh + Math.sin(time * 0.5) * 8, R: sn.b1s * vmin * grow, rx: 0.8 + Math.sin(time * 0.31) * 0.2, ry: 0.5, rz: time * 0.09 + 1 + push, knot: 1, depth: 1, alpha: sn.b1a * show, hi: TONES.clay.hi, lo: TONES.clay.lo, edge: 0.3 * show, shadow: 0.8 * show, lod: 1 })
       if (!mobile && sn.b2a * show > 0.01) drawShape(ctx, BLOOM, { cx: sn.b2x * vw, cy: sn.b2y * vh + Math.cos(time * 0.43) * 9, R: sn.b2s * vmin * grow, rx: -0.7, ry: -0.5 + Math.cos(time * 0.27) * 0.2, rz: -time * 0.07 + push, knot: 1, depth: 1, alpha: sn.b2a * show, hi: TONES.sky.hi, lo: TONES.sky.lo, edge: 0.3 * show, shadow: 0.8 * show, lod: 1 })
 
-      if (main.cy < -main.R * 3 || main.cy > vh + main.R * 3) return // parked out of the window: nothing to draw
-      const on = (v: number, shapeName: string) => (name === shapeName ? v * knot * main.alpha : 0)
-      // drawings that sit behind the ribbon
-      const still = { ...main, rz: S.rz }
-      if (on(S.hud, 'bloom') > 0.01) hud(main, on(S.hud, 'bloom'), time)
-      if (on(S.cast, 'megaphone') > 0.01) broadcast(main, on(S.cast, 'megaphone'), time)
+      // one shape with the small drawings that explain it (str: how strong those are right now)
+      const put = (key: string, name: string, p: Pose, str: number) => {
+        if (p.cy < -p.R * 3 || p.cy > vh + p.R * 3) return // parked out of the window: nothing to draw
+        const sc = SCENES[key] ?? SCENES.hero, a = str * p.alpha
+        // drawings that sit behind the ribbon
+        if (name === 'bloom' && sc.hud * a > 0.01) hud(p, sc.hud * a, time)
+        if (name === 'megaphone' && sc.cast * a > 0.01) broadcast(p, sc.cast * a, time)
+        drawShape(ctx, ALL[name] ?? BLOOM, p)
+        // drawings that sit on top of it
+        if (name === 'flame' && sc.embers * a > 0.01) embers(p, sc.embers * a, time)
+        if (name === 'target' && sc.aim * a > 0.01) aim(p, sc.aim * a, time)
+        if (name === 'funnel' && sc.funnel * a > 0.01) funnel(p, sc.funnel * a, time)
+        if (key === 'how' && sc.tab * a > 0.01 && HOW_SHAPES.includes(name)) part({ ...p, rz: sc.rz }, sc.tab * a, HOW_SHAPES.indexOf(name))
+        if (name === 'cycle' && sc.flow * a > 0.01) flow(p, sc.flow * a, time)
+        if (name === 'bloom' && sc.team * a > 0.01) team(p, sc.team * a)
+        if (name === 'bubble' && sc.typing * a > 0.01) typing(p, sc.typing * a, time)
+      }
+      put(curKey, cur, pa, strA)
+      if (pb) {
+        if (!mobile) {
+          // the thread from the end of the old shape's line to the start of the next one's
+          anchorOf(ALL[cur] ?? BLOOM, pa, true, A1); anchorOf(ALL[nxt] ?? BLOOM, pb, false, A2)
+          const mean = (pa.R + pb.R) / 2, reach = Math.max(mean * 0.9, Math.hypot(A2.x - A1.x, A2.y - A1.y) * 0.42)
+          threadPath(TH, A1, A2, reach, reach, mean * 0.07, cur.length * 7 + nxt.length * 13 + cur.charCodeAt(0))
+          const head = clamp01(tau / 0.5)
+          drawThread(ctx, { pts: TH, from: clamp01((tau - 0.5) / 0.5), to: head, a: A1, b: A2, Ra: pa.R, Rb: pb.R, hi: pa.hi, lo: pa.lo, hi2: pb.hi, lo2: pb.lo, alpha: pa.alpha, shadow: 1, head: head < 1 ? 1 : 0 })
+        }
+        put(nxtKey, nxt, pb, strB)
+      }
 
-      drawShape(ctx, shape, main)
-
-      // drawings that sit on top of it
-      if (on(S.embers, 'flame') > 0.01) embers(main, on(S.embers, 'flame'), time)
-      if (on(S.aim, 'target') > 0.01) aim(main, on(S.aim, 'target'), time)
-      if (on(S.funnel, 'funnel') > 0.01) funnel(main, on(S.funnel, 'funnel'), time)
-      if (key === 'how' && S.tab * knot * main.alpha > 0.01 && HOW_SHAPES.includes(name)) part(still, S.tab * knot * main.alpha, HOW_SHAPES.indexOf(name))
-      if (on(S.flow, 'cycle') > 0.01) flow(main, on(S.flow, 'cycle'), time)
-      if (on(S.team, 'bloom') > 0.01) team(main, on(S.team, 'bloom'))
-      if (on(S.typing, 'bubble') > 0.01) typing(main, on(S.typing, 'bubble'), time)
+      // ---- the opening, on its own canvas above the nav ----
+      if (intro && navCv && ic >= lift0) {
+        if (!ov) {
+          ov = document.createElement('canvas'); ov.className = 'lv-intro'; ov.setAttribute('aria-hidden', 'true')
+          root.appendChild(ov); octx = ov.getContext('2d')
+        }
+        if (ovW !== vw || ovH !== vh) {
+          ovW = vw; ovH = vh; od = Math.min(window.devicePixelRatio || 1, 2)
+          ov.width = Math.round(vw * od); ov.height = Math.round(vh * od); ov.style.width = vw + 'px'; ov.style.height = vh + 'px'
+        }
+        const o = octx!, at = ic - lift0
+        o.setTransform(od, 0, 0, od, 0, 0); o.clearRect(0, 0, vw, vh)
+        // the nav logo's own spot, and where it lifts to
+        const nb = navCv.getBoundingClientRect(), ns = nb.height / 810
+        const nx = nb.left + 392.5 * ns, ny = nb.top + 405 * ns, nR = 383 * ns
+        const lR = Math.max(46, Math.min(104, Math.min(vw, vh) * 0.11)), lx = Math.max(nx, lR * 1.3 + 6), ly = ny + lR + 10
+        const away = smooth(clamp01(at / IN.liftT)) * (1 - smooth(clamp01((at - IN.back) / IN.backT)))
+        const src = { cx: nx + (lx - nx) * away, cy: ny + (ly - ny) * away, R: nR + (lR - nR) * away, rz: TAU * 2 * smooth(clamp01(at / IN.spinT)), knot: 1, color: getComputedStyle(navCv).getPropertyValue('--c-bloom').trim() || '#F2D57E' }
+        const home = at >= IN.back + IN.backT
+        navCv.style.opacity = home ? '' : '0'
+        // the strand that lets go: out from the small logo, across, into the start of the big one
+        const fly = clamp01((at - IN.fly) / IN.flyT), tail = smooth(clamp01((at - IN.tail) / IN.tailT))
+        if (fly > 0 && tail < 1 && heroPose) {
+          flatAnchor(BLOOM, src, A1); anchorOf(BLOOM, heroPose, false, A2)
+          const dist = Math.hypot(A2.x - A1.x, A2.y - A1.y)
+          // phones: the big logo is under the words, so the strand swings out to the left edge and runs down beside them
+          if (mobile) { A1.tx = -0.62; A1.ty = 0.78 }
+          threadPath(TH, A1, A2, mobile ? dist * 0.52 : src.R * 1.2, Math.min(dist * 0.3, heroPose.R * 0.9), dist * (mobile ? 0.008 : 0.022), 4)
+          drawThread(o, { pts: TH, from: tail, to: fly * fly * (3 - 2 * fly), a: A1, b: A2, Ra: src.R, Rb: heroPose.R, hi: BUTTER_RGB, lo: BUTTER_RGB, hi2: heroPose.hi, lo2: heroPose.lo, alpha: 1, thin: 0.22, shadow: 0.7, head: fly < 1 ? 1 : 0 })
+        }
+        if (!home) drawFlat(o, BLOOM, src)
+      }
     }
     raf = requestAnimationFrame(frame)
 
     return () => {
       cancelAnimationFrame(raf)
+      if (intro) opened = false // cut short (the page was left, or a development remount): it may play again
+      if (navCv) navCv.style.opacity = ''
+      ov?.remove()
       ro.disconnect()
       window.removeEventListener('resize', onResize)
       window.removeEventListener('pointermove', onMove)
