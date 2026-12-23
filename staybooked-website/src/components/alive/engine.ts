@@ -157,10 +157,10 @@ export const BLOOM = makeShape([{ pts: logo, closed: true }], {
 
 export type RGB = [number, number, number]
 export const TONES: Record<string, { hi: RGB; lo: RGB }> = {
-  white: { hi: [255, 255, 255], lo: [128, 166, 202] },
-  butter: { hi: [250, 229, 160], lo: [196, 154, 72] },
-  clay: { hi: [236, 168, 132], lo: [168, 96, 64] },
-  sky: { hi: [200, 225, 240], lo: [104, 152, 190] },
+  white: { hi: [255, 255, 255], lo: [172, 199, 232] },
+  butter: { hi: [245, 241, 146], lo: [185, 168, 61] },
+  clay: { hi: [255, 183, 155], lo: [197, 110, 83] },
+  sky: { hi: [223, 224, 251], lo: [132, 151, 212] },
 }
 export const mixRGB = (a: RGB, b: RGB, t: number): RGB => [a[0] + (b[0] - a[0]) * t, a[1] + (b[1] - a[1]) * t, a[2] + (b[2] - a[2]) * t]
 
@@ -189,8 +189,8 @@ const lit = new Float32Array(MAXN), raw2 = new Float32Array(MAXN)
 const side = new Int8Array(MAXN), rim = new Float32Array(MAXN), wid = new Float32Array(MAXN)
 const shade = new Uint8Array(MAXN), ckey = new Float32Array(MAXN), corder = new Uint16Array(MAXN)
 const win = new Uint8Array(MAXN) // 1 for each piece of the line that is down this frame
-const BG: RGB = [42, 90, 133] // the page blue: a faded ribbon is mixed toward it instead of made see-through
-const GLINT: RGB = [217, 138, 99] // the pen point leaves a clay trail (the palette's orange)
+const BG: RGB = [115, 152, 201] // the page blue: a faded ribbon is mixed toward it instead of made see-through
+const GLINT: RGB = [255, 158, 128] // the pen point leaves a clay trail (the palette's orange)
 const tmp = { x: 0, y: 0, z: 0, k: 1 }
 const PAL = 40
 const FADES = 12 // steps in the pen trail's fade
@@ -306,7 +306,7 @@ export function drawShape(ctx: CanvasRenderingContext2D, shape: Shape, p: Pose) 
   const sh = (p.shadow ?? 0) * a
   if (sh > 0.01) {
     const dx = p.R * 0.05, dy = p.R * 0.075
-    ctx.fillStyle = ctx.strokeStyle = `rgba(14,36,56,${0.3 * sh})`
+    ctx.fillStyle = ctx.strokeStyle = `rgba(38,61,85,${0.3 * sh})`
     ctx.beginPath()
     for (let i = 0; i < N; i++) {
       const w = !win[i] ? 0 : V[i] ? 1 : liftW
@@ -330,7 +330,7 @@ export function drawShape(ctx: CanvasRenderingContext2D, shape: Shape, p: Pose) 
   }
 
   const edgeA = a * (p.edge ?? 0.34)
-  const edgeCol = `rgba(16,38,58,${edgeA})`
+  const edgeCol = `rgba(44,64,88,${edgeA})`
   const penS = (p.pen ?? 0) * kn * kn
   const penOn = penS > 0.01
   // the pen point glides between the line's points, so it never ticks from one to the next
@@ -585,7 +585,7 @@ export function drawThread(ctx: CanvasRenderingContext2D, t: Thread) {
   const sh = (t.shadow ?? 0) * al
   if (sh > 0.01) {
     const R = (t.Ra + t.Rb) / 2, dx = R * 0.05, dy = R * 0.075
-    ctx.fillStyle = ctx.strokeStyle = `rgba(14,36,56,${0.3 * sh})`
+    ctx.fillStyle = ctx.strokeStyle = `rgba(38,61,85,${0.3 * sh})`
     ctx.beginPath()
     for (let i = 0; i < n - 1; i++) quad(i, dx, dy)
     ctx.fill()
@@ -608,7 +608,7 @@ export function drawThread(ctx: CanvasRenderingContext2D, t: Thread) {
   }
   const edgeA = al * (t.edge ?? 0.34)
   if (edgeA > 0.01) {
-    ctx.strokeStyle = `rgba(16,38,58,${edgeA})`; ctx.lineWidth = 0.9; ctx.lineCap = 'butt'
+    ctx.strokeStyle = `rgba(44,64,88,${edgeA})`; ctx.lineWidth = 0.9; ctx.lineCap = 'butt'
     ctx.beginPath()
     for (let i = 0; i < n - 1; i++) {
       const dx = qx[i + 1] - qx[i], dy = qy[i + 1] - qy[i]

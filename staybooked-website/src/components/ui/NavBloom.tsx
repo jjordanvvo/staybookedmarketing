@@ -38,7 +38,7 @@ export default function NavBloom({ className }: { className?: string }) {
       ctx.clearRect(0, 0, cv.width, cv.height)
       drawFlat(ctx, BLOOM, {
         cx: 392.5 * s, cy: 405 * s, R: 383 * s, rz: (1 - k) * -1.1, knot: k,
-        color: getComputedStyle(cv).getPropertyValue('--c-bloom').trim() || '#F2D57E',
+        color: getComputedStyle(cv).getPropertyValue('--c-bloom').trim() || '#E4E86B',
       })
     }
     const queue = () => { if (!raf) raf = requestAnimationFrame(draw) }

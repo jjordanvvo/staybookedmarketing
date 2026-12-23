@@ -45,13 +45,13 @@ const slug = (id: string) => `${id}-marketing`
 
 /* Same palette and type as the main site (court blue, cream, butter; Archivo + DM Sans). */
 const CSS = `
-:root{--cream:#F5F1E6;--ink:#122A3F;--tan:#D98A63;--tan-ink:#122A3F;--muted:#122A3F;--line:#122A3F40}
+:root{--cream:#F4F2FB;--ink:#1F194B;--tan:#FF9E80;--tan-ink:#1F194B;--muted:#1F194B;--line:#1F194B40}
 *{margin:0;padding:0;box-sizing:border-box}
 body{background:var(--cream);color:var(--ink);font:17px/1.65 "DM Sans",system-ui,-apple-system,Helvetica,Arial,sans-serif;-webkit-font-smoothing:antialiased}
 a{color:inherit}
-.top{display:flex;align-items:center;justify-content:space-between;gap:16px;padding:14px max(5vw,16px);background:#2A5A85;color:#F5F1E6}
+.top{display:flex;align-items:center;justify-content:space-between;gap:16px;padding:14px max(5vw,16px);background:#7398C9;color:#F4F2FB}
 .brand{font-weight:600;text-decoration:none;font-size:16px}
-.top-cta{background:#F2D57E;color:#122A3F;text-decoration:none;font-weight:600;font-size:14px;padding:12px 18px;border-radius:999px;white-space:nowrap}
+.top-cta{background:#E4E86B;color:#1F194B;text-decoration:none;font-weight:600;font-size:14px;padding:12px 18px;border-radius:999px;white-space:nowrap}
 .wrap{max-width:760px;margin:0 auto;padding:48px 24px 72px}
 h1,h2{font-family:"Archivo",sans-serif;font-weight:800;letter-spacing:-.01em}
 h1{font-size:clamp(30px,5vw,42px);line-height:1.1;margin-bottom:20px}
@@ -70,7 +70,7 @@ li{margin-bottom:8px}
 .card{background:var(--ink);color:var(--cream);padding:18px}
 .card b{display:block;font-size:16px;margin-bottom:6px}
 .card span{font-size:14px;opacity:.85}
-.cta{background:#F2D57E;color:#122A3F;display:block;text-align:center;padding:18px;font-weight:700;text-decoration:none;border-radius:999px;margin-top:38px}
+.cta{background:#E4E86B;color:#1F194B;display:block;text-align:center;padding:18px;font-weight:700;text-decoration:none;border-radius:999px;margin-top:38px}
 .faq dt{font-weight:700;margin-top:18px}
 .faq dd{margin:6px 0 0 0}
 footer{border-top:1px solid var(--line);margin-top:56px;padding-top:20px;font-size:14px;color:var(--muted)}

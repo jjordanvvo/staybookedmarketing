@@ -12,7 +12,7 @@ type HeroProps = {
 
 /**
  * Hero — "Fire" top left and "your marketing agency." bottom left, on the page color.
- * 12/22 (Kolby): the meadow has no frame. Its own sky is the page color (#2A5A85) and every side fades into it, and it spills
+ * 12/22 (Kolby): the meadow has no frame. Its own sky is the page color (#7398C9) and every side fades into it, and it spills
  * into the pitch section below. Drawn by creative/sbm-site-art/make_hero_dusk.py (rerun it if the main color changes).
  * 12/22: the tree and its falling petals were removed (Kolby).
  */

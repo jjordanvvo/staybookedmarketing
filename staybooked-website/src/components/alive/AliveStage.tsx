@@ -28,9 +28,9 @@ const clamp01 = (v: number) => (v < 0 ? 0 : v > 1 ? 1 : v)
 const smooth = (t: number) => t * t * t * (t * (t * 6 - 15) + 10)
 const frac = (v: number) => v - Math.floor(v)
 const wrap = (a: number) => a - TAU * Math.round(a / TAU)
-const CREAM = '245,241,230'
-const BUTTER = '242,213,126'
-const CLAY = '217,138,99'
+const CREAM = '244,242,251'
+const BUTTER = '228,232,107'
+const CLAY = '255,158,128'
 const DRAW = 1.2 // the quickest one shape may be pulled out and the next drawn (seconds for the whole change)
 const LIFT = 0.24 // wide windows: how far apart (in window heights) the leaving shape and the arriving one sit
 const FAINT = 0.22 // phones: how strong the drawing is once words are over it
@@ -257,7 +257,7 @@ export default function AliveStage() {
           continue
         }
         const q = project(p, x, y)
-        ctx.fillStyle = `rgba(${245 - 28 * warm},${241 - 103 * warm},${230 - 131 * warm},${a * Math.min(1, u * 9) * (0.6 + 0.4 * warm)})` // cream warming to clay
+        ctx.fillStyle = `rgba(${244 + 11 * warm},${242 - 84 * warm},${251 - 123 * warm},${a * Math.min(1, u * 9) * (0.6 + 0.4 * warm)})` // cream warming to clay
         ctx.beginPath(); ctx.arc(q.x, q.y, (1.8 + 1.3 * warm) * d.s, 0, TAU); ctx.fill()
       }
       // the book filling up
