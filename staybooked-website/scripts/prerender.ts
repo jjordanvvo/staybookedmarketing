@@ -10,7 +10,7 @@
  * visitors — crawlers just finally see the whole site.
  *
  * Copy is imported from the same data modules the app renders from, so it
- * can never drift. Routes with content: /, /team, /niches/*, /book.
+ * can never drift. Routes with content: /, /niches/*, /book.
  * Meta-only: /healthcare, /free-call, /privacy, /terms.
  *
  * Also regenerates dist/sitemap.xml with every route.
@@ -24,7 +24,6 @@ import { join, dirname } from 'node:path'
 import { NICHES } from '../src/lib/niches'
 import { SPEED_EVIDENCE } from '../src/lib/evidence'
 import { FAQS } from '../src/lib/faqs'
-import { FOUNDERS } from '../src/lib/founders'
 import { ABOUT } from '../src/lib/about'
 import { STEPS as HOW_STEPS } from '../src/components/sections/HowWeWork'
 import { FOLDERS } from '../src/components/sections/WorkFolders'
@@ -63,7 +62,7 @@ const faqSchema = (faqs: { q: string; a: string }[]) => ({
 })
 
 type Route = {
-  /** URL path, e.g. / or /team or /niches/home-services */
+  /** URL path, e.g. / or /book or /niches/home-services */
   path: string
   title: string
   description: string
@@ -104,7 +103,11 @@ function writeRoute(r: Route) {
     `<meta name="twitter:description" content="${esc(r.description)}" />`,
   )
   if (r.schema) html = html.replace('</head>', `${r.schema}\n</head>`)
-  html = html.replace('<div id="root"></div>', `<div id="root">${r.content}</div>`)
+  // The home page's copy is wrapped so the page can keep it out of sight until the app loads (styles/alive.css):
+  // the app is the blue page, and this plain copy would flash the old cream layout first. Without JavaScript it shows.
+  const home = r.path === '/'
+  if (home) html = html.replace('</head>', '<noscript><style>.snap-home{visibility:visible!important;height:auto!important;overflow:visible!important}</style></noscript>\n</head>')
+  html = html.replace('<div id="root"></div>', `<div id="root">${home ? `<div class="snap-home">${r.content}</div>` : r.content}</div>`)
 
   const out = join(DIST, r.path === '/' ? 'index.html' : r.path.replace(/^\//, '') + '/index.html')
   mkdirSync(dirname(out), { recursive: true })
@@ -170,8 +173,8 @@ const homeContent = [
   section(`<p class="body">People are always asking how we built this system. <a href="/the-system">Here's how.</a></p>`, 'the-system'),
   section(
     title(ABOUT.title) +
-      ABOUT.paragraphs.map((p) => `<p class="body">${esc(p)}</p>`).join('') +
-      `<p class="body"><a href="/team">${esc(ABOUT.link)}</a></p>`,
+      `<p class="body"><strong>${esc(ABOUT.lead.join(' '))}</strong></p>` +
+      ABOUT.paragraphs.map((p) => `<p class="body">${esc(p)}</p>`).join(''),
     'about',
   ),
   section(
@@ -218,28 +221,6 @@ const routes: Route[] = [
         `<p class="body"><a href="/the-system">See the system behind the scenes</a> or <a href="/book">book a free strategy call</a>.</p>`,
       'services-page',
       'section-offwhite',
-    ),
-  },
-  {
-    path: '/team',
-    title: 'Meet the Team | Stay Booked Marketing',
-    description:
-      'Meet the five founders behind Stay Booked Marketing, from Stanford to Penn, running every account hands-on.',
-    content: section(
-      h1('The people behind Stay Booked.') +
-        FOUNDERS.map(
-          (f) =>
-            `<article><h3>${esc(f.name)}</h3><p><strong>${esc(f.title)}</strong></p>${
-              f.degree ? `<p>${esc(f.degree)}</p>` : ''
-            }<p class="body">${esc(f.bio)}</p>${
-              f.email
-                ? `<p><strong>Contact ${esc(f.name)}, ${esc(f.title)}</strong><br/>Email: <a href="mailto:${esc(f.email!)}">${esc(f.email)}</a>${
-                    f.phone ? `<br/>Phone: <a href="tel:${esc(f.phone.replace(/[^\d+]/g, ''))}">${esc(f.phone)}</a>` : ''
-                  }</p>`
-                : ''
-            }</article>`,
-        ).join(''),
-      'team',
     ),
   },
   ...NICHES.map((n): Route => {

@@ -1,9 +1,8 @@
 import { useEffect, useState } from 'react'
 import { Link, useLocation } from 'react-router-dom'
 import { motion, useReducedMotion } from 'framer-motion'
-import Bloom from '@/components/ui/Bloom'
+import NavBloom from '@/components/ui/NavBloom'
 import { EASE } from '@/components/ui/Reveal'
-import SiteSearch from '@/components/ui/SiteSearch'
 
 type NavbarProps = {
   /** Held offscreen until the intro curtains start lifting. */
@@ -73,11 +72,11 @@ export default function Navbar({ revealed = true, delay = 0 }: NavbarProps) {
       <div className="nav-left">
         {onHome ? (
           <a href="#hero" className="nav-logo-link" aria-label="Stay Booked Marketing home">
-            <Bloom className="nav-logo" />
+            <NavBloom className="nav-logo" />
           </a>
         ) : (
           <Link to="/" className="nav-logo-link" aria-label="Stay Booked Marketing home">
-            <Bloom className="nav-logo" />
+            <NavBloom className="nav-logo" />
           </Link>
         )}
       </div>
@@ -87,8 +86,6 @@ export default function Navbar({ revealed = true, delay = 0 }: NavbarProps) {
             <li key={a.id}>{anchor(a)}</li>
           ))}
         </ul>
-        {/* Site search sits directly left of the CTA on every width */}
-        <SiteSearch />
         {/* The nav CTA goes straight to the booking calendar — same link as
             every other booking button on the site. */}
         <a className="nav-cta nav-talk anim-btn" href="/book">

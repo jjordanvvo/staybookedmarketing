@@ -29,7 +29,10 @@ export default function SmoothScroll() {
       const el = document.getElementById(a.getAttribute('href')!.slice(1))
       if (!el) return
       e.preventDefault()
-      lenis.scrollTo(el, { offset: -76 })
+      // a long trip takes a little longer and eases at both ends, so the page glides there instead of flashing past
+      const far = Math.abs(el.getBoundingClientRect().top - 76) / window.innerHeight
+      if (far > 1.5) lenis.scrollTo(el, { offset: -76, duration: Math.min(2.4, 1.1 + far * 0.14), easing: (t: number) => (1 - Math.cos(Math.PI * t)) / 2 })
+      else lenis.scrollTo(el, { offset: -76 })
       history.replaceState(null, '', a.getAttribute('href'))
     }
     document.addEventListener('click', onClick)

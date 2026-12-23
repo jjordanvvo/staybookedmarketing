@@ -1,10 +1,12 @@
-/** ABOUT US copy (home section + the prerendered page). Edit the wording here and both follow. */
+/** ABOUT US copy (home section + the prerendered page). Edit the wording here and both follow.
+ *  12/22 (Kolby): the Meet the team page is gone; this section now tells how StayBooked started. */
 export const ABOUT = {
   title: 'About Us.',
+  /** the heading over the story; the second part is the highlighted word */
+  lead: ['How StayBooked', 'started.'],
   paragraphs: [
-    'StayBooked is a marketing agency that helps businesses bring in more customers. We work with all kinds of companies, from clinics to contractors to online stores, and we start each one by learning how the business makes its money.',
-    'From there we plan the strategy, run the ads and follow up with the people who reach out, so good leads keep moving until they become customers.',
-    "We're a small team, and you work directly with the people who build and run your marketing. We'll show you what we're doing and explain it in plain language along the way.",
+    "StayBooked Marketing was started by a small group of us who grew up inside online advertising. Most agencies were built for the way ads worked years ago and can't keep up with how fast advertising changes now, so we built one around how it works today.",
+    'Each of us took the part we knew best. One runs the ads, one builds the websites and the follow-up that books appointments, one leads strategy and talks with clients, and two keep the money and the deadlines in order.',
+    "We're still a small team. There are no account managers in between, so you talk to the people who build and run your marketing, and we explain what we're doing in plain language as we go.",
   ],
-  link: 'Meet the team',
 }

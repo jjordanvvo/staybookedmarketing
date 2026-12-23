@@ -1,10 +1,9 @@
-import { Link } from 'react-router-dom'
 import { Reveal, RevealItem } from '@/components/ui/Reveal'
 import { ABOUT } from '@/lib/about'
 
 /**
  * ABOUT US (home, 12/22): replaced the "Meet Our Team" headshot row. Title on the left, a few short paragraphs
- * on the right, then a link to /team, where the headshots and bios live. Wording is in src/lib/about.ts.
+ * on the right. Wording is in src/lib/about.ts. (The team page it used to link to is gone.)
  */
 export default function About() {
   return (
@@ -15,9 +14,6 @@ export default function About() {
           {ABOUT.paragraphs.map((p) => (
             <RevealItem as="p" className="about-p" key={p}>{p}</RevealItem>
           ))}
-          <RevealItem as="p" className="about-more">
-            <Link to="/team">{ABOUT.link}</Link>
-          </RevealItem>
         </div>
       </Reveal>
     </section>

@@ -1,36 +1,36 @@
 import Navbar from '@/components/sections/Navbar'
-import Hero from '@/components/sections/Hero'
-import Intro from '@/components/sections/Intro'
-import WhatWeDo from '@/components/sections/WhatWeDo'
-import WorkFolders from '@/components/sections/WorkFolders'
-import FitCheck from '@/components/sections/FitCheck'
-import SystemTeaser from '@/components/sections/SystemTeaser'
-import About from '@/components/sections/About'
-import Faq from '@/components/sections/Faq'
-import Contact from '@/components/sections/Contact'
 import Footer from '@/components/sections/Footer'
+import AliveStage from '@/components/alive/AliveStage'
+import { AboutScene, ContactScene, FaqScene, FitScene, HeroScene, HowScene, StepScene, SystemScene, WhyScene } from '@/components/alive/AliveSections'
+import '@/styles/alive.css'
 
 /**
- * The one-page site at "/" (restructured 12/18, trimmed 12/21). Hero, then what we do (Find / Qualify / Book
- * boxes beside artwork), then how we work as three folders (Strategy, Tools, Results), the system teaser,
- * about us, the fit-check chat, questions and the close. 12/21: the terms strip, the speed research and the
- * old 'How we work' block came out; Kolby has new sections planned for that space.
+ * The one-page site at "/" (rebuilt 12/22, Kolby). The whole page sits on the main blue. One white bloom, drawn
+ * live from the logo's own pen line, stays on the right and re-poses for each section: a ring, a blueprint, a
+ * rotor, a funnel, three layers, a team. Words are small on the left, with one giant word per section moving with
+ * the scroll. The old section files (Hero, Intro, WhatWeDo, WorkFolders, ...) are still used by other pages and
+ * the prerender, so they stay.
  */
 export default function Home() {
   return (
-    <>
+    <div className="alive">
+      <AliveStage />
       <Navbar />
-      <Hero />
-      <Intro />
-      <WhatWeDo />
-      <WorkFolders />
-      <SystemTeaser />
-      <About />
-      <FitCheck />
-      <Faq />
-      <Contact>
-        <Footer />
-      </Contact>
-    </>
+      <main>
+        <HeroScene />
+        <WhyScene />
+        <h2 className="lv-sr" id="what-we-do">What we do</h2>
+        <StepScene i={0} />
+        <StepScene i={1} />
+        <StepScene i={2} />
+        <HowScene />
+        <SystemScene />
+        <AboutScene />
+        <FitScene />
+        <FaqScene />
+        <ContactScene />
+      </main>
+      <Footer />
+    </div>
   )
 }

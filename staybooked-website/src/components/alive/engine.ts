@@ -1,0 +1,457 @@
+import { LINE } from '@/components/ui/Bloom'
+
+/**
+ * The living ribbon (12/22, v2). The logo's own pen line lifted into 3D: a flat broad-nib tape drawn on a 2D canvas
+ * (no WebGL, no libraries). Any set of pen strokes can be a shape: the logo, or an outline icon (shapes.ts).
+ * Every shape shares one ring, so the ribbon can close into a circle and open into the next shape. That circle to
+ * shape move is the brand's motion (Kolby, 12/22): the nav logo does it on scroll, the home page does it per section.
+ */
+
+const TAU = Math.PI * 2
+const CAM = 4.4 // camera distance, in shape radii
+const RING = 0.8 // radius of the circle every shape closes into
+/** Points along the whole pen path: full detail, then a lighter set for phones and small drawings. */
+const DETAIL = [640, 320]
+const MAXN = DETAIL[0]
+// the pen: a broad nib held at a fixed angle (the logo's own), plus the hairline that keeps thin parts alive
+const NIB_X = 25 / 383, NIB_Y = -21 / 383, HAIR = 14.3 / 383
+
+export type StrokeDef = { pts: number[]; closed?: boolean; z?: number }
+type Level = {
+  N: number
+  X: Float32Array; Y: Float32Array; Z: Float32Array
+  /** 1 where the pen is down between this point and the next, 0 where it lifts to the next stroke */
+  V: Uint8Array
+  /** open stroke ends: 1 where a stroke starts on this piece, 2 where it ends */
+  E: Uint8Array
+  RX: Float32Array; RY: Float32Array
+  /** first index and point count of each stroke */
+  runs: [number, number][]
+  tips: number[]
+}
+export type Shape = { levels: Level[]; nib: number; hair: number; turn: number }
+type Opts = {
+  /** nib width and hairline weight against the logo's (1 = the logo's pen) */
+  nib?: number; hair?: number
+  /** turn the nib (radians) so this shape's main strokes come out broad */
+  turn?: number
+  /** give every stroke the same number of points (rings inside rings then close as one) */
+  equal?: boolean
+  /** force how many times the path wraps the ring */
+  wind?: number
+  /** height of the gentle wave along each stroke, so light has something to catch */
+  wave?: number
+  relief?: (lv: Level) => void
+}
+
+function build(strokes: StrokeDef[], N: number, o: Opts): Level {
+  const X = new Float32Array(N), Y = new Float32Array(N), Z = new Float32Array(N), V = new Uint8Array(N), E = new Uint8Array(N)
+  const RX = new Float32Array(N), RY = new Float32Array(N)
+  const loop = strokes.length === 1 && !!strokes[0].closed
+  const lift = loop ? 0 : Math.max(2, Math.round(N / 110)) // hidden points where the pen travels to the next stroke
+  const acc = strokes.map((s) => {
+    const n = s.pts.length / 2, a = new Float32Array(n)
+    for (let i = 1; i < n; i++) a[i] = a[i - 1] + Math.hypot(s.pts[i * 2] - s.pts[i * 2 - 2], s.pts[i * 2 + 1] - s.pts[i * 2 - 1])
+    return a
+  })
+  const len = acc.map((a) => a[a.length - 1])
+  const share = o.equal ? len.map(() => 1) : len
+  const total = share.reduce((a, b) => a + b, 0), free = N - strokes.length * lift
+  const count = share.map((s) => Math.max(4, Math.round((free * s) / total)))
+  let big = 0
+  count.forEach((c, i) => { if (c > count[big]) big = i })
+  count[big] += free - count.reduce((a, b) => a + b, 0)
+
+  const runs: [number, number][] = []
+  const wave = o.wave ?? 0.05
+  let i = 0
+  strokes.forEach((s, k) => {
+    const n = count[k], a = acc[k], p = s.pts, cycles = Math.max(1, Math.round(len[k] / 1.7))
+    runs.push([i, n])
+    let seg = 1
+    for (let j = 0; j < n; j++, i++) {
+      const u = loop ? j / n : j / (n - 1), d = u * len[k]
+      while (seg < a.length - 1 && a[seg] < d) seg++
+      const f = (d - a[seg - 1]) / (a[seg] - a[seg - 1] || 1)
+      X[i] = p[seg * 2 - 2] + (p[seg * 2] - p[seg * 2 - 2]) * f
+      Y[i] = p[seg * 2 - 1] + (p[seg * 2 + 1] - p[seg * 2 - 1]) * f
+      Z[i] = (s.z ?? 0) + wave * Math.sin(u * cycles * TAU + k * 1.9)
+      V[i] = loop || j < n - 1 ? 1 : 0
+    }
+    if (!s.closed) { E[i - n] = 1; E[i - 2] = 2 }
+    if (!loop) {
+      const e = i - 1, nx = strokes[(k + 1) % strokes.length]
+      for (let g = 1; g <= lift; g++, i++) {
+        const f = g / (lift + 1)
+        X[i] = X[e] + (nx.pts[0] - X[e]) * f; Y[i] = Y[e] + (nx.pts[1] - Y[e]) * f
+        Z[i] = Z[e] + ((nx.z ?? 0) - Z[e]) * f
+      }
+    }
+  })
+  const lv: Level = { N, X, Y, Z, V, E, RX, RY, runs, tips: [] }
+  o.relief?.(lv)
+  // the ring it closes into: whichever way of wrapping the path round a circle moves the points least
+  let best = -1, bw = 1, bd = 1, ba = 0
+  for (const w of o.wind ? [o.wind] : [1, 2, 3]) for (const dir of [1, -1]) {
+    let re = 0, im = 0
+    for (let j = 0; j < N; j++) {
+      const a = (-dir * w * TAU * j) / N, c = Math.cos(a), s = Math.sin(a)
+      re += X[j] * c - Y[j] * s; im += X[j] * s + Y[j] * c
+    }
+    const m = Math.hypot(re, im)
+    if (m > best + 1e-6) { best = m; bw = w; bd = dir; ba = Math.atan2(im, re) }
+  }
+  for (let j = 0; j < N; j++) { const a = ba + (bd * bw * TAU * j) / N; RX[j] = Math.cos(a) * RING; RY[j] = Math.sin(a) * RING }
+  return lv
+}
+export function makeShape(strokes: StrokeDef[], o: Opts = {}): Shape {
+  return { levels: DETAIL.map((n) => build(strokes, n, o)), nib: o.nib ?? 1, hair: o.hair ?? 1, turn: o.turn ?? 0 }
+}
+
+// ---- the logo: its centre line, rounded off (the source is 130 straight pieces) ----
+const logo: number[] = []
+{
+  const raw: number[] = []
+  LINE.replace(/(-?\d+(?:\.\d+)?)[ ,](-?\d+(?:\.\d+)?)/g, (_m, x, y) => {
+    raw.push((parseFloat(x) - 483.5) / 383, (parseFloat(y) - 450) / 383)
+    return ''
+  })
+  const n = raw.length / 2, at = (i: number, q: number) => raw[(((i % n) + n) % n) * 2 + q]
+  for (let i = 0; i < n; i++) for (let s = 0; s < 8; s++) {
+    const t = s / 8, t2 = t * t, t3 = t2 * t
+    for (let q = 0; q < 2; q++) {
+      const p0 = at(i - 1, q), p1 = at(i, q), p2 = at(i + 1, q), p3 = at(i + 2, q)
+      logo.push(0.5 * (2 * p1 + (p2 - p0) * t + (2 * p0 - 5 * p1 + 4 * p2 - p3) * t2 + (3 * p1 - p0 - 3 * p2 + p3) * t3))
+    }
+  }
+  logo.push(logo[0], logo[1])
+}
+export const BLOOM = makeShape([{ pts: logo, closed: true }], {
+  wave: 0,
+  // each loop leaves its tip low and comes back high, so every crossing has a clear over and under
+  relief: (lv) => {
+    const { N, X, Y, Z, tips } = lv, r = new Float32Array(N), w = Math.round(N / 30)
+    for (let i = 0; i < N; i++) r[i] = Math.hypot(X[i], Y[i])
+    for (let i = 0; i < N; i++) {
+      let top = r[i] > 0.9
+      for (let d = 1; d <= w && top; d++) if (r[(i + d) % N] > r[i] || r[(i - d + N) % N] >= r[i]) top = false
+      if (top) tips.push(i)
+    }
+    for (let j = 0; j < tips.length; j++) {
+      const a = tips[j], b = tips[(j + 1) % tips.length], span = (b - a + N) % N || N
+      for (let d = 0; d < span; d++) Z[(a + d) % N] = -0.17 * Math.sin((d / span) * TAU)
+    }
+  },
+})
+
+export type RGB = [number, number, number]
+export const TONES: Record<string, { hi: RGB; lo: RGB }> = {
+  white: { hi: [255, 255, 255], lo: [128, 166, 202] },
+  butter: { hi: [250, 229, 160], lo: [196, 154, 72] },
+  clay: { hi: [236, 168, 132], lo: [168, 96, 64] },
+  sky: { hi: [200, 225, 240], lo: [104, 152, 190] },
+}
+export const mixRGB = (a: RGB, b: RGB, t: number): RGB => [a[0] + (b[0] - a[0]) * t, a[1] + (b[1] - a[1]) * t, a[2] + (b[2] - a[2]) * t]
+
+export type Pose = {
+  cx: number; cy: number; R: number
+  rx: number; ry: number; rz: number
+  /** 0 = the ring, 1 = the shape */
+  knot: number
+  depth: number; alpha: number
+  hi: RGB; lo: RGB
+  /** the pen point travelling the line, trailing clay: its strength, and where it is (0..1) */
+  pen?: number; penAt?: number
+  /** dark rim on the ribbon's edges, and the flat shadow it throws on the page */
+  edge?: number; shadow?: number
+  /** which detail level to draw (0 full, 1 light) */
+  lod?: number
+}
+
+// scratch buffers shared by every draw call
+const mx = new Float32Array(MAXN), my = new Float32Array(MAXN), mz = new Float32Array(MAXN), mk = new Float32Array(MAXN)
+const ox = new Float32Array(MAXN), oy = new Float32Array(MAXN)
+const lit = new Float32Array(MAXN), raw2 = new Float32Array(MAXN)
+const side = new Int8Array(MAXN), rim = new Float32Array(MAXN), wid = new Float32Array(MAXN)
+const shade = new Uint8Array(MAXN), ckey = new Float32Array(MAXN), corder = new Uint16Array(MAXN)
+const BG: RGB = [42, 90, 133] // the page blue: a faded ribbon is mixed toward it instead of made see-through
+const GLINT: RGB = [217, 138, 99] // the pen point leaves a clay trail (the palette's orange)
+const tmp = { x: 0, y: 0, z: 0, k: 1 }
+const PAL = 40
+const FADES = 12 // steps in the pen trail's fade
+const pal: string[] = new Array(PAL + 1)
+let drawn: Level = BLOOM.levels[0]
+
+/** Model-plane point -> screen, for drawings that live in the shape's own plane. */
+export function project(p: Pose, x: number, y: number, z = 0) {
+  const cz = Math.cos(p.rz), sz = Math.sin(p.rz), cxr = Math.cos(p.rx), sxr = Math.sin(p.rx), cyr = Math.cos(p.ry), syr = Math.sin(p.ry)
+  const x1 = x * cz - y * sz, y1 = x * sz + y * cz
+  const y2 = y1 * cxr - z * sxr, z2 = y1 * sxr + z * cxr
+  const x3 = x1 * cyr + z2 * syr, z3 = -x1 * syr + z2 * cyr
+  const k = CAM / (CAM - z3)
+  tmp.x = p.cx + x3 * p.R * k; tmp.y = p.cy + y2 * p.R * k; tmp.z = z3; tmp.k = k
+  return tmp
+}
+
+/** Screen position of the line at a point along one stroke (0..1), valid after drawShape ran. */
+export function pointOn(stroke: number, u: number) {
+  const run = drawn.runs[Math.min(stroke, drawn.runs.length - 1)], i = run[0] + Math.round(Math.max(0, Math.min(1, u)) * (run[1] - 1))
+  tmp.x = mx[i]; tmp.y = my[i]; tmp.z = mz[i]; tmp.k = mk[i]
+  return tmp
+}
+/** Where the logo's five tips are on screen right now (after drawShape(BLOOM)). */
+export function tipPoints() { return drawn.tips.map((i) => ({ x: mx[i], y: my[i], z: mz[i] })) }
+
+
+export function drawShape(ctx: CanvasRenderingContext2D, shape: Shape, p: Pose) {
+  if (p.alpha <= 0.004 || p.R < 2) return
+  const lv = shape.levels[p.lod ?? 0], { N, X, Y, Z, V, E, RX, RY } = lv
+  drawn = lv
+  const kn = p.knot, zs = p.depth * kn
+  const nib = 1 + (shape.nib - 1) * kn, hairW = HAIR * (1 + (shape.hair - 1) * kn) * p.R
+  // the pen lifts between strokes: those stretches only fill in once the strokes are nearly on the ring (and are
+  // gone before the shape is half formed), so no stray line ever crosses a half-made shape
+  const lw = Math.max(0, 1 - kn / 0.42), liftW = lw * lw * (3 - 2 * lw)
+  const cz = Math.cos(p.rz), sz = Math.sin(p.rz), cxr = Math.cos(p.rx), sxr = Math.sin(p.rx), cyr = Math.cos(p.ry), syr = Math.sin(p.ry)
+  // nib after the model rotation, in view space (z kept for the lighting)
+  const ct = Math.cos(shape.turn * kn), st = Math.sin(shape.turn * kn), nbx = NIB_X * ct - NIB_Y * st, nby = NIB_X * st + NIB_Y * ct
+  const hx1 = (nbx * cz - nby * sz) * nib, hy1 = (nbx * sz + nby * cz) * nib
+  const hx = hx1 * cyr + hy1 * sxr * syr, hy = hy1 * cxr, hz = -hx1 * syr + hy1 * sxr * cyr
+  for (let i = 0; i < N; i++) {
+    const x = RX[i] + (X[i] - RX[i]) * kn, y = RY[i] + (Y[i] - RY[i]) * kn, z = Z[i] * zs
+    const x1 = x * cz - y * sz, y1 = x * sz + y * cz
+    const y2 = y1 * cxr - z * sxr, z2 = y1 * sxr + z * cxr
+    const x3 = x1 * cyr + z2 * syr, z3 = -x1 * syr + z2 * cyr
+    const k = CAM / (CAM - z3), s = p.R * k
+    mx[i] = p.cx + x3 * s; my[i] = p.cy + y2 * s; mz[i] = z3; mk[i] = k
+    ox[i] = hx * s; oy[i] = hy * s
+  }
+  // light per piece: the tape's normal against a lamp up and to the left, two-sided
+  const hl = Math.hypot(hx, hy, hz) || 1
+  for (let i = 0; i < N; i++) {
+    const j = i + 1 === N ? 0 : i + 1
+    const tx = (mx[j] - mx[i]) / p.R, ty = (my[j] - my[i]) / p.R, tz = mz[j] - mz[i]
+    let nx = ty * hz - tz * hy, ny = tz * hx - tx * hz, nz = tx * hy - ty * hx
+    const nl = Math.hypot(nx, ny, nz) || 1
+    nx /= nl; ny /= nl; nz /= nl
+    const facing = Math.abs(nx * -0.38 + ny * -0.52 + nz * 0.76)
+    const thin = nl / (hl * (Math.hypot(tx, ty, tz) || 1)) // 0 where the nib runs along the stroke
+    raw2[i] = Math.min(1, 0.16 + 1.04 * facing) * (0.8 + 0.2 * thin) + (mz[i] + mz[j]) * 0.1
+    side[i] = tx * hy - ty * hx < 0 ? -1 : 1
+    wid[i] = (Math.abs((mx[j] - mx[i]) * oy[i] - (my[j] - my[i]) * ox[i]) / (Math.hypot(mx[j] - mx[i], my[j] - my[i]) || 1)) * 2
+  }
+  // where the stroke turns past the nib's own angle the tape folds over itself: no rim there, or it would show
+  // as lines inside the ribbon
+  const reach = Math.max(4, Math.round(N / 56))
+  let since = reach
+  for (let i = -reach; i < N; i++) {
+    const q = (i + N) % N
+    since = side[q] !== side[(q + N - 1) % N] ? 0 : since + 1
+    if (i >= 0) rim[i] = since
+  }
+  since = reach
+  for (let i = N - 1 + reach; i >= 0; i--) {
+    const q = i % N
+    since = side[q] !== side[(q + 1) % N] ? 0 : since + 1
+    if (i < N) rim[i] = Math.max(0, Math.min(1, (Math.min(rim[i], since) - 1) / (reach - 1))) * Math.max(0, Math.min(1, (wid[i] - hairW * mk[i]) / (hairW * 0.6)))
+  }
+  // the line is made of short straight pieces; average the light along it so no slats show
+  const span = Math.max(3, Math.round(N / 80))
+  let run = 0
+  for (let d = -span; d <= span; d++) run += raw2[(d + N) % N]
+  for (let i = 0; i < N; i++) {
+    lit[i] = run / (span * 2 + 1)
+    run += raw2[(i + span + 1) % N] - raw2[(i - span + N) % N]
+  }
+
+  const a = Math.min(1, p.alpha)
+  for (let q = 0; q <= PAL; q++) {
+    const t = q / PAL
+    pal[q] = `rgb(${(BG[0] + (p.lo[0] + (p.hi[0] - p.lo[0]) * t - BG[0]) * a) | 0},${(BG[1] + (p.lo[1] + (p.hi[1] - p.lo[1]) * t - BG[1]) * a) | 0},${(BG[2] + (p.lo[2] + (p.hi[2] - p.lo[2]) * t - BG[2]) * a) | 0})`
+  }
+
+  // the flat shadow the whole shape throws on the page: one fill, so overlaps never double up
+  const sh = (p.shadow ?? 0) * a
+  if (sh > 0.01) {
+    const dx = p.R * 0.05, dy = p.R * 0.075
+    ctx.fillStyle = ctx.strokeStyle = `rgba(14,36,56,${0.3 * sh})`
+    ctx.beginPath()
+    for (let i = 0; i < N; i++) {
+      const w = V[i] ? 1 : liftW
+      if (w < 0.04) continue
+      const j = i + 1 === N ? 0 : i + 1
+      const flip = (mx[j] - mx[i]) * oy[i] - (my[j] - my[i]) * ox[i] < 0
+      const u = flip ? j : i, v = flip ? i : j
+      ctx.moveTo(mx[u] - ox[u] * w + dx, my[u] - oy[u] * w + dy); ctx.lineTo(mx[u] + ox[u] * w + dx, my[u] + oy[u] * w + dy)
+      ctx.lineTo(mx[v] + ox[v] * w + dx, my[v] + oy[v] * w + dy); ctx.lineTo(mx[v] - ox[v] * w + dx, my[v] - oy[v] * w + dy)
+      ctx.closePath()
+    }
+    ctx.fill()
+    ctx.lineWidth = hairW; ctx.lineCap = 'round'; ctx.lineJoin = 'round'
+    ctx.beginPath()
+    for (let i = 0; i < N; i++) {
+      if (!V[i]) continue
+      const j = i + 1 === N ? 0 : i + 1
+      ctx.moveTo(mx[i] + dx, my[i] + dy); ctx.lineTo(mx[j] + dx, my[j] + dy)
+    }
+    ctx.stroke()
+  }
+
+  const edgeA = a * (p.edge ?? 0.34)
+  const edgeCol = `rgba(16,38,58,${edgeA})`
+  const penS = (p.pen ?? 0) * kn * kn
+  const penOn = penS > 0.01
+  // the pen point glides between the line's points, so it never ticks from one to the next
+  const headAt = ((((p.penAt ?? 0) % 1) + 1) % 1) * N, head = Math.floor(headAt) % N, headF = headAt - Math.floor(headAt)
+  const TRAIL = Math.round(N / 9)
+  const formed = kn > 0.96
+  for (let i = 0; i < N; i++) shade[i] = Math.round(Math.max(0, Math.min(1, lit[i])) * PAL)
+  // one piece of tape, added to the open path: wound the same way every time (so overlaps never cancel) and
+  // run a hair past each end (so no seam shows between pieces)
+  const quad = (i: number, w: number) => {
+    const j = i + 1 === N ? 0 : i + 1
+    let ux = mx[j] - mx[i], uy = my[j] - my[i]
+    const l = Math.hypot(ux, uy) || 1
+    ux = (ux / l) * 0.6; uy = (uy / l) * 0.6
+    if (side[i] > 0) {
+      ctx.moveTo(mx[i] - ox[i] * w - ux, my[i] - oy[i] * w - uy); ctx.lineTo(mx[i] + ox[i] * w - ux, my[i] + oy[i] * w - uy)
+      ctx.lineTo(mx[j] + ox[j] * w + ux, my[j] + oy[j] * w + uy); ctx.lineTo(mx[j] - ox[j] * w + ux, my[j] - oy[j] * w + uy)
+    } else {
+      ctx.moveTo(mx[j] - ox[j] * w + ux, my[j] - oy[j] * w + uy); ctx.lineTo(mx[j] + ox[j] * w + ux, my[j] + oy[j] * w + uy)
+      ctx.lineTo(mx[i] + ox[i] * w - ux, my[i] + oy[i] * w - uy); ctx.lineTo(mx[i] - ox[i] * w - ux, my[i] - oy[i] * w - uy)
+    }
+    ctx.closePath()
+  }
+  // Painted back to front in short lengths of tape (the order only matters where one loop crosses another).
+  // Within a length, pieces of the same shade go down as one fill, and the rim as one stroke: a few hundred
+  // canvas calls a frame instead of thousands.
+  const CH = Math.max(2, Math.round(N / 80)), NC = Math.ceil(N / CH)
+  for (let c = 0; c < NC; c++) {
+    let sum = 0, cnt = 0
+    for (let i = c * CH; i < Math.min(N, (c + 1) * CH); i++, cnt++) sum += mz[i] + mz[i + 1 === N ? 0 : i + 1]
+    ckey[c] = sum / cnt + c * 1e-6
+    corder[c] = c
+  }
+  corder.subarray(0, NC).sort((u, v) => ckey[u] - ckey[v])
+  for (let n = 0; n < NC; n++) {
+    const c0 = corder[n] * CH, c1 = Math.min(N, c0 + CH)
+    let odd = false, edged = false, trail = 0
+    for (let i = c0; i < c1; i++) {
+      const c = shade[i]
+      let seen = false
+      for (let q = c0; q < i; q++) if (shade[q] === c) { seen = true; break }
+      if (seen) continue
+      ctx.fillStyle = ctx.strokeStyle = pal[c]
+      ctx.beginPath()
+      let any = false
+      for (let q = i; q < c1; q++) {
+        if (shade[q] !== c) continue
+        const w = V[q] ? 1 : liftW
+        if (w >= 0.04) { quad(q, w); any = true }
+      }
+      if (any) ctx.fill()
+      // the hairline only where the nib runs thin; elsewhere it is inside the tape and would poke out of its ends
+      any = false
+      for (let q = i; q < c1; q++) {
+        if (shade[q] !== c) continue
+        if (!V[q] || (E[q] && formed)) { odd = true; continue }
+        if (wid[q] >= hairW * mk[q] * 1.12) continue
+        if (!any) { ctx.lineCap = 'round'; ctx.lineWidth = Math.max(0.6, hairW * mk[q]); ctx.beginPath(); any = true }
+        const j = q + 1 === N ? 0 : q + 1
+        ctx.moveTo(mx[q], my[q]); ctx.lineTo(mx[j], my[j])
+      }
+      if (any) ctx.stroke()
+    }
+    if (odd) for (let i = c0; i < c1; i++) {
+      // pen lifts (thinning away) and the square-cut ends of open strokes, one by one
+      const w = V[i] ? 1 : liftW
+      if ((V[i] && !(E[i] && formed)) || w < 0.04 || wid[i] * w >= hairW * mk[i] * 1.12) continue
+      const j = i + 1 === N ? 0 : i + 1
+      ctx.strokeStyle = pal[shade[i]]; ctx.lineWidth = Math.max(0.6, hairW * mk[i] * w); ctx.lineCap = V[i] ? 'butt' : 'round'
+      ctx.beginPath(); ctx.moveTo(mx[i], my[i]); ctx.lineTo(mx[j], my[j]); ctx.stroke()
+    }
+    if (edgeA > 0.01) {
+      for (let i = c0; i < c1; i++) {
+        if (!V[i] || rim[i] < 0.5) continue
+        if (!edged) { ctx.strokeStyle = edgeCol; ctx.lineWidth = 0.9; ctx.lineCap = 'butt'; ctx.beginPath(); edged = true }
+        const j = i + 1 === N ? 0 : i + 1
+        ctx.moveTo(mx[i] - ox[i], my[i] - oy[i]); ctx.lineTo(mx[j] - ox[j], my[j] - oy[j])
+        ctx.moveTo(mx[i] + ox[i], my[i] + oy[i]); ctx.lineTo(mx[j] + ox[j], my[j] + oy[j])
+        if (E[i] === 1 && formed) { ctx.moveTo(mx[i] - ox[i], my[i] - oy[i]); ctx.lineTo(mx[i] + ox[i], my[i] + oy[i]) }
+        if (E[i] === 2 && formed) { ctx.moveTo(mx[j] - ox[j], my[j] - oy[j]); ctx.lineTo(mx[j] + ox[j], my[j] + oy[j]) }
+      }
+      if (edged) ctx.stroke()
+    }
+    if (penOn) {
+      // the trail fades by colour, not by see-through, so its round joints never show as beads; twelve steps of fade
+      for (let i = c0; i < c1; i++) { const d = (headAt - i + N) % N; if (V[i] && d < TRAIL) trail |= 1 << Math.min(FADES - 1, Math.floor((1 - d / TRAIL) * FADES)) }
+      const t = shade[c0] / PAL, r0 = p.lo[0] + (p.hi[0] - p.lo[0]) * t, g0 = p.lo[1] + (p.hi[1] - p.lo[1]) * t, b0 = p.lo[2] + (p.hi[2] - p.lo[2]) * t
+      for (let lv = 0; trail && lv < FADES; lv++) {
+        if (!(trail & (1 << lv))) continue
+        const fade = (lv + 0.5) / FADES, g = fade * fade * penS * a
+        ctx.strokeStyle = `rgb(${(r0 + (GLINT[0] - r0) * g) | 0},${(g0 + (GLINT[1] - g0) * g) | 0},${(b0 + (GLINT[2] - b0) * g) | 0})`
+        ctx.lineCap = 'round'; ctx.lineWidth = Math.max(1.5, hairW * mk[c0] * (0.5 + 1.1 * fade))
+        ctx.beginPath()
+        for (let i = c0; i < c1; i++) {
+          const d = (headAt - i + N) % N
+          if (!V[i] || d >= TRAIL || Math.min(FADES - 1, Math.floor((1 - d / TRAIL) * FADES)) !== lv) continue
+          const j = i + 1 === N ? 0 : i + 1
+          ctx.moveTo(mx[i], my[i]); ctx.lineTo(mx[j], my[j])
+        }
+        ctx.stroke()
+      }
+      if (trail && head >= c0 && head < c1 && V[head]) {
+        const j = head + 1 === N ? 0 : head + 1
+        ctx.globalAlpha = a * penS
+        ctx.fillStyle = '#FFF6D6'
+        ctx.beginPath(); ctx.arc(mx[head] + (mx[j] - mx[head]) * headF, my[head] + (my[j] - my[head]) * headF, Math.max(2.5, hairW * mk[head] * 1.15), 0, TAU); ctx.fill()
+        ctx.globalAlpha = 1
+      }
+    }
+  }
+}
+
+/** The same ribbon as a flat one-colour mark (the nav logo): no light, no depth, one fill. */
+export function drawFlat(ctx: CanvasRenderingContext2D, shape: Shape, o: { cx: number; cy: number; R: number; rz: number; knot: number; color: string; lod?: number }) {
+  const { N, X, Y, V, RX, RY } = shape.levels[o.lod ?? 1]
+  const kn = o.knot, c = Math.cos(o.rz), s = Math.sin(o.rz)
+  const nib = (1 + (shape.nib - 1) * kn) * o.R, lw = Math.max(0, 1 - kn / 0.42), liftW = lw * lw * (3 - 2 * lw)
+  const ct = Math.cos(shape.turn * kn + o.rz), st = Math.sin(shape.turn * kn + o.rz)
+  const hx = (NIB_X * ct - NIB_Y * st) * nib, hy = (NIB_X * st + NIB_Y * ct) * nib
+  for (let i = 0; i < N; i++) {
+    const x = RX[i] + (X[i] - RX[i]) * kn, y = RY[i] + (Y[i] - RY[i]) * kn
+    mx[i] = o.cx + (x * c - y * s) * o.R; my[i] = o.cy + (x * s + y * c) * o.R
+  }
+  ctx.fillStyle = ctx.strokeStyle = o.color
+  ctx.beginPath()
+  for (let i = 0; i < N; i++) {
+    const w = V[i] ? 1 : liftW
+    if (w < 0.04) continue
+    const j = i + 1 === N ? 0 : i + 1
+    const flip = (mx[j] - mx[i]) * hy - (my[j] - my[i]) * hx < 0, u = flip ? j : i, v = flip ? i : j
+    ctx.moveTo(mx[u] - hx * w, my[u] - hy * w); ctx.lineTo(mx[u] + hx * w, my[u] + hy * w)
+    ctx.lineTo(mx[v] + hx * w, my[v] + hy * w); ctx.lineTo(mx[v] - hx * w, my[v] - hy * w)
+    ctx.closePath()
+  }
+  ctx.fill()
+  ctx.lineWidth = HAIR * (1 + (shape.hair - 1) * kn) * o.R; ctx.lineCap = 'round'; ctx.lineJoin = 'round'
+  ctx.beginPath()
+  for (let i = 0; i < N; i++) {
+    if (!V[i] && liftW < 0.04) continue
+    const j = i + 1 === N ? 0 : i + 1
+    ctx.moveTo(mx[i], my[i]); ctx.lineTo(mx[j], my[j])
+  }
+  ctx.stroke()
+}
+
+/** Stroke numbers of a shape, longest first (so a drawing can ride its main lines). */
+export function mainStrokes(shape: Shape) {
+  return shape.levels[0].runs.map((r, i) => [i, r[1]]).sort((a, b) => b[1] - a[1]).map((r) => r[0])
+}
+/** Which way a stroke runs round the shape's centre: 1 clockwise on screen, -1 the other way. */
+export function turnOf(shape: Shape, stroke: number) {
+  const { X, Y, runs } = shape.levels[0], [a, n] = runs[stroke]
+  let sum = 0
+  for (let i = a; i < a + n - 1; i++) sum += X[i] * Y[i + 1] - X[i + 1] * Y[i]
+  return sum >= 0 ? 1 : -1
+}

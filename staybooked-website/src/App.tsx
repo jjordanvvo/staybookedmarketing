@@ -1,5 +1,5 @@
 import { useEffect } from 'react'
-import { BrowserRouter, Routes, Route, useLocation } from 'react-router-dom'
+import { BrowserRouter, Routes, Route, Navigate, useLocation } from 'react-router-dom'
 import ScrollProgress from '@/components/ui/ScrollProgress'
 import Home from '@/pages/Home'
 import Privacy from '@/pages/Privacy'
@@ -9,7 +9,6 @@ import Healthcare from '@/pages/Healthcare'
 import NicheDetail from '@/pages/NicheDetail'
 import Book from '@/pages/Book'
 import Analytics from '@/components/Analytics'
-import Team from '@/pages/Team'
 import NotFound from '@/pages/NotFound'
 import System from '@/pages/System'
 import Services from '@/pages/Services'
@@ -56,7 +55,8 @@ export default function App() {
         <Route path="/free-call" element={<FreeCall />} />
         <Route path="/healthcare" element={<Healthcare />} />
       <Route path="/niches/:id" element={<NicheDetail />} />
-      <Route path="/team" element={<Team />} />
+      {/* the team page is gone (12/22): old links land on the story in About */}
+      <Route path="/team" element={<Navigate to="/#about" replace />} />
       <Route path="/book" element={<Book />} />
       <Route path="/the-system" element={<System />} />
       <Route path="/services" element={<Services />} />
