@@ -64,6 +64,11 @@
       "source": "/answers/marketing-agency-cost-san-diego",
       "destination": "/answers/marketing-agency-cost",
       "permanent": true
+    },
+    {
+      "source": "/team",
+      "destination": "/#about",
+      "permanent": true
     }
   ],
   "rewrites": [
