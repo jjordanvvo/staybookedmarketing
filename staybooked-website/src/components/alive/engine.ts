@@ -128,7 +128,7 @@ const logo: number[] = []
     }
   }
   // the line starts and ends at the tip of a loop (the upper left one), so that is where a thread leaves the logo
-  // or arrives at it: the side the opening's strand comes in from
+  // or arrives at it
   let far = 0, most = -9
   for (let i = 0; i < logo.length / 2; i++) {
     const x = logo[i * 2], y = logo[i * 2 + 1], r = Math.hypot(x, y), toward = r > 0.9 ? r + (x * -0.6 + y * -0.8) / r : -9
@@ -515,16 +515,6 @@ export function anchorOf(shape: Shape, p: Pose, end: boolean, out: Anchor) {
   out.x = one.x; out.y = one.y; out.ox = one.ox; out.oy = one.oy; out.tx = tx / l; out.ty = ty / l
   return out
 }
-/** The same for a flat mark (drawFlat): where its line ends, so a strand can let go from there. */
-export function flatAnchor(shape: Shape, o: { cx: number; cy: number; R: number; rz: number; lod?: number }, out: Anchor) {
-  const { N, X, Y } = shape.levels[o.lod ?? 1], c = Math.cos(o.rz), s = Math.sin(o.rz), step = Math.max(2, Math.round(N / 200))
-  const ct = Math.cos(shape.turn + o.rz), st = Math.sin(shape.turn + o.rz), q = N - step
-  const tx = (X[0] - X[q]) * c - (Y[0] - Y[q]) * s, ty = (X[0] - X[q]) * s + (Y[0] - Y[q]) * c, l = Math.hypot(tx, ty) || 1
-  out.x = o.cx + (X[0] * c - Y[0] * s) * o.R; out.y = o.cy + (X[0] * s + Y[0] * c) * o.R
-  out.ox = (NIB_X * ct - NIB_Y * st) * shape.nib * o.R; out.oy = (NIB_X * st + NIB_Y * ct) * shape.nib * o.R
-  out.tx = tx / l; out.ty = ty / l
-  return out
-}
 
 /** Points along a thread */
 export const THREAD_N = 96
@@ -555,8 +545,6 @@ export type Thread = {
   /** the tape's colours at each end */
   hi: RGB; lo: RGB; hi2: RGB; lo2: RGB
   alpha: number
-  /** how narrow the tape runs between its ends, against the nib (the middle of a thread is close to a plain line) */
-  thin?: number
   shadow?: number; edge?: number
   /** the pen point at the growing end, trailing clay */
   head?: number
@@ -568,7 +556,7 @@ export function drawThread(ctx: CanvasRenderingContext2D, t: Thread) {
   const last = THREAD_N - 1, P = t.pts
   const wa = Math.max(0, Math.min(1, t.from)) * last, wb = Math.max(0, Math.min(1, t.to)) * last
   if (wb - wa < 0.01 || t.alpha <= 0.004) return
-  const thin = t.thin ?? 0.3, al = Math.min(1, t.alpha)
+  const al = Math.min(1, t.alpha)
   // the points that are down, the cut ends first and last
   const ia = Math.min(last - 1, Math.floor(wa)), ib = Math.max(ia, Math.min(last - 1, Math.ceil(wb) - 1))
   let n = 0
@@ -576,7 +564,7 @@ export function drawThread(ctx: CanvasRenderingContext2D, t: Thread) {
     const u0 = i === ia ? wa : i === ib + 1 ? wb : i, f = u0 - Math.floor(u0), k = Math.min(last - 1, Math.floor(u0)), u = u0 / last
     const fx = u0 >= last ? 1 : f
     qx[n] = P[k * 2] + (P[k * 2 + 2] - P[k * 2]) * fx; qy[n] = P[k * 2 + 1] + (P[k * 2 + 3] - P[k * 2 + 1]) * fx
-    const w = 1 - (1 - thin) * Math.pow(Math.sin(Math.PI * u), 0.6)
+    const w = 1 - 0.7 * Math.pow(Math.sin(Math.PI * u), 0.6)
     qox[n] = (t.a.ox + (t.b.ox - t.a.ox) * u) * w; qoy[n] = (t.a.oy + (t.b.oy - t.a.oy) * u) * w; qu[n] = u
   }
   const hairAt = (u: number) => HAIR * (t.Ra + (t.Rb - t.Ra) * u)

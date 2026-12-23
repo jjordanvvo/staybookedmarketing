@@ -37,8 +37,6 @@ html:root:has(.alive) .scroll-progress { background: #D98A63; height: 3px; }
 
 /* ---------- the stage ---------- */
 .alive .lv-cv { position: fixed; left: 0; top: 0; width: 100vw; height: 100vh; z-index: 0; pointer-events: none; }
-/* the opening's own canvas: above the nav, so the logo can lift out of it; removed when the opening is over */
-.alive .lv-intro { position: fixed; left: 0; top: 0; z-index: 150; pointer-events: none; }
 
 /* ---------- sections ---------- */
 .alive .lv-sec {
@@ -160,14 +158,12 @@ html:root:has(.alive) .scroll-progress { background: #D98A63; height: 3px; }
 
 /* ---------- about, chat ---------- */
 .alive .lv-about .lv-copy { width: min(100%, 33rem, 41vw); }
-.alive .lv-fit > .lv-slot { display: none; }
 .alive .lv-fit .fc { padding-top: clamp(72px, 12vh, 140px); padding-bottom: clamp(72px, 12vh, 140px); }
 
 /* ---------- questions ---------- */
 .alive .lv-faq { padding-bottom: clamp(48px, 9vh, 110px); }
 .alive .lv-faq .lv-left { margin-block: 0; width: min(100%, 46rem, 56vw); }
 .alive .lv-faq-col { width: 100%; }
-.alive .lv-faq > .lv-slot { display: none; }
 .alive .lv-faq-list { border-bottom: 1px solid var(--lv-line); }
 .alive .lv-faq-item { border-top: 1px solid var(--lv-line); transition: border-color 0.5s var(--lv-ease); }
 .alive .lv-faq-h { margin: 0; line-height: 0 !important; }
@@ -195,26 +191,14 @@ html:root:has(.alive) .scroll-progress { background: #D98A63; height: 3px; }
 
 /* ---------- stacked layout: phones and upright tablets ---------- */
 @media (max-width: 819px) {
-  .alive .lv-sec { min-height: 0; padding-top: clamp(64px, 10vh, 96px); }
-  .alive .lv-slot { display: block; height: 78vw; max-height: 60svh; z-index: 0; }
-  /* the left block dissolves, so the drawing's window can sit between the title and the copy */
-  .alive .lv-left { display: contents; }
-  .alive .lv-left > * { position: relative; z-index: 3; }
-  .alive .lv-left > .lv-label { order: 0; }
-  .alive .lv-left > .lv-word { order: 1; margin-top: 14px; }
-  .alive .lv-sec > .lv-slot { order: 2; }
-  .alive .lv-left > .lv-copy { order: 3; width: 100%; padding-bottom: clamp(16px, 3vh, 40px); }
+  /* the drawing is pinned behind the words (layout C), so each section is tall enough to give its shape a moment */
+  .alive .lv-sec { min-height: 84svh; padding-top: clamp(64px, 10vh, 96px); }
+  .alive .lv-left, .alive .lv-left-wide, .alive .lv-faq .lv-left { width: 100%; }
   .alive .lv-copy, .alive .lv-copy-wide, .alive .lv-about .lv-copy, .alive .lv-how .lv-copy { width: 100%; }
-  .alive .lv-fit > .lv-slot { display: block; height: 46vw; margin-top: clamp(40px, 7vh, 72px); }
-  .alive .lv-fit .fc { padding-top: 8px; }
   .alive .lv-hero { min-height: 100svh; padding-top: calc(70px + 16px); padding-bottom: 28px; }
-  .alive .lv-hero .lv-slot { height: auto; flex: 1 1 auto; min-height: 66vw; max-height: none; }
+  .alive .lv-hero .lv-slot { display: block; z-index: 0; height: auto; flex: 1 1 auto; min-height: 66vw; max-height: none; }
   .alive .lv-hero-foot { margin-top: 20px; }
-  .alive .lv-how .lv-left > .lv-copy { order: 1; padding: 14px 0 0; }
-  .alive .lv-how > .lv-slot { order: 2; height: 70vw; }
-  .alive .lv-tabs { order: 3; width: 100%; }
-  .alive .lv-faq > .lv-slot { display: block; order: 2; height: 50vw; }
-  .alive .lv-faq .lv-left > .lv-faq-col { order: 3; width: 100%; }
+  .alive .lv-left > .lv-tabs, .alive .lv-faq .lv-left > .lv-faq-col { width: 100%; }
   .alive .lv-contact-grid { grid-template-columns: minmax(0, 1fr); }
   .alive .lv-contact > .lv-word { order: 5; margin-top: 28px; padding-bottom: 10px; }
   .alive .lv-tab-btn { grid-template-columns: auto 1fr auto; }

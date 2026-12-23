@@ -13,7 +13,7 @@ import { serviceById } from '@/lib/services'
 /**
  * The home page's sections (12/22 rebuild). Same words as before: label, title and copy as one block on the left,
  * so the ribbon on the right can turn into the thing each one is about. Every section names its scene
- * (data-scene, see scenes.ts) and leaves a window (data-slot) where the drawing sits on phones. The wording still
+ * (data-scene, see scenes.ts) and on phones the drawing is pinned behind the words (the hero leaves it a window, data-slot, to start in). The wording still
  * comes from the shared data files, so the prerender and the other pages stay in step.
  */
 
@@ -68,7 +68,6 @@ export function WhyScene() {
           </p>
         </div>
       </div>
-      <Slot />
     </section>
   )
 }
@@ -106,7 +105,6 @@ export function StepScene({ i }: { i: number }) {
           )}
         </div>
       </div>
-      <Slot />
     </section>
   )
 }
@@ -180,7 +178,6 @@ export function HowScene() {
           })}
         </div>
       </div>
-      <Slot />
     </section>
   )
 }
@@ -200,7 +197,6 @@ export function SystemScene() {
           </Link>
         </div>
       </div>
-      <Slot />
     </section>
   )
 }
@@ -220,7 +216,6 @@ export function AboutScene() {
           ))}
         </div>
       </div>
-      <Slot />
     </section>
   )
 }
@@ -228,7 +223,6 @@ export function AboutScene() {
 export function FitScene() {
   return (
     <div className="lv-fit" data-scene="fit">
-      <Slot />
       <FitCheck />
     </div>
   )
@@ -273,7 +267,6 @@ export function FaqScene() {
           </div>
         </div>
       </div>
-      <Slot />
     </section>
   )
 }

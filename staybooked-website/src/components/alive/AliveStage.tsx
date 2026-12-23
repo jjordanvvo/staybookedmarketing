@@ -1,6 +1,5 @@
 import { useEffect, useRef } from 'react'
-import { anchorOf, BLOOM, drawFlat, drawShape, drawThread, flatAnchor, mainStrokes, mixRGB, newAnchor, pointOn, project, THREAD_N, threadPath, tipPoints, TONES, turnOf, type Pose, type RGB, type Shape } from './engine'
-import { navBloom } from '@/components/ui/NavBloom'
+import { anchorOf, BLOOM, drawShape, drawThread, mainStrokes, mixRGB, newAnchor, pointOn, project, THREAD_N, threadPath, tipPoints, TONES, turnOf, type Pose, type Shape } from './engine'
 import { SHAPES } from './shapes'
 import { blank, blend, HOW_SHAPES, SCENES, SCENE_SHAPE, stageBus, type Scene } from './scenes'
 import { MOBILE_MAX } from './Word'
@@ -15,18 +14,13 @@ import { MOBILE_MAX } from './Word'
  * pulled out of the old shape from its start, runs on as one loose thread, and that thread draws the next shape.
  * On a wide window the old shape rises as it goes and the new one comes up from below, the way the page moves.
  *
- * The opening (Kolby, 12/23), once per visit and only at the top of the page: the nav logo opens from its ring as
- * before, lifts off, grows and spins twice; one end of its line lets go, runs across to where the big logo lives
- * and draws it there, while the small one settles back into the nav.
- *
  * How it keeps moving cleanly (12/22 motion pass):
  * - the drawing trails the scroll by a breath, so wheel steps, key presses and jumps never snap it;
  * - a change follows the scroll, but never faster than a clean pull-out and draw, and once the page rests it is
  *   always finished one way or the other; on a fast trip across several sections the thread turns to the newest;
- * - on phones the canvas scrolls with the page itself (it is laid out in the document, not fixed), so the drawing
- *   stays glued to its window while a thumb flicks, and it keeps its size while the address bar slides away;
- * - on phones each drawing stays in its own section's window: it is pulled out there and the next one draws itself
- *   in its own window (no thread between them yet: that way runs through the copy).
+ * - on phones (Kolby, 12/23: layout "C") the drawing is pinned behind the words, nearly as wide as the screen. The
+ *   logo opens bright in the hero's empty half, then drops to a faint tone as the words come over it; the small
+ *   drawings and labels go with it. It keeps its size and place while the address bar slides away.
  */
 
 const TAU = Math.PI * 2
@@ -39,20 +33,14 @@ const BUTTER = '242,213,126'
 const CLAY = '217,138,99'
 const DRAW = 1.2 // the quickest one shape may be pulled out and the next drawn (seconds for the whole change)
 const LIFT = 0.24 // wide windows: how far apart (in window heights) the leaving shape and the arriving one sit
-// the opening, in seconds from load: the nav logo lifts off and spins, a strand flies to the big logo and draws it
-const IN = { liftT: 0.8, spinT: 1.35, fly: 0.45, flyT: 0.65, draw: 1.05, drawT: 1.3, tail: 1.4, tailT: 0.7, back: 1.3, backT: 0.65, end: 2.5 }
-const BUTTER_RGB: RGB = [242, 213, 126]
-let opened = false // the opening has run on this visit
-const TALL = 2.2 // phones: the canvas is this many windows tall, and is moved along the page as it scrolls
+const FAINT = 0.22 // phones: how strong the drawing is once words are over it
+const SPARE = 1.2 // phones: canvas height in windows, so the strip the address bar gives back is covered too
 
 const ALL: Record<string, Shape> = { bloom: BLOOM, ...SHAPES }
 /** shapes that keep turning on their own (radians a second) */
 const TURNS: Record<string, number> = { gear: 0.3, cycle: 0.42 }
-// phones: each section gives the drawing its own window; how much of it the shape fills, and any nudge off centre
-const SLOT: Record<string, { fit: number; dx?: number; dy?: number }> = {
-  hero: { fit: 0.9 }, why: { fit: 0.66 }, plan: { fit: 0.56 }, cast: { fit: 0.36, dx: -0.25 }, convert: { fit: 0.44, dy: -0.15 },
-  how: { fit: 0.56, dy: -0.06 }, system: { fit: 0.66 }, about: { fit: 0.56 }, fit: { fit: 0.72 }, faq: { fit: 0.78 }, contact: { fit: 0.92 },
-}
+// phones: the two places a drawing has a window of its own, and how much of it the shape fills
+const SLOT: Record<string, { fit: number }> = { hero: { fit: 0.9 }, contact: { fit: 0.92 } }
 const PLATFORMS = ['META', 'GOOGLE', 'YOUTUBE', 'TIKTOK', 'AI']
 const TEAM = ['TREVOR', 'JORDAN V.', 'KOLBY', 'AUSTIN', 'JORDAN N.']
 const PLAN = ['01 WHO', '02 OFFER', '03 TOOLS']
@@ -78,7 +66,7 @@ export default function AliveStage() {
     const reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches
     const finePointer = window.matchMedia('(pointer: fine)').matches
     let vw = 0, vh = 0, sx = 1, sy = 1, mobile = false
-    let ch = 0, rootTop = 0, rootH = 0, anchor = -1 // phones: the canvas's height, the page's box, and where the canvas sits in it
+    let ch = 0, vh0 = 0 // the canvas's height, and the window's as it was when the canvas was sized
     let ease = 1, slow = 0, fast = 0 // sharpness is stepped down (never up) if frames keep arriving late
     let secs: Sec[] = []
     let movers: Mover[] = [] // the titles: each gets its own place in the window as --p
@@ -86,8 +74,6 @@ export default function AliveStage() {
 
     const measure = () => {
       const y = window.scrollY
-      const box = root.getBoundingClientRect()
-      rootTop = box.top + y; rootH = box.height
       secs = Array.from(root.querySelectorAll<HTMLElement>('[data-scene]')).map((el) => {
         const r = el.getBoundingClientRect()
         const slot = el.querySelector<HTMLElement>('[data-slot]')
@@ -105,7 +91,7 @@ export default function AliveStage() {
       // phone browsers resize the window each time their address bar slides away: the canvas keeps its size through that
       if (!force && mobile && w === vw && Math.abs(h - vh) < vh * 0.25) { vh = h; measure(); return }
       vw = w; vh = h; mobile = vw < MOBILE_MAX
-      ch = mobile ? Math.round(vh * TALL) : vh
+      ch = mobile ? Math.round(vh * SPARE) : vh; vh0 = vh
       const real = window.devicePixelRatio || 1
       let dpr = Math.min(real, 3)
       if (vw * ch * dpr * dpr > 9.5e6) dpr = Math.sqrt(9.5e6 / (vw * ch))
@@ -114,9 +100,6 @@ export default function AliveStage() {
       const exact = dpr === real
       cv.style.width = (exact ? cv.width / real : vw) + 'px'; cv.style.height = (exact ? cv.height / real : ch) + 'px'
       sx = exact ? real : cv.width / vw; sy = exact ? real : cv.height / ch
-      cv.style.position = mobile ? 'absolute' : ''
-      if (!mobile) cv.style.transform = ''
-      anchor = -1
       measure()
     }
     const onResize = () => resize()
@@ -138,19 +121,6 @@ export default function AliveStage() {
     let cur = '', curKey = '', nxt = '', nxtKey = '', tau = 0
     let penT0 = 0 // when the pen point last set off round a finished logo
     const A1 = newAnchor(), A2 = newAnchor(), TH = new Float32Array(THREAD_N * 2)
-    // the opening
-    const navCv = root.querySelector<HTMLCanvasElement>('canvas.nav-logo')
-    let intro = !reduce && !opened && !!navCv && window.scrollY < 8
-    opened = true
-    const lift0 = navBloom.played ? 0.25 : navBloom.open // the nav logo has to be open before it lifts off
-    let ic = 0, heroTo = intro ? 0 : 1
-    let ov: HTMLCanvasElement | null = null, octx: CanvasRenderingContext2D | null = null, ovW = 0, ovH = 0, od = 1
-    let heroPose: Pose | null = null
-    const endIntro = (time: number) => {
-      intro = false; heroTo = 1; penT0 = time
-      if (navCv) navCv.style.opacity = ''
-      ov?.remove(); ov = octx = null
-    }
     let rest = 0 // seconds since the page last moved
     let howTab = Math.max(0, stageBus.howTab) // how we work: the part whose shape is wanted
 
@@ -347,11 +317,16 @@ export default function AliveStage() {
 
     const place = (s: Sec, sc: Scene) => {
       if (s.slot && (mobile || s.always)) {
-        const r = s.slot.getBoundingClientRect(), o = SLOT[s.key] ?? { fit: 0.8 }
-        return { x: r.left + r.width * (0.5 + (o.dx ?? 0)), y: r.top + r.height * (0.5 + (o.dy ?? 0)), R: (Math.min(r.width, r.height) / 2) * o.fit }
+        const r = s.slot.getBoundingClientRect(), fit = (SLOT[s.key] ?? { fit: 0.8 }).fit
+        // the hero's window only says where the logo starts: from there it stays pinned while the words move
+        const pinned = s.always ? 0 : window.scrollY
+        return { x: r.left + r.width / 2, y: r.top + pinned + r.height / 2, R: (Math.min(r.width, r.height) / 2) * fit }
       }
+      if (mobile) return { x: vw / 2, y: vh0 * 0.54, R: Math.min(vw * 0.43, vh0 * 0.3) }
       return { x: sc.x * vw, y: sc.y * vh, R: Math.min(sc.s * vh, sc.s * vw * 0.6) }
     }
+    // phones: full strength while nothing is over the drawing, faint once the words are
+    const strength = (s: Sec, y: number) => (!mobile || s.always ? 1 : s.key === 'hero' ? 1 - (1 - FAINT) * smooth(clamp01(y / (vh0 * 0.4))) : FAINT)
     const shapeOf = (key: string) => (key === 'how' ? HOW_SHAPES[howTab] : SCENE_SHAPE[key] ?? 'bloom')
 
     const frame = (now: number) => {
@@ -430,30 +405,23 @@ export default function AliveStage() {
         }
       }
 
-      // the opening's clock (it only runs while frames are drawn, like the nav logo's)
-      if (intro) {
-        ic += dt
-        if (y > vh * 0.2 || ic >= lift0 + IN.end) endIntro(time)
-        else heroTo = smooth(clamp01((ic - lift0 - IN.draw) / IN.drawT))
-      }
-
       pxs += (px - pxs) * Math.min(1, dt * 3); pys += (py - pys) * Math.min(1, dt * 3)
       if (!reduce) spin = wrap(spin + S.spin * dt)
       const push = 0.3 * Math.tanh((vel * 0.00016) / 0.3) // a fast scroll tips the drawing, easing into its limit
-      const fadeIn = reduce || heroTo < 1 || penT0 > 0 ? 1 : smooth(clamp01(time / 0.7))
+      const fadeIn = reduce || penT0 > 0 ? 1 : smooth(clamp01(time / 0.7))
       const ord = (key: string) => Math.max(0, secs.findIndex((s) => s.key === key))
       // a shape sits where its own scene puts it (on phones, in its section's window); `rise` moves it off that spot
       const pose = (key: string, name: string, rise: number): Pose => {
-        const sc = SCENES[key] ?? SCENES.hero, pl = place(secs[ord(key)], sc)
+        const sc = SCENES[key] ?? SCENES.hero, s = secs[ord(key)], pl = place(s, sc), bright = strength(s, y)
         const twist = (name === 'bloom' ? spin * sc.free : 0) + (TURNS[name] && !reduce ? wrap(time * TURNS[name]) : 0)
         return {
           cx: pl.x, cy: pl.y + rise + (reduce ? 0 : Math.sin(time * 0.8) * pl.R * 0.02), R: pl.R,
           rx: sc.rx + (reduce ? 0 : Math.sin(time * 0.47) * 0.05 + pys * 0.12) + push,
           ry: sc.ry + (reduce ? 0 : Math.cos(time * 0.39) * sc.sway + pxs * 0.16),
           rz: sc.rz + twist + (reduce ? 0 : Math.sin(time * 0.31) * 0.02),
-          knot: 1, depth: sc.depth, alpha: fadeIn,
+          knot: 1, depth: sc.depth, alpha: fadeIn * bright,
           hi: mixRGB(TONES.white.hi, TONES.butter.hi, sc.butter), lo: mixRGB(TONES.white.lo, TONES.butter.lo, sc.butter),
-          pen: sc.pen, penAt: (time - penT0) * 0.085, shadow: 1, lod: mobile ? 1 : 0,
+          pen: sc.pen, penAt: (time - penT0) * 0.085, shadow: clamp01((bright - 0.3) / 0.7), lod: mobile ? 1 : 0,
         }
       }
       // wide windows: the leaving shape rises and the arriving one comes up from below (or the other way round,
@@ -468,25 +436,10 @@ export default function AliveStage() {
         const done = smooth(clamp01((tau - 0.9) / 0.1))
         pb.pen = 1 - done * (1 - (pb.pen ?? 0)); pb.penAt = done > 0 && pb.pen > 0.99 ? 0 : pb.to - 1e-4
         strA = 1 - smooth(clamp01(tau / 0.22)); strB = smooth(clamp01((tau - 0.78) / 0.22))
-      } else if (curKey === 'hero' && heroTo < 1) {
-        // the opening draws the big logo
-        pa.to = heroTo; pa.pen = 1; pa.penAt = heroTo - 1e-4
-        strA = smooth(heroTo)
       }
-      heroPose = curKey === 'hero' ? pa : null
 
-      // phones: the canvas lies in the page and is moved along before the window can reach its edge. Everything is
-      // still drawn in window coordinates; shift is how far down the canvas the window's top edge is right now.
-      let shift = 0
-      if (mobile) {
-        const yy = y - rootTop, most = Math.max(0, rootH - ch), room = vh * 0.25
-        if (anchor < 0 || (yy < anchor + room && anchor > 0) || (yy + vh > anchor + ch - room && anchor < most)) {
-          const next = Math.round(Math.max(0, Math.min(most, yy - (ch - vh) / 2)))
-          if (next !== anchor) { anchor = next; cv.style.transform = `translate3d(0,${anchor}px,0)` }
-        }
-        shift = yy - anchor
-      }
-      ctx.setTransform(sx, 0, 0, sy, 0, shift * sy); ctx.clearRect(0, -shift, vw, ch)
+      if (mobile) for (const p of [pa, pb]) if (p) p.pen = (p.pen ?? 0) * clamp01((p.alpha - 0.3) / 0.5) // no bright pen point on a faint drawing
+      ctx.setTransform(sx, 0, 0, sy, 0, 0); ctx.clearRect(0, 0, vw, ch)
 
       // the palette's other two colours: a clay bloom and a sky bloom turning at the edges of the page
       // (not on phones, where the edges of the page are where the words are)
@@ -498,7 +451,7 @@ export default function AliveStage() {
       // one shape with the small drawings that explain it (str: how strong those are right now)
       const put = (key: string, name: string, p: Pose, str: number) => {
         if (p.cy < -p.R * 3 || p.cy > vh + p.R * 3) return // parked out of the window: nothing to draw
-        const sc = SCENES[key] ?? SCENES.hero, a = str * p.alpha
+        const sc = SCENES[key] ?? SCENES.hero, a = mobile ? str * clamp01((p.alpha - 0.5) * 2) : str * p.alpha // phones: none of them behind the words
         // drawings that sit behind the ribbon
         if (name === 'bloom' && sc.hud * a > 0.01) hud(p, sc.hud * a, time)
         if (name === 'megaphone' && sc.cast * a > 0.01) broadcast(p, sc.cast * a, time)
@@ -524,47 +477,11 @@ export default function AliveStage() {
         }
         put(nxtKey, nxt, pb, strB)
       }
-
-      // ---- the opening, on its own canvas above the nav ----
-      if (intro && navCv && ic >= lift0) {
-        if (!ov) {
-          ov = document.createElement('canvas'); ov.className = 'lv-intro'; ov.setAttribute('aria-hidden', 'true')
-          root.appendChild(ov); octx = ov.getContext('2d')
-        }
-        if (ovW !== vw || ovH !== vh) {
-          ovW = vw; ovH = vh; od = Math.min(window.devicePixelRatio || 1, 2)
-          ov.width = Math.round(vw * od); ov.height = Math.round(vh * od); ov.style.width = vw + 'px'; ov.style.height = vh + 'px'
-        }
-        const o = octx!, at = ic - lift0
-        o.setTransform(od, 0, 0, od, 0, 0); o.clearRect(0, 0, vw, vh)
-        // the nav logo's own spot, and where it lifts to
-        const nb = navCv.getBoundingClientRect(), ns = nb.height / 810
-        const nx = nb.left + 392.5 * ns, ny = nb.top + 405 * ns, nR = 383 * ns
-        const lR = Math.max(46, Math.min(104, Math.min(vw, vh) * 0.11)), lx = Math.max(nx, lR * 1.3 + 6), ly = ny + lR + 10
-        const away = smooth(clamp01(at / IN.liftT)) * (1 - smooth(clamp01((at - IN.back) / IN.backT)))
-        const src = { cx: nx + (lx - nx) * away, cy: ny + (ly - ny) * away, R: nR + (lR - nR) * away, rz: TAU * 2 * smooth(clamp01(at / IN.spinT)), knot: 1, color: getComputedStyle(navCv).getPropertyValue('--c-bloom').trim() || '#F2D57E' }
-        const home = at >= IN.back + IN.backT
-        navCv.style.opacity = home ? '' : '0'
-        // the strand that lets go: out from the small logo, across, into the start of the big one
-        const fly = clamp01((at - IN.fly) / IN.flyT), tail = smooth(clamp01((at - IN.tail) / IN.tailT))
-        if (fly > 0 && tail < 1 && heroPose) {
-          flatAnchor(BLOOM, src, A1); anchorOf(BLOOM, heroPose, false, A2)
-          const dist = Math.hypot(A2.x - A1.x, A2.y - A1.y)
-          // phones: the big logo is under the words, so the strand swings out to the left edge and runs down beside them
-          if (mobile) { A1.tx = -0.62; A1.ty = 0.78 }
-          threadPath(TH, A1, A2, mobile ? dist * 0.52 : src.R * 1.2, Math.min(dist * 0.3, heroPose.R * 0.9), dist * (mobile ? 0.008 : 0.022), 4)
-          drawThread(o, { pts: TH, from: tail, to: fly * fly * (3 - 2 * fly), a: A1, b: A2, Ra: src.R, Rb: heroPose.R, hi: BUTTER_RGB, lo: BUTTER_RGB, hi2: heroPose.hi, lo2: heroPose.lo, alpha: 1, thin: 0.22, shadow: 0.7, head: fly < 1 ? 1 : 0 })
-        }
-        if (!home) drawFlat(o, BLOOM, src)
-      }
     }
     raf = requestAnimationFrame(frame)
 
     return () => {
       cancelAnimationFrame(raf)
-      if (intro) opened = false // cut short (the page was left, or a development remount): it may play again
-      if (navCv) navCv.style.opacity = ''
-      ov?.remove()
       ro.disconnect()
       window.removeEventListener('resize', onResize)
       window.removeEventListener('pointermove', onMove)

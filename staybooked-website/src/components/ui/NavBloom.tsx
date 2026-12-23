@@ -11,9 +11,7 @@ import { BLOOM, drawFlat } from '@/components/alive/engine'
 const W = 786, H = 810
 const HOLD = 0.15, OPEN = 0.85 // seconds held as the ring, then seconds to open
 const smooth = (t: number) => t * t * t * (t * (t * 6 - 15) + 10)
-/** Shared with the home page's stage, which carries the opening on from here (the logo lifts off and draws the big
- *  one): whether the opening has already run on this visit, and when it is over. */
-export const navBloom = { played: false, open: HOLD + OPEN }
+let played = false // it has already opened on this visit
 
 export default function NavBloom({ className }: { className?: string }) {
   const ref = useRef<HTMLCanvasElement>(null)
@@ -27,9 +25,9 @@ export default function NavBloom({ className }: { className?: string }) {
       // time only counts while frames are drawn, so a tab opened in the background still gets its opening
       if (last) clock += Math.min(0.05, Math.max(0, (now - last) / 1000))
       last = now
-      const k = reduce || navBloom.played ? 1 : smooth(Math.max(0, Math.min(1, (clock - HOLD) / OPEN)))
+      const k = reduce || played ? 1 : smooth(Math.max(0, Math.min(1, (clock - HOLD) / OPEN)))
       if (k < 1) raf = requestAnimationFrame(draw)
-      else navBloom.played = true
+      else played = true
       const box = cv.getBoundingClientRect()
       if (!box.height) return
       const h = Math.round(box.height * Math.min(window.devicePixelRatio || 1, 3))
