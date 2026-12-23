@@ -120,12 +120,12 @@ export function StepScene({ i }: { i: number }) {
 }
 
 export function HowScene() {
-  const [open, setOpen] = useState(0)
+  // on phones every part starts closed, as the folders did; desktop keeps Strategy open. Decided before the first
+  // paint: opening one and then closing it made the page 430px shorter under anyone arriving on a /#section link
+  const [open, setOpen] = useState(() =>
+    typeof window !== 'undefined' && window.matchMedia(`(max-width: ${MOBILE_MAX - 1}px)`).matches ? -1 : 0,
+  )
   const uid = useId()
-  // on phones every part starts closed, as the folders did; desktop keeps Strategy open
-  useEffect(() => {
-    if (window.matchMedia(`(max-width: ${MOBILE_MAX - 1}px)`).matches) setOpen(-1)
-  }, [])
   // the stage pulls the open part's layer forward
   useEffect(() => {
     stageBus.howTab = open
