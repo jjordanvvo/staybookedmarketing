@@ -4,7 +4,7 @@ import { Link } from 'react-router-dom'
 /**
  * HOW WE WORK (home, 12/21 v2). Kolby's reference: stacked file folders, each with a tab number and a big
  * title, so three ideas fit in little space. Click a folder to open it; one open at a time.
- * 01 Strategy (the homework), 02 Tools (12/21: the modern systems we run: ad platforms, GoHighLevel, AI), 03 Results (the guarantee and terms that used to scroll in the strip).
+ * 01 Strategy, 02 Technology, 03 Our commitment (names and copy from Kolby, 12/23).
  */
 type Folder = { name: string; lead: string; items: { h: string; p: string }[]; link?: { to: string; label: string } }
 type Props = {
@@ -12,33 +12,43 @@ type Props = {
   onServices?: boolean
 }
 
+/** The heading and paragraphs over the three parts (12/23, Kolby's words): home, /services and the prerender. */
+export const HOW = {
+  title: 'Built Around Your Business. Designed for Growth.',
+  paragraphs: [
+    "No two businesses grow the same way, and their marketing strategies shouldn't either.",
+    "We take the time to understand your goals, your customers, and what drives your revenue. From there, we develop a tailored approach that combines the right marketing strategies and AI-powered systems to support your business's growth.",
+    'No generic solutions. Just a strategy built around you.',
+  ],
+}
+
 export const FOLDERS: Folder[] = [
   {
     name: 'Strategy',
-    lead: 'Before we spend a dollar, we sit down with you.',
+    lead: 'Every successful campaign starts with understanding your business.',
     items: [
-      { h: 'Learn your business', p: "We meet with you to learn how you make money, who your best customers are and what's worked before. That tells us the right approach and the right tools for the job." },
-      { h: 'Study the market', p: "We read your competitors' ads, offers and reviews, and learn what your customers worry about, in the words they use." },
-      { h: 'Test, then scale', p: "We test everything: the ads, the pages, the offers and the follow-up. We don't stop at more clicks. We track what turns into customers, adjust until the numbers are at their best, then scale what works." },
+      { h: 'Understand Your Business', p: 'We learn how your business operates, who your ideal customers are, and what drives your revenue. This allows us to develop a strategy tailored to your goals.' },
+      { h: 'Research Your Market', p: 'We analyze your competitors, study customer behavior, and identify opportunities to position your business in front of the right audience.' },
+      { h: 'Test, Optimize & Scale', p: 'We test campaigns, messaging, and follow-up systems to identify what delivers results. Then we refine our approach and scale the strategies that perform best.' },
     ],
   },
   {
-    name: 'Tools',
-    lead: 'Modern systems, run by people who use them every day.',
+    name: 'Technology',
+    lead: 'Smarter technology. More efficient growth.',
     items: [
-      { h: 'Ad platforms', p: 'Meta, Google, YouTube, TikTok and AI ads on the new AI platforms, set up with tracking that tells each platform who actually became a customer, so it finds more people like them.' },
-      { h: 'CRM and automation', p: 'GoHighLevel keeps every lead in one place. Texts, emails and reminders go out on their own until the lead books or says no.' },
-      { h: 'AI that does real work', p: "AI receptionists answer calls and texts when you can't, and AI helps us make and test more ads in less time." },
+      { h: 'Targeted Advertising', p: 'We leverage leading advertising platforms like Meta, Google, YouTube, and TikTok to reach your ideal customers, optimize campaign performance, and generate qualified leads.' },
+      { h: 'CRM & Automation', p: "Our automated systems organize leads, streamline communication, and manage follow-ups through email, SMS, and appointment reminders, helping ensure valuable opportunities aren't overlooked." },
+      { h: 'AI-Powered Solutions', p: 'From intelligent AI receptionists to automated lead engagement and campaign optimization, we use AI to streamline operations, improve response times, and create a more efficient customer acquisition process.' },
     ],
-    link: { to: '/services', label: 'See every service' },
+    link: { to: '/services', label: 'Explore All Services' },
   },
   {
-    name: 'Results',
-    lead: 'We put our own pay on the line.',
+    name: 'Our commitment',
+    lead: 'Your success matters. We back that up with accountability.',
     items: [
-      { h: '90-day guarantee', p: "If we don't hit the goal we set together, we work free until we do." },
-      { h: 'You own everything', p: 'Ad accounts, audiences and leads stay in your name. The platforms bill you directly.' },
-      { h: 'No startup fee', p: 'You pay for the program, not the setup. Month to month, or sign on longer, your choice.' },
+      { h: '90-Day Performance Guarantee', p: "We establish clear, measurable goals together. If we don't reach those targets within 90 days, we continue working at no additional agency fee until we do, subject to our service agreement." },
+      { h: 'Complete Ownership & Transparency', p: 'Your advertising accounts, audiences, and leads remain yours. You maintain control of your marketing assets, and advertising platforms bill you directly.' },
+      { h: 'No Setup Fees. Flexible Commitments.', p: 'No upfront setup fees. Choose a month-to-month plan or a longer-term partnership based on your business needs.' },
     ],
   },
 ]
@@ -54,11 +64,7 @@ export default function WorkFolders({ onServices = false }: Props) {
   return (
     <section className="hww" id="how" aria-label="How we work">
       {/* 12/21: the 'How we work' title became a short intro paragraph (Kolby) */}
-      <p className="hww-intro">
-        Every business is different. A clinic, a contractor and an online store don't win customers the same
-        way, so we don't hand anyone a template. We start by learning how your business actually makes money,
-        then build the plan around it. Here's what that looks like.
-      </p>
+      <p className="hww-intro">{HOW.paragraphs.join(' ')}</p>
 
       <div className="hww-stack">
         {FOLDERS.map((f, i) => {

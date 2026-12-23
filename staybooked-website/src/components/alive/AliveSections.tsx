@@ -2,13 +2,12 @@ import { useEffect, useId, useRef, useState } from 'react'
 import { Link } from 'react-router-dom'
 import Word, { MOBILE_MAX } from './Word'
 import { stageBus } from './scenes'
-import { STEPS } from '@/components/sections/HowWeWork'
-import { FOLDERS } from '@/components/sections/WorkFolders'
+import { SERVICE_LINKS, STEPS } from '@/components/sections/HowWeWork'
+import { FOLDERS, HOW } from '@/components/sections/WorkFolders'
 import FitCheck from '@/components/sections/FitCheck'
 import LeadForm from '@/components/ui/LeadForm'
 import { ABOUT } from '@/lib/about'
 import { FAQS } from '@/lib/faqs'
-import { serviceById } from '@/lib/services'
 
 /**
  * The home page's sections (12/22 rebuild). Same words as before: label, title and copy as one block on the left,
@@ -43,10 +42,10 @@ export function HeroScene() {
       </h1>
       <Slot />
       <div className="lv-hero-foot">
-        <p className="lv-body lv-body-lg">Modern advertising, run by people who grew up in it.</p>
+        <p className="lv-body lv-body-lg">We help businesses attract high-quality leads through AI-powered lead generation systems and strategic social media marketing.</p>
         <div className="lv-btns">
           <a className="lv-btn" href="/book">Talk with us</a>
-          <a className="lv-btn lv-btn-ghost" href="#services">See what we do</a>
+          <a className="lv-btn lv-btn-ghost" href="#services">See how</a>
         </div>
       </div>
     </header>
@@ -57,14 +56,20 @@ export function WhyScene() {
   return (
     <section className="lv-sec lv-why" id="pitch" data-scene="why">
       <div className="lv-left">
-        <Word text="OLD WAY" className="lv-word-clay" />
+        <p className="lv-label lv-rv">
+          <span>Beyond traditional marketing</span>
+        </p>
+        <Word text="MORE THAN LEADS." className="lv-word-clay" />
         <div className="lv-copy lv-copy-wide">
           <h2 className="lv-lead lv-rv">
-            Most agencies run your ads and send a report. <span>We stay until the lead is a customer.</span>
+            <span className="lv-sr">More Than Leads. </span>A Smarter Way to Grow.
           </h2>
           <p className="lv-body lv-body-lg lv-rv">
-            It takes three things done by the same team: a plan built around how you make money, ads in front of people
-            already looking for you, and follow-up on every lead. Here's each one.
+            Most marketing agencies focus on getting you leads. But generating interest is only half the equation.
+          </p>
+          <p className="lv-body lv-body-lg lv-rv">
+            We combine strategic social media marketing with AI-powered lead generation and automated follow-up systems
+            to help your business attract the right prospects and turn more opportunities into customers.
           </p>
         </div>
       </div>
@@ -82,11 +87,13 @@ export function StepScene({ i }: { i: number }) {
         <p className="lv-label lv-rv">
           <b>{s.num}</b>
           <i />
-          <span>What we do</span>
+          <span>How it works</span>
         </p>
         <Word text={s.word.toUpperCase()} />
         <div className="lv-copy">
-          <h3 className="lv-sr">{s.word}</h3>
+          <h3 className="lv-lead lv-rv">
+            <span className="lv-sr">{s.word}. </span>{s.lead}
+          </h3>
           <p className="lv-body lv-body-lg lv-rv">{s.desc}</p>
           {s.cta && (
             <Link className="lv-btn lv-rv" to={s.cta.to}>
@@ -95,13 +102,19 @@ export function StepScene({ i }: { i: number }) {
             </Link>
           )}
           {s.services.length > 0 && (
-            <ul className="lv-pills lv-rv">
-              {s.services.map((id) => (
-                <li key={id}>
-                  <Link to={`/services#${id}`}>{serviceById(id).name}</Link>
-                </li>
-              ))}
-            </ul>
+            <div className="lv-explore lv-rv">
+              <p>Explore Our Services:</p>
+              <ul className="lv-pills">
+                {s.services.map((id) => (
+                  <li key={id}>
+                    <Link to={`/services#${id}`}>
+                      <span>{SERVICE_LINKS[id]}</span>
+                      <Arrow />
+                    </Link>
+                  </li>
+                ))}
+              </ul>
+            </div>
           )}
         </div>
       </div>
@@ -128,11 +141,12 @@ export function HowScene() {
           <span>How we work</span>
         </p>
         <div className="lv-copy lv-copy-how">
-          <p className="lv-body lv-body-lg lv-rv">
-            Every business is different. A clinic, a contractor and an online store don't win customers the same
-            way, so we don't hand anyone a template. We start by learning how your business actually makes money,
-            then build the plan around it. Here's what that looks like.
-          </p>
+          <h2 className="lv-lead lv-rv">
+            Built Around Your Business. <span>Designed for Growth.</span>
+          </h2>
+          {HOW.paragraphs.map((p) => (
+            <p className="lv-body lv-body-lg lv-rv" key={p}>{p}</p>
+          ))}
         </div>
         <div className="lv-tabs">
           {FOLDERS.map((f, i) => {
@@ -189,10 +203,14 @@ export function SystemScene() {
         <Word text="SYSTEM" className="lv-word-sky" />
         <div className="lv-copy">
           <h2 className="lv-lead lv-rv">
-            People are always asking how we built this system. <span>Here's how.</span>
+            Want to See How <span>It All Works?</span>
           </h2>
+          <p className="lv-body lv-body-lg lv-rv">
+            Explore the technology, automation, and marketing systems behind our approach. See how everything works
+            together to attract qualified leads, streamline follow-ups, and help turn prospects into customers.
+          </p>
           <Link className="lv-btn lv-btn-ghost lv-rv" to="/the-system">
-            <span>See the system behind the scenes</span>
+            <span>Explore Our System</span>
             <Arrow />
           </Link>
         </div>

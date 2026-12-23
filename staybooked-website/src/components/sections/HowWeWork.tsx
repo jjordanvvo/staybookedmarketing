@@ -7,34 +7,46 @@ import { serviceById } from '@/lib/services'
 
 // 12/21 (Kolby): Find / Qualify / Book became Strategize / Advertise / Convert. Qualifying now lives inside Convert,
 // and Convert covers any next step (call, visit, checkout), not only appointments.
-export const STEPS: { num: string; word: string; desc: string; short?: string; services: string[]; cta?: { to: string; label: string }; Scene: typeof AdScene }[] = [
+export const STEPS: { num: string; word: string; lead: string; desc: string; short?: string; services: string[]; cta?: { to: string; label: string }; Scene: typeof AdScene }[] = [
   {
     num: '01',
     word: 'Strategize',
-    desc: 'We sit down with you, learn how your business makes money, and build the plan around it: who to go after, what to offer them, and which tools will get it done.',
-    short: 'We learn your business and build the plan around it.',
+    lead: 'Every successful marketing system starts with the right strategy.',
+    desc: 'We take the time to understand your business, identify your ideal customers, and develop a tailored growth strategy. From targeting the right audience to selecting the right AI-powered tools, every decision is designed to help your business attract qualified leads and create more opportunities for growth.',
+    short: 'A growth strategy tailored to your business and your ideal customers.',
     services: [],
     cta: { to: '/book', label: 'Book a strategy call' },
     Scene: CalendarScene,
   },
   {
     num: '02',
-    word: 'Advertise',
-    desc: 'We put you in front of people already looking for what you sell, wherever they spend their time: Meta, Google, YouTube, TikTok and the new AI platforms.',
-    short: 'We put you in front of people already looking for you.',
+    word: 'Attract',
+    lead: 'Get seen by the people who matter most.',
+    desc: 'We put your business in front of people most likely to need your services. Through targeted advertising, strategic social media marketing, and AI-powered optimization, we turn online attention into high-quality leads and real business opportunities.',
+    short: 'We put your business in front of people most likely to need your services.',
     services: ['ads', 'seo'],
     Scene: AdScene,
   },
   {
     num: '03',
     word: 'Convert',
-    desc: 'A lead is only worth something if it turns into a customer. Every one hears back in minutes, by text or by our AI receptionist, and the ones who are a fit get a clear next step: a booked call, a visit or a checkout. The follow-up keeps going until each lead buys or says no.',
+    lead: 'Stop letting potential customers slip through the cracks.',
+    desc: 'Getting leads means nothing if nobody follows up. Our AI-powered systems engage new prospects, automate follow-ups, and help move qualified leads toward booked appointments and sales, so your business can focus on serving customers instead of chasing them.',
     // phones only (12/21): the full line is too tall for a half-width box
-    short: 'Every lead hears back fast, and we follow up until they buy.',
+    short: 'AI-powered systems that engage, follow up and move leads toward a sale.',
     services: ['lead-systems', 'voice-agents', 'crm'],
     Scene: ChatScene,
   },
 ]
+
+/** What the home page's service links say (12/23, Kolby); the services page keeps its own longer names. */
+export const SERVICE_LINKS: Record<string, string> = {
+  ads: 'Paid Advertising',
+  seo: 'SEO & AI Search',
+  'lead-systems': 'Lead Generation Systems',
+  'voice-agents': 'AI Voice Agents',
+  crm: 'Email, SMS & CRM Automation',
+}
 
 /**
  * WHAT WE DO (home) / HOW A LEAD SYSTEM WORKS (/services): three steps that alternate sides, each paired with a small

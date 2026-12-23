@@ -25,12 +25,10 @@ import { NICHES } from '../src/lib/niches'
 import { SPEED_EVIDENCE } from '../src/lib/evidence'
 import { FAQS } from '../src/lib/faqs'
 import { ABOUT } from '../src/lib/about'
-import { STEPS as HOW_STEPS } from '../src/components/sections/HowWeWork'
-import { FOLDERS } from '../src/components/sections/WorkFolders'
-import { TERMS } from '../src/lib/terms'
-import { NEXT_STEPS } from '../src/lib/nextSteps'
+import { STEPS as HOW_STEPS, SERVICE_LINKS } from '../src/components/sections/HowWeWork'
+import { FOLDERS, HOW } from '../src/components/sections/WorkFolders'
 import { SYSTEM_STAGES } from '../src/lib/systemStages'
-import { SERVICE_GROUPS, PROBLEMS, STRIP, serviceById } from '../src/lib/services'
+import { SERVICE_GROUPS, PROBLEMS, STRIP } from '../src/lib/services'
 
 const DIST = join(process.cwd(), 'dist')
 const SITE = 'https://staybookedmarketing.com'
@@ -135,17 +133,18 @@ const homeContent = [
   section(
     h1('A new way to scale your business.') +
       `<p class="body"><a href="/book">Book a free strategy call</a> or call <a href="tel:+18134805818">(813) 480-5818</a>.</p>` +
-      body('One team for your ads, your follow-up and your calendar.'),
+      body('We help businesses attract high-quality leads through AI-powered lead generation systems and strategic social media marketing.'),
     'hero',
   ),
   section(STRIP.map((t) => `<p class="body"><strong>${esc(t.strong)}.</strong> ${esc(t.rest)}.</p>`).join(''), 'terms'),
   section(
-    title('What we do') +
-      body('One team runs all of it: we plan with you, put you in front of the right people, and turn them into customers.') +
+    title('More Than Leads. A Smarter Way to Grow.') +
+      body('Most marketing agencies focus on getting you leads. But generating interest is only half the equation.') +
+      body('We combine strategic social media marketing with AI-powered lead generation and automated follow-up systems to help your business attract the right prospects and turn more opportunities into customers.') +
       HOW_STEPS.map(
         (s) =>
-          `<h3>${esc(s.word)}</h3><p class="body">${esc(s.desc)}</p><ul>${s.services
-            .map((id) => `<li><a href="/services#${id}">${esc(serviceById(id).name)}</a></li>`)
+          `<h3>${esc(s.word)}</h3><p class="body"><strong>${esc(s.lead)}</strong></p><p class="body">${esc(s.desc)}</p><ul>${s.services
+            .map((id) => `<li><a href="/services#${id}">${esc(SERVICE_LINKS[id])}</a></li>`)
             .join('')}${s.cta ? `<li><a href="${s.cta.to}">${esc(s.cta.label)}</a></li>` : ''}</ul>`,
       ).join('') +
       body("And when off-the-shelf software doesn't fit, we build it. Websites, booking flows, client portals and custom tools, wired into your CRM, calendar and ad accounts.") +
@@ -165,12 +164,21 @@ const homeContent = [
     'evidence',
   ),
   section(
-    title('How we work') +
-      NEXT_STEPS.map((n, i) => `<p class="body"><strong>${String(i + 1).padStart(2, '0')}. ${esc(n.name)}.</strong> ${esc(n.desc)}</p>`).join('') +
-      `<p class="body"><strong>${esc(TERMS[0].strong)}.</strong> ${esc(TERMS[0].rest)}.</p>`,
+    title(HOW.title) +
+      HOW.paragraphs.map(body).join('') +
+      FOLDERS.map(
+        (f) =>
+          `<h3>${esc(f.name)}</h3><p class="body"><strong>${esc(f.lead)}</strong></p>` +
+          f.items.map((it) => `<p class="body"><strong>${esc(it.h)}</strong> ${esc(it.p)}</p>`).join(''),
+      ).join(''),
     'how',
   ),
-  section(`<p class="body">People are always asking how we built this system. <a href="/the-system">Here's how.</a></p>`, 'the-system'),
+  section(
+    title('Want to See How It All Works?') +
+      body('Explore the technology, automation, and marketing systems behind our approach. See how everything works together to attract qualified leads, streamline follow-ups, and help turn prospects into customers.') +
+      `<p class="body"><a href="/the-system">Explore Our System</a></p>`,
+    'the-system',
+  ),
   section(
     title(ABOUT.title) +
       `<p class="body"><strong>${esc(ABOUT.lead.join(' '))}</strong></p>` +

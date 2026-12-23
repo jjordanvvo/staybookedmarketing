@@ -44,7 +44,7 @@ const SLOT: Record<string, { fit: number }> = { hero: { fit: 0.9 }, contact: { f
 const PLATFORMS = ['META', 'GOOGLE', 'YOUTUBE', 'TIKTOK', 'AI']
 const TEAM = ['TREVOR', 'JORDAN V.', 'KOLBY', 'AUSTIN', 'JORDAN N.']
 const PLAN = ['01 WHO', '02 OFFER', '03 TOOLS']
-const PARTS = ['01 STRATEGY', '02 TOOLS', '03 RESULTS']
+const PARTS = ['01 STRATEGY', '02 TECHNOLOGY', '03 OUR COMMITMENT']
 
 // fixed pseudo-random sets, so nothing ever jumps
 const rnd = (i: number, s: number) => frac(Math.sin(i * 127.1 + s * 311.7) * 43758.5453)

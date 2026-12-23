@@ -107,8 +107,11 @@ html:root:has(.alive) .scroll-progress { background: #FF9E80; height: 3px; }
   .alive .lv-btn:hover { background: var(--lv-clay); border-color: var(--lv-clay); color: var(--lv-ink); }
   .alive .lv-btn:hover svg, .alive .lv-more:hover svg { transform: translateX(4px); }
 }
+.alive .lv-explore { display: grid; gap: 12px; }
+.alive .lv-explore p { margin: 0; font-size: 0.86rem; font-weight: 600; line-height: 1.3 !important; text-transform: none !important; color: var(--lv-cream); }
 .alive .lv-pills { display: flex; flex-wrap: wrap; gap: 8px; margin: 0; padding: 0; list-style: none; }
-.alive .lv-pills a { display: inline-flex; align-items: center; min-height: 44px; padding: 0 16px; border: 1.5px solid var(--lv-clay); border-radius: 999px; color: var(--lv-cream); font-size: 0.7rem; letter-spacing: 0.1em; text-decoration: none; transition: background-color 0.3s var(--lv-ease), color 0.3s var(--lv-ease), border-color 0.3s var(--lv-ease), transform 0.3s var(--lv-ease); }
+.alive .lv-pills a svg { flex: none; width: 15px; height: 15px; }
+.alive .lv-pills a { display: inline-flex; align-items: center; gap: 8px; min-height: 44px; padding: 0 16px; border: 1.5px solid var(--lv-clay); border-radius: 999px; color: var(--lv-cream); font-size: 0.7rem; letter-spacing: 0.1em; text-decoration: none; transition: background-color 0.3s var(--lv-ease), color 0.3s var(--lv-ease), border-color 0.3s var(--lv-ease), transform 0.3s var(--lv-ease); }
 @media (hover: hover) { .alive .lv-pills a:hover { background: var(--lv-clay); border-color: var(--lv-clay); color: var(--lv-ink); } }
 .alive .lv-more { display: inline-flex; align-items: center; gap: 8px; min-height: 44px; color: var(--lv-butter); font-size: 0.74rem; letter-spacing: 0.12em; text-decoration: none; justify-self: start; }
 .alive .lv-more svg { transition: transform 0.3s var(--lv-ease); }
@@ -157,7 +160,9 @@ html:root:has(.alive) .scroll-progress { background: #FF9E80; height: 3px; }
 .alive .lv-items p { margin: 0; font-size: 0.86rem; line-height: 1.6 !important; text-transform: none !important; }
 
 /* ---------- about, chat ---------- */
-.alive .lv-about .lv-copy { width: min(100%, 33rem, 41vw); }
+.alive .lv-about .lv-copy { width: min(100%, 42rem, 44vw); }
+.alive .lv-about .lv-body { max-width: 60ch; }
+.alive .lv-about .lv-body:last-child { font-weight: 700; }
 .alive .lv-fit .fc { padding-top: clamp(72px, 12vh, 140px); padding-bottom: clamp(72px, 12vh, 140px); }
 
 /* ---------- questions ---------- */
