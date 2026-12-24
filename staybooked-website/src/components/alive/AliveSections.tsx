@@ -303,7 +303,7 @@ export function ContactScene() {
           <dl className="lv-alts lv-rv">
             <div>
               <dt>Email us</dt>
-              <dd><a href="mailto:kolby@staybookedmarketing.com">kolby@staybookedmarketing.com</a></dd>
+              <dd><a href="mailto:hello@staybookedmarketing.com">hello@staybookedmarketing.com</a></dd>
             </div>
             <div>
               <dt>Call direct</dt>

@@ -124,7 +124,7 @@ const org = {
     'Advertising and lead-generation agency for local businesses: Meta and Google campaigns, AI lead follow-up within five minutes, and booking systems that turn clicks into scheduled appointments.',
   legalName: 'Stay Booked Marketing LLC',
   telephone: '+1-813-480-5818',
-  email: 'kolby@staybookedmarketing.com',
+  email: 'hello@staybookedmarketing.com',
 }
 
 const faqSchema = (faqs: { q: string; a: string }[]) => ({
@@ -342,7 +342,7 @@ ${allPages.map((p) => `<li><a href="/answers/${p.slug}">${esc(p.h1)}</a></li>`).
 /* ---------- llms.txt ---------- */
 const llms = `# Stay Booked Marketing
 
-Legal name: Stay Booked Marketing LLC. Phone: (813) 480-5818. Email: kolby@staybookedmarketing.com.
+Legal name: Stay Booked Marketing LLC. Phone: (813) 480-5818. Email: hello@staybookedmarketing.com.
 
 > Advertising and lead-generation agency for local businesses. Targeted Meta and Google campaigns, AI lead follow-up within five minutes, automated booking.
 

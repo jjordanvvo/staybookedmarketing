@@ -116,7 +116,7 @@ export default function NicheDetail() {
               Every program is quoted for your business after a free strategy call. No startup fee
               and no long-term contract. Ad spend goes directly to the ad platforms, not to us.
               Call or text <a href="tel:+18134805818">(813) 480-5818</a> or email{' '}
-              <a href="mailto:kolby@staybookedmarketing.com">kolby@staybookedmarketing.com</a> for a quote.
+              <a href="mailto:hello@staybookedmarketing.com">hello@staybookedmarketing.com</a> for a quote.
             </RevealItem>
           </Reveal>
         </div>

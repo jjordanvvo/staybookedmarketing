@@ -42,7 +42,7 @@ export default function Contact({ children }: { children?: ReactNode }) {
           <RevealItem as="div" className="contact-alts">
             <div className="contact-alt">
               <span className="contact-alt-label">Email us</span>
-              <a className="contact-alt-value" href="mailto:kolby@staybookedmarketing.com">kolby@staybookedmarketing.com</a>
+              <a className="contact-alt-value" href="mailto:hello@staybookedmarketing.com">hello@staybookedmarketing.com</a>
             </div>
             <div className="contact-alt">
               <span className="contact-alt-label">Call direct</span>
