@@ -35,7 +35,7 @@ const webpage = (path: string) => ({
   '@type': 'WebPage',
   url: `${SITE}${path}`,
   dateModified: LAST_UPDATED,
-  isPartOf: { '@type': 'WebSite', name: 'Stay Booked Marketing', url: SITE },
+  isPartOf: { '@type': 'WebSite', name: 'StayBooked Marketing', url: SITE },
 })
 
 const jsonLd = (data: unknown) =>
@@ -108,7 +108,7 @@ ${[...opts.schema, webpage(opts.canonical)].map(jsonLd).join('\n')}
 <style>${CSS}</style>
 </head>
 <body>
-<header class="top"><a class="brand" href="/">${BLOOM}Stay Booked Marketing</a><a class="top-cta" href="/book">Book a free call</a></header>
+<header class="top"><a class="brand" href="/">${BLOOM}StayBooked Marketing</a><a class="top-cta" href="/book">Book a free call</a></header>
 <main class="wrap">${opts.body}
 <footer>Updated ${LAST_UPDATED_LABEL} · ${COMPANY.legalName} · ${COMPANY.address} · <a href="${COMPANY.phoneHref}">${COMPANY.phone}</a> · <a href="mailto:${COMPANY.email}">${COMPANY.email}</a> · <a href="/">staybookedmarketing.com</a> · <a href="/answers/">More answers</a> · <a href="/growth-calculator/">Growth calculator</a></footer>
 </main>
@@ -119,7 +119,7 @@ ${[...opts.schema, webpage(opts.canonical)].map(jsonLd).join('\n')}
 const org = {
   '@context': 'https://schema.org',
   '@type': 'ProfessionalService',
-  name: 'Stay Booked Marketing',
+  name: 'StayBooked Marketing',
   url: SITE,
   description:
     'Advertising and lead-generation agency for local businesses: Meta and Google campaigns, AI lead follow-up within five minutes, and booking systems that turn clicks into scheduled appointments.',
@@ -144,23 +144,23 @@ type Page = { slug: string; title: string; h1: string; desc: string }
 /* ---------- niche pages ---------- */
 const nichePages: Page[] = NICHES.map((n) => ({
   slug: slug(n.id),
-  title: `Marketing Services for ${n.name} | Stay Booked Marketing`,
+  title: `Marketing Services for ${n.name} | StayBooked Marketing`,
   h1: `Marketing and lead generation for ${n.name.toLowerCase()}`,
-  desc: `Stay Booked Marketing runs marketing for ${n.examples.toLowerCase()}: targeted Meta and Google campaigns, AI lead follow-up within five minutes, and booked ${n.books[0].toLowerCase()}.`,
+  desc: `StayBooked Marketing runs marketing for ${n.examples.toLowerCase()}: targeted Meta and Google campaigns, AI lead follow-up within five minutes, and booked ${n.books[0].toLowerCase()}.`,
 }))
 
 const generalPage: Page = {
   slug: 'lead-generation-agency',
-  title: 'Lead Generation Agency for Local Businesses | Stay Booked Marketing',
+  title: 'Lead Generation Agency for Local Businesses | StayBooked Marketing',
   h1: 'A lead generation agency built around replying first',
-  desc: 'Stay Booked Marketing is an advertising and lead-generation agency: Meta and Google ads, AI lead follow-up within five minutes, and a booking system that turns clicks into scheduled appointments.',
+  desc: 'StayBooked Marketing is an advertising and lead-generation agency: Meta and Google ads, AI lead follow-up within five minutes, and a booking system that turns clicks into scheduled appointments.',
 }
 
 const costPage: Page = {
   slug: 'marketing-agency-cost',
-  title: 'How Much Does a Marketing Agency Cost? (2026) | Stay Booked Marketing',
+  title: 'How Much Does a Marketing Agency Cost? (2026) | StayBooked Marketing',
   h1: 'How much does a marketing agency cost?',
-  desc: 'What small-business marketing agencies typically charge per month, freelancer vs boutique vs full-service, ad spend vs retainer, and how Stay Booked Marketing quotes each program.',
+  desc: 'What small-business marketing agencies typically charge per month, freelancer vs boutique vs full-service, ad spend vs retainer, and how StayBooked Marketing quotes each program.',
 }
 
 const allPages: Page[] = [generalPage, costPage, ...nichePages]
@@ -169,21 +169,21 @@ for (const n of NICHES) {
   const p = nichePages.find((x) => x.slug === slug(n.id))!
   const faqs = [
     {
-      q: `What marketing services does Stay Booked Marketing offer for ${n.name.toLowerCase()}?`,
-      a: `Stay Booked Marketing runs campaigns on Google, Instagram, and Facebook for ${n.examples.toLowerCase()}, plus AI lead follow-up within five minutes and a booking system that turns leads into ${n.books[0].toLowerCase()}. Pricing is quoted per business and depends on ${n.varies}.`,
+      q: `What marketing services does StayBooked Marketing offer for ${n.name.toLowerCase()}?`,
+      a: `StayBooked Marketing runs campaigns on Google, Instagram, and Facebook for ${n.examples.toLowerCase()}, plus AI lead follow-up within five minutes and a booking system that turns leads into ${n.books[0].toLowerCase()}. Pricing is quoted per business and depends on ${n.varies}.`,
     },
     {
-      q: 'How fast does Stay Booked follow up with new leads?',
+      q: 'How fast does StayBooked follow up with new leads?',
       a: `Every inquiry gets an AI reply within five minutes. Most businesses miss that window: ${SPEED_EVIDENCE[0].text.replace(/\.$/, '')} (${SPEED_EVIDENCE[0].source}).`,
     },
     {
-      q: 'What does Stay Booked cost?',
+      q: 'What does StayBooked cost?',
       a: `Every program is quoted after a free 15-minute strategy call and depends on ${n.varies}. There's no startup fee, ad spend is billed by the ad platforms directly, and ${GUARANTEE.charAt(0).toLowerCase() + GUARANTEE.slice(1)}`,
     },
   ]
   const body = `
 <h1>${esc(p.h1)}</h1>
-<p class="lede"><strong>Stay Booked Marketing</strong> runs marketing for ${esc(n.examples.toLowerCase())}: targeted campaigns on Google, Instagram, and Facebook, AI that contacts every lead within five minutes, and a booking system that delivers ${esc(n.books[0].toLowerCase())} straight to ${esc(n.handoff)}.</p>
+<p class="lede"><strong>StayBooked Marketing</strong> runs marketing for ${esc(n.examples.toLowerCase())}: targeted campaigns on Google, Instagram, and Facebook, AI that contacts every lead within five minutes, and a booking system that delivers ${esc(n.books[0].toLowerCase())} straight to ${esc(n.handoff)}.</p>
 <p>${esc(n.whatWeDo)}</p>
 <div class="rule-tan"></div>
 <h2>What we book for ${esc(n.name.toLowerCase())}</h2>
@@ -207,7 +207,7 @@ ${faqList(faqs)}
       '@type': 'Service',
       serviceType: `${n.name} marketing and lead generation`,
       description: p.desc,
-      provider: { '@type': 'ProfessionalService', name: 'Stay Booked Marketing', url: SITE },
+      provider: { '@type': 'ProfessionalService', name: 'StayBooked Marketing', url: SITE },
     },
     faqSchema(faqs),
   ]
@@ -221,24 +221,24 @@ ${faqList(faqs)}
 {
   const faqs = [
     {
-      q: 'What does Stay Booked Marketing do?',
-      a: 'Stay Booked Marketing runs targeted Meta and Google campaigns, replies to every lead with AI within five minutes, and books appointments straight onto its clients\' calendars. Clients include restaurants, real estate agents, medical and dental practices, law firms, home services contractors, clubs and venues, financial firms, private schools, rental businesses, and product brands.',
+      q: 'What does StayBooked Marketing do?',
+      a: 'StayBooked Marketing runs targeted Meta and Google campaigns, replies to every lead with AI within five minutes, and books appointments straight onto its clients\' calendars. Clients include restaurants, real estate agents, medical and dental practices, law firms, home services contractors, clubs and venues, financial firms, private schools, rental businesses, and product brands.',
     },
     {
-      q: 'How much does Stay Booked Marketing cost?',
+      q: 'How much does StayBooked Marketing cost?',
       a: `Every program is quoted after a free 15-minute strategy call, based on your market, goals, and industry. Ad spend is billed by the ad platforms directly, and there is no startup fee. ${GUARANTEE}`,
     },
     {
-      q: 'What industries does Stay Booked Marketing serve?',
-      a: `Stay Booked serves ${NICHES.map((n) => n.name.toLowerCase()).join(', ')}.`,
+      q: 'What industries does StayBooked Marketing serve?',
+      a: `StayBooked serves ${NICHES.map((n) => n.name.toLowerCase()).join(', ')}.`,
     },
   ]
   const body = `
 <h1>${esc(generalPage.h1)}</h1>
-<p class="lede"><strong>Stay Booked Marketing</strong> runs targeted campaigns on Google, Instagram, and Facebook, contacts every lead with AI within five minutes, and books appointments straight onto its clients' calendars.</p>
-<p>Most businesses lose leads in the gap between the inquiry and the reply: ${esc(SPEED_EVIDENCE[0].text.replace(/\.$/, ''))} (${esc(SPEED_EVIDENCE[0].source)}). Stay Booked's system closes that gap.</p>
+<p class="lede"><strong>StayBooked Marketing</strong> runs targeted campaigns on Google, Instagram, and Facebook, contacts every lead with AI within five minutes, and books appointments straight onto its clients' calendars.</p>
+<p>Most businesses lose leads in the gap between the inquiry and the reply: ${esc(SPEED_EVIDENCE[0].text.replace(/\.$/, ''))} (${esc(SPEED_EVIDENCE[0].source)}). StayBooked's system closes that gap.</p>
 <div class="rule-tan"></div>
-<h2>What Stay Booked does</h2>
+<h2>What StayBooked does</h2>
 <ul>
 <li>Targeted ad campaigns on Google, Instagram, and Facebook</li>
 <li>AI lead follow-up and qualification within five minutes, around the clock</li>
@@ -246,7 +246,7 @@ ${faqList(faqs)}
 <li>Landing pages and creative built for your industry's buyers</li>
 <li>Founders on every account, month to month or longer, with a 90-day performance guarantee</li>
 </ul>
-<h2>Who Stay Booked serves</h2>
+<h2>Who StayBooked serves</h2>
 <div class="cards">
 ${NICHES.map((n) => `<div class="card"><b>${esc(n.name)}</b><span>${esc(n.desc)}</span></div>`).join('\n')}
 </div>
@@ -265,18 +265,18 @@ ${faqList(faqs)}
   const costFaqs = [
     {
       q: 'How much does a marketing agency cost per month?',
-      a: 'Roughly: small businesses pay a freelancer or solo consultant $500 to $2,500 per month, a boutique agency $1,500 to $5,000 per month, and a larger full-service agency $5,000 to $15,000 per month. Stay Booked Marketing quotes each program after a free strategy call.',
+      a: 'Roughly: small businesses pay a freelancer or solo consultant $500 to $2,500 per month, a boutique agency $1,500 to $5,000 per month, and a larger full-service agency $5,000 to $15,000 per month. StayBooked Marketing quotes each program after a free strategy call.',
     },
     {
       q: 'Is ad spend included in the agency retainer?',
-      a: 'Usually not: most agencies bill media spend separately from their service fee, and some mark it up. Stay Booked Marketing has the ad platforms bill you directly, so you always know what bought media and what paid for the service.',
+      a: 'Usually not: most agencies bill media spend separately from their service fee, and some mark it up. StayBooked Marketing has the ad platforms bill you directly, so you always know what bought media and what paid for the service.',
     },
     {
       q: 'How much should a small business spend on advertising per month?',
       a: 'A common guideline is 5 to 10 percent of revenue. For local lead generation, a few thousand dollars a month in ad spend is enough to produce a steady flow of leads in most industries; fast follow-up is what turns them into booked appointments.',
     },
     {
-      q: 'What does Stay Booked Marketing charge?',
+      q: 'What does StayBooked Marketing charge?',
       a: `Every program is quoted after a free 15-minute strategy call, based on your market, goals, and industry. Ad spend is billed by the ad platforms directly, and there is no startup fee. ${GUARANTEE}`,
     },
     {
@@ -286,7 +286,7 @@ ${faqList(faqs)}
   ]
   const body = `
 <h1>${esc(costPage.h1)}</h1>
-<p class="lede"><strong>Short answer:</strong> most small businesses pay a boutique agency somewhere between $1,500 and $5,000 per month. Stay Booked Marketing quotes each program after a free strategy call, based on your market, goals, and industry.</p>
+<p class="lede"><strong>Short answer:</strong> most small businesses pay a boutique agency somewhere between $1,500 and $5,000 per month. StayBooked Marketing quotes each program after a free strategy call, based on your market, goals, and industry.</p>
 <div class="rule-tan"></div>
 <h2>Typical agency pricing in 2026 (rough ranges)</h2>
 <div class="stats">
@@ -302,7 +302,7 @@ ${faqList(faqs)}
 <li><strong>What's included:</strong> ads alone cost less than ads plus landing pages, creative, follow-up automation, and booking.</li>
 <li><strong>Who does the work:</strong> senior people cost more than junior account managers running templates.</li>
 </ul>
-<h2>How Stay Booked prices a program</h2>
+<h2>How StayBooked prices a program</h2>
 <p>Every program is quoted after a free 15-minute strategy call, with no startup fee. Ad spend is billed by the ad platforms directly. The program covers Meta and Google campaigns, AI lead follow-up and qualification around the clock, the booking system, and landing pages and creative. ${esc(GUARANTEE)}</p>
 <h2>Questions to ask any agency</h2>
 <p>How fast do you contact a new lead? Who answers on weekends? What happens if you don't deliver? The answers tell you more than the retainer number.</p>
@@ -320,7 +320,7 @@ ${faqList(costFaqs)}
 {
   const body = `
 <h1>Answers about marketing and lead generation</h1>
-<p class="lede">Straight answers to common questions about marketing, advertising, and lead generation for local businesses, from Stay Booked Marketing.</p>
+<p class="lede">Straight answers to common questions about marketing, advertising, and lead generation for local businesses, from StayBooked Marketing.</p>
 <div class="rule-tan"></div>
 <ul>
 ${allPages.map((p) => `<li><a href="/answers/${p.slug}">${esc(p.h1)}</a></li>`).join('\n')}
@@ -329,7 +329,7 @@ ${allPages.map((p) => `<li><a href="/answers/${p.slug}">${esc(p.h1)}</a></li>`).
   writeFileSync(
     join(OUT, 'index.html'),
     shell({
-      title: 'Marketing & Lead Generation Answers | Stay Booked Marketing',
+      title: 'Marketing & Lead Generation Answers | StayBooked Marketing',
       description: 'Clear answers on marketing, advertising and lead generation for local businesses, by industry and by service.',
       canonical: '/answers/',
       schema: [org],
@@ -339,7 +339,7 @@ ${allPages.map((p) => `<li><a href="/answers/${p.slug}">${esc(p.h1)}</a></li>`).
 }
 
 /* ---------- llms.txt ---------- */
-const llms = `# Stay Booked Marketing
+const llms = `# StayBooked Marketing
 
 Legal name: Stay Booked Marketing LLC. Phone: ${COMPANY.phone}. Email: ${COMPANY.email}. Address: ${COMPANY.address}.
 

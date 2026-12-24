@@ -71,11 +71,11 @@ export default function Navbar({ revealed = true, delay = 0 }: NavbarProps) {
     >
       <div className="nav-left">
         {onHome ? (
-          <a href="#hero" className="nav-logo-link" aria-label="Stay Booked Marketing home">
+          <a href="#hero" className="nav-logo-link" aria-label="StayBooked Marketing home">
             <NavBloom className="nav-logo" />
           </a>
         ) : (
-          <Link to="/" className="nav-logo-link" aria-label="Stay Booked Marketing home">
+          <Link to="/" className="nav-logo-link" aria-label="StayBooked Marketing home">
             <NavBloom className="nav-logo" />
           </Link>
         )}

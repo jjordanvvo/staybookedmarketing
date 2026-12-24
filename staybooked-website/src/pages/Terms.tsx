@@ -2,14 +2,14 @@ import LegalPage, { type LegalSection } from '@/components/sections/LegalPage'
 import { COMPANY } from '@/lib/company'
 
 export const TERMS_INTRO = [
-  'These Terms of Service ("Terms") govern your access to and use of the website and services provided by Stay Booked Marketing LLC ("Stay Booked," "we," "us," or "our"). By accessing our website or using our services, you agree to be bound by these Terms. If you do not agree, please do not use our website or services.',
+  'These Terms of Service ("Terms") govern your access to and use of the website and services provided by Stay Booked Marketing LLC ("StayBooked," "we," "us," or "our"). By accessing our website or using our services, you agree to be bound by these Terms. If you do not agree, please do not use our website or services.',
 ]
 
 export const TERMS_SECTIONS: LegalSection[] = [
   {
     heading: '1. Our Services',
     paras: [
-      'Stay Booked provides marketing and lead generation services for small businesses, helping them attract and convert more customers through digital advertising, campaign management, and related marketing services ("Services"). Details of specific Services are set out in the applicable client agreement or proposal.',
+      'StayBooked provides marketing and lead generation services for small businesses, helping them attract and convert more customers through digital advertising, campaign management, and related marketing services ("Services"). Details of specific Services are set out in the applicable client agreement or proposal.',
     ],
   },
   {
@@ -50,12 +50,13 @@ export const TERMS_SECTIONS: LegalSection[] = [
     heading: '7. No Guarantee of Results',
     paras: [
       'While we work to deliver effective marketing and lead generation campaigns, we do not guarantee specific results, lead volumes, conversion rates, or revenue outcomes, as these depend on factors outside our control, including market conditions, client responsiveness, and third-party advertising platforms.',
+      'This does not limit the 90-day performance guarantee in your service agreement.',
     ],
   },
   {
     heading: '8. Communications and Consent',
     paras: [
-      'By providing your phone number or email address to us or to a Stay Booked client through a form, call, or text message, you consent to receive calls, texts, and emails related to the services or offers you inquired about, in accordance with applicable law, including the Telephone Consumer Protection Act (TCPA). You may opt out of communications at any time by following the unsubscribe or opt-out instructions provided.',
+      'By providing your phone number or email address to us or to a StayBooked client through a form, call, or text message, you consent to receive calls, texts, and emails related to the services or offers you inquired about, in accordance with applicable law, including the Telephone Consumer Protection Act (TCPA). You may opt out of communications at any time by following the unsubscribe or opt-out instructions provided.',
     ],
   },
   {
@@ -67,7 +68,7 @@ export const TERMS_SECTIONS: LegalSection[] = [
   {
     heading: '10. Client Compliance Responsibilities',
     paras: [
-      'Clients are solely responsible for ensuring that their own products, services, business practices, and any content or claims they provide to us for use in advertising or marketing materials comply with all applicable federal, state, and local laws and industry-specific regulations, including but not limited to healthcare advertising and privacy laws where applicable. Stay Booked is not responsible for verifying the legality of client-provided claims, testimonials, or representations, though we will flag known compliance concerns where identified.',
+      'Clients are solely responsible for ensuring that their own products, services, business practices, and any content or claims they provide to us for use in advertising or marketing materials comply with all applicable federal, state, and local laws and industry-specific regulations, including but not limited to healthcare advertising and privacy laws where applicable. StayBooked is not responsible for verifying the legality of client-provided claims, testimonials, or representations, though we will flag known compliance concerns where identified.',
     ],
   },
   {
@@ -85,7 +86,7 @@ export const TERMS_SECTIONS: LegalSection[] = [
   {
     heading: '13. Force Majeure',
     paras: [
-      'Stay Booked shall not be liable for any delay or failure to perform its obligations under these Terms resulting from causes beyond its reasonable control, including but not limited to acts of God, natural disasters, war, terrorism, labor disputes, internet or telecommunications failures, changes to or outages of third-party advertising or software platforms, government action, or pandemic.',
+      'StayBooked shall not be liable for any delay or failure to perform its obligations under these Terms resulting from causes beyond its reasonable control, including but not limited to acts of God, natural disasters, war, terrorism, labor disputes, internet or telecommunications failures, changes to or outages of third-party advertising or software platforms, government action, or pandemic.',
     ],
   },
   {
@@ -103,7 +104,7 @@ export const TERMS_SECTIONS: LegalSection[] = [
   {
     heading: '16. Dispute Resolution and Arbitration',
     paras: [
-      'Any dispute, claim, or controversy arising out of or relating to these Terms or the Services shall be resolved exclusively through final and binding arbitration administered in accordance with the rules of the American Arbitration Association, conducted in Hillsborough County, Florida, rather than in court, except that either party may seek injunctive relief in court for actual or threatened infringement of intellectual property rights. Each party shall bear its own costs of arbitration unless the arbitrator determines otherwise. You and Stay Booked each waive the right to a jury trial and the right to participate in a class action.',
+      'Any dispute, claim, or controversy arising out of or relating to these Terms or the Services shall be resolved exclusively through final and binding arbitration administered in accordance with the rules of the American Arbitration Association, conducted in Hillsborough County, Florida, rather than in court, except that either party may seek injunctive relief in court for actual or threatened infringement of intellectual property rights. Each party shall bear its own costs of arbitration unless the arbitrator determines otherwise. You and StayBooked each waive the right to a jury trial and the right to participate in a class action.',
     ],
   },
   {
@@ -121,7 +122,7 @@ export const TERMS_SECTIONS: LegalSection[] = [
   {
     heading: '19. Entire Agreement',
     paras: [
-      'These Terms, together with any applicable client agreement or proposal, constitute the entire agreement between you and Stay Booked regarding the subject matter herein and supersede all prior agreements or understandings, whether written or oral.',
+      'These Terms, together with any applicable client agreement or proposal, constitute the entire agreement between you and StayBooked regarding the subject matter herein and supersede all prior agreements or understandings, whether written or oral.',
     ],
   },
   {
@@ -143,9 +144,9 @@ export const TERMS_SECTIONS: LegalSection[] = [
 export default function Terms() {
   return (
     <LegalPage
-      docTitle="Terms of Service | Stay Booked Marketing"
+      docTitle="Terms of Service | StayBooked Marketing"
       title="Terms of Service"
-      effectiveDate="August 16, 2026"
+      effectiveDate="December 23, 2026"
       intro={TERMS_INTRO}
       sections={TERMS_SECTIONS}
     />

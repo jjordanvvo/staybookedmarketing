@@ -5,7 +5,7 @@ import { Reveal, RevealItem, EASE } from '@/components/ui/Reveal'
 import Navbar from '@/components/sections/Navbar'
 import Bloom from '@/components/ui/Bloom'
 import { SPEED_EVIDENCE } from '@/lib/evidence'
-import { COMPANY } from '@/lib/company'
+import { COMPANY, HOME_TITLE } from '@/lib/company'
 
 export const STEPS = [
   {
@@ -47,9 +47,9 @@ export default function FreeCall() {
   const reduce = useReducedMotion()
 
   useEffect(() => {
-    document.title = 'Book a Free Call | Stay Booked Marketing'
+    document.title = 'Book a Free Call | StayBooked Marketing'
     return () => {
-      document.title = 'Modern advertising, built to scale your business | StayBooked Marketing'
+      document.title = HOME_TITLE
     }
   }, [])
 

@@ -1,3 +1,4 @@
+import { HOME_TITLE } from '@/lib/company'
 import { useEffect } from 'react'
 import { Link } from 'react-router-dom'
 import Navbar from '@/components/sections/Navbar'
@@ -7,14 +8,14 @@ import Footer from '@/components/sections/Footer'
  *  to book or get home, instead of a dead end. */
 export default function NotFound() {
   useEffect(() => {
-    document.title = 'Page Not Found | Stay Booked Marketing'
+    document.title = 'Page Not Found | StayBooked Marketing'
     const robots = document.createElement('meta')
     robots.name = 'robots'
     robots.content = 'noindex'
     document.head.appendChild(robots)
     return () => {
       robots.remove()
-      document.title = 'Modern advertising, built to scale your business | StayBooked Marketing'
+      document.title = HOME_TITLE
     }
   }, [])
 

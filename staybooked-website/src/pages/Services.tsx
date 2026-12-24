@@ -1,3 +1,4 @@
+import { HOME_TITLE } from '@/lib/company'
 import { useEffect } from 'react'
 import { Reveal, RevealItem } from '@/components/ui/Reveal'
 import AnimatedLabel from '@/components/ui/AnimatedLabel'
@@ -11,9 +12,9 @@ import { GuideLinks } from '@/components/Guides'
 /** /services: every service in detail, then how the lead system runs. */
 export default function Services() {
   useEffect(() => {
-    document.title = 'Services | Stay Booked Marketing'
+    document.title = 'Services | StayBooked Marketing'
     return () => {
-      document.title = 'Modern advertising, built to scale your business | StayBooked Marketing'
+      document.title = HOME_TITLE
     }
   }, [])
 

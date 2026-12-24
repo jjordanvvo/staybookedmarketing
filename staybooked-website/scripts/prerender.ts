@@ -24,7 +24,7 @@ import { join, dirname } from 'node:path'
 import { NICHES } from '../src/lib/niches'
 import { SPEED_EVIDENCE } from '../src/lib/evidence'
 import { FAQS } from '../src/lib/faqs'
-import { COMPANY, COMPANY_SCHEMA } from '../src/lib/company'
+import { COMPANY, COMPANY_SCHEMA, HOME_DESCRIPTION, HOME_TITLE } from '../src/lib/company'
 import { GUARANTEE } from '../src/lib/terms'
 import { ABOUT } from '../src/lib/about'
 import { STEPS as HOW_STEPS, SERVICE_LINKS } from '../src/components/sections/HowWeWork'
@@ -135,7 +135,7 @@ const homeContent = [
   section(
     h1('A new way to scale your business.') +
       `<p class="body"><a href="/book">Book a free strategy call</a> or call <a href="tel:+18134805818">(813) 480-5818</a>.</p>` +
-      body('We help businesses attract high-quality leads through AI-powered lead generation systems and strategic social media marketing.'),
+      body(HOME_DESCRIPTION),
     'hero',
   ),
   section(STRIP.map((t) => `<p class="body"><strong>${esc(t.strong)}.</strong> ${esc(t.rest)}.</p>`).join(''), 'terms'),
@@ -211,15 +211,15 @@ const routes: Route[] = [
   })),
   {
     path: '/',
-    title: 'Modern advertising, built to scale your business | StayBooked Marketing',
+    title: HOME_TITLE,
     description:
-      "Online advertising isn't what it was in 2010. We learn your business, run your ads on Meta, Google, YouTube, TikTok and AI search, and follow up with every lead until they become customers.",
+      HOME_DESCRIPTION,
     content: homeContent,
     schema: jsonLd(faqSchema(FAQS)),
   },
   {
     path: '/services',
-    title: 'Services | Stay Booked Marketing',
+    title: 'Services | StayBooked Marketing',
     description:
       'Paid ads, SEO and AI search, lead generation systems, AI voice agents, email, SMS and CRM automation, and custom software.',
     content: section(
@@ -239,7 +239,7 @@ const routes: Route[] = [
     ),
   },
   ...NICHES.map((n): Route => {
-    const seo = n.seo ?? { title: `${n.name} Marketing | Stay Booked Marketing`, description: n.desc }
+    const seo = n.seo ?? { title: `${n.name} Marketing | StayBooked Marketing`, description: n.desc }
     const content = section(
       label(`Industries / ${n.name}`) +
         h1(n.name) +
@@ -264,7 +264,7 @@ const routes: Route[] = [
         description: seo.description,
         provider: {
           '@type': 'ProfessionalService',
-          name: 'Stay Booked Marketing',
+          name: 'StayBooked Marketing',
           url: SITE,
           ...COMPANY_SCHEMA,
         },
@@ -274,7 +274,7 @@ const routes: Route[] = [
   }),
   {
     path: '/book',
-    title: 'Book a Strategy Call | Stay Booked Marketing',
+    title: 'Book a Strategy Call | StayBooked Marketing',
     description:
       'Book a free 15-minute strategy call: we audit your setup, tell you what we would do to get more customers booked, and give you a clear quote. You leave with a plan either way.',
     content: section(
@@ -288,9 +288,9 @@ const routes: Route[] = [
   },
   {
     path: '/the-system',
-    title: 'How Our Lead System Works | Stay Booked Marketing',
+    title: 'How Our Lead System Works | StayBooked Marketing',
     description:
-      'How Stay Booked gets a reply to every lead within minutes and onto your calendar: capture, AI reply, qualification, booking, summaries and monthly tuning.',
+      'How StayBooked gets a reply to every lead within minutes and onto your calendar: capture, AI reply, qualification, booking, summaries and monthly tuning.',
     content: section(
       h1('How the system works behind the scenes') +
         SYSTEM_STAGES.map((st, i) => `<h2 id="${st.id}">${i + 1}. ${esc(st.title)}</h2><p class="body">${esc(st.body)}</p>`).join('') +
@@ -301,7 +301,7 @@ const routes: Route[] = [
   },
   {
     path: '/healthcare',
-    title: 'Healthcare Marketing | Stay Booked Marketing',
+    title: 'Healthcare Marketing | StayBooked Marketing',
     description:
       'Compliance-first healthcare marketing: BAAs, PHI-safe tracking, state advertising rules, and booking systems for solo NPs, clinics and growing practices.',
     content: section(
@@ -313,7 +313,7 @@ const routes: Route[] = [
   },
   {
     path: '/free-call',
-    title: 'Free Strategy Call | Stay Booked Marketing',
+    title: 'Free Strategy Call | StayBooked Marketing',
     description: 'A free strategy call: your business, your market, and a plan to book more jobs.',
     content: section(
       label('Free call') + h1('The free strategy call.') +
@@ -324,14 +324,14 @@ const routes: Route[] = [
   },
   {
     path: '/privacy',
-    title: 'Privacy Policy | Stay Booked Marketing',
-    description: 'Stay Booked Marketing privacy policy.',
+    title: 'Privacy Policy | StayBooked Marketing',
+    description: 'StayBooked Marketing privacy policy.',
     content: section(label('Legal') + h1('Privacy policy.'), 'privacy'),
   },
   {
     path: '/terms',
-    title: 'Terms of Service | Stay Booked Marketing',
-    description: 'Stay Booked Marketing terms of service.',
+    title: 'Terms of Service | StayBooked Marketing',
+    description: 'StayBooked Marketing terms of service.',
     content: section(label('Legal') + h1('Terms of service.'), 'terms'),
   },
 ]

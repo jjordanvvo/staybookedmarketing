@@ -1,3 +1,4 @@
+import { HOME_TITLE } from '@/lib/company'
 import { useEffect } from 'react'
 import { Link, useParams } from 'react-router-dom'
 import { Reveal, RevealItem } from '@/components/ui/Reveal'
@@ -18,11 +19,11 @@ export default function NicheDetail() {
   const niche = NICHES.find((n) => n.id === id)
 
   useEffect(() => {
-    document.title = niche?.seo?.title ?? 'Stay Booked Marketing'
+    document.title = niche?.seo?.title ?? 'StayBooked Marketing'
     const meta = document.querySelector('meta[name="description"]')
     if (niche?.seo?.description && meta) meta.setAttribute('content', niche.seo.description)
     return () => {
-      document.title = 'Modern advertising, built to scale your business | StayBooked Marketing'
+      document.title = HOME_TITLE
     }
   }, [niche])
 

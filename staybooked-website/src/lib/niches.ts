@@ -1,5 +1,5 @@
 /**
- * The niches Stay Booked serves — one per sales one-pager — and the
+ * The niches StayBooked serves — one per sales one-pager — and the
  * canonical data behind both the "Who we help" list (Industries.tsx), the
  * niche detail overlays, the site search, and the interactive Niche Explorer.
  *
@@ -54,7 +54,7 @@ export const NICHES: Niche[] = [
     tuned: 'your busy season, storm spikes, and slower weeks',
     varies: 'trade & season',
     demand: [55, 55, 62, 72, 86, 96, 100, 99, 92, 86, 84, 88],
-    seo: { title: 'Home Services Marketing & Lead Generation for HVAC, Roofing, Plumbing & More | Stay Booked', description: "Lead generation for home service contractors: ads, automated follow-up, and booking for HVAC, roofing, plumbing, electrical, pool, pest control and remodeling companies." },
+    seo: { title: 'Home Services Marketing & Lead Generation for HVAC, Roofing, Plumbing & More | StayBooked', description: "Lead generation for home service contractors: ads, automated follow-up, and booking for HVAC, roofing, plumbing, electrical, pool, pest control and remodeling companies." },
   },
   {
     id: 'clubs',
@@ -70,7 +70,7 @@ export const NICHES: Niche[] = [
     tuned: 'your big nights, slow midweeks, and featured events',
     varies: 'venue, nights & season',
     demand: [72, 70, 74, 74, 80, 90, 96, 100, 84, 80, 70, 95],
-    seo: { title: 'Nightclub & Lounge Marketing: Packs the Room | Stay Booked', description: "Event promotion, guest-list automation and follow-up systems for nightclubs and lounges that want packed rooms every week." },
+    seo: { title: 'Nightclub & Lounge Marketing: Packs the Room | StayBooked', description: "Event promotion, guest-list automation and follow-up systems for nightclubs and lounges that want packed rooms every week." },
   },
   {
     id: 'legal',
@@ -86,7 +86,7 @@ export const NICHES: Niche[] = [
     tuned: 'your practice areas and intake capacity',
     varies: 'practice area & market',
     demand: [88, 72, 78, 76, 80, 74, 78, 76, 80, 78, 74, 70],
-    seo: { title: 'Law Firm Marketing: Intake That Books More Cases | Stay Booked', description: "Lead generation for personal injury, family law, criminal defense, estate planning, immigration and business law firms." },
+    seo: { title: 'Law Firm Marketing: Intake That Books More Cases | StayBooked', description: "Lead generation for personal injury, family law, criminal defense, estate planning, immigration and business law firms." },
   },
   {
     id: 'lifestyle',
@@ -102,7 +102,7 @@ export const NICHES: Niche[] = [
     tuned: 'your launch calendar and high-intent buying windows',
     varies: 'category & season',
     demand: [62, 58, 64, 70, 76, 82, 84, 88, 78, 84, 100, 100],
-    seo: { title: 'Big-Ticket & Luxury Retail Marketing: Showroom Visits & Demos | Stay Booked', description: 'Lead generation for jewelers, auto dealers, showrooms and premium retail: reach buyers while they research, follow up in minutes, and book the showroom visit.' },
+    seo: { title: 'Big-Ticket & Luxury Retail Marketing: Showroom Visits & Demos | StayBooked', description: 'Lead generation for jewelers, auto dealers, showrooms and premium retail: reach buyers while they research, follow up in minutes, and book the showroom visit.' },
   },
   {
     id: 'finance',
@@ -118,7 +118,7 @@ export const NICHES: Niche[] = [
     tuned: 'tax season, year-end planning, and your consult capacity',
     varies: 'practice & market',
     demand: [78, 88, 94, 96, 80, 66, 62, 60, 64, 70, 82, 90],
-    seo: { title: 'Financial Advisor & CPA Marketing That Books Consults | Stay Booked', description: 'Compliance-aware lead generation for financial advisors, planners, CPAs and insurance agencies: ads, automated follow-up, and consult booking that fills your calendar.' },
+    seo: { title: 'Financial Advisor & CPA Marketing That Books Consults | StayBooked', description: 'Compliance-aware lead generation for financial advisors, planners, CPAs and insurance agencies: ads, automated follow-up, and consult booking that fills your calendar.' },
   },
   {
     id: 'medical',
@@ -136,7 +136,7 @@ export const NICHES: Niche[] = [
     demand: [96, 82, 84, 80, 78, 74, 78, 80, 84, 82, 80, 78],
     to: '/healthcare',
     linkLabel: 'See how we work with healthcare',
-    seo: { title: 'Healthcare & Med Spa Marketing That Books Patients | Stay Booked', description: "Compliance-aware lead generation for dentists, orthodontists, med spas, chiropractors, physical therapy, dermatology, plastic surgery and concierge practices." },
+    seo: { title: 'Healthcare & Med Spa Marketing That Books Patients | StayBooked', description: "Compliance-aware lead generation for dentists, orthodontists, med spas, chiropractors, physical therapy, dermatology, plastic surgery and concierge practices." },
   },
   {
     id: 'rentals',
@@ -152,7 +152,7 @@ export const NICHES: Niche[] = [
     tuned: 'availability, peak demand, and slower windows',
     varies: 'market & season',
     demand: [58, 56, 62, 70, 80, 92, 98, 96, 90, 88, 95, 100],
-    seo: { title: 'Rental & Booking Marketing: More Direct Reservations | Stay Booked', description: 'Lead generation for property, equipment and vehicle rentals and other bookable services: direct bookings instead of marketplace commissions, with instant replies to quote requests.' },
+    seo: { title: 'Rental & Booking Marketing: More Direct Reservations | StayBooked', description: 'Lead generation for property, equipment and vehicle rentals and other bookable services: direct bookings instead of marketplace commissions, with instant replies to quote requests.' },
   },
   {
     id: 'restaurants',
@@ -168,7 +168,7 @@ export const NICHES: Niche[] = [
     tuned: 'your slow nights, peak service, and private events',
     varies: 'service & season',
     demand: [86, 74, 80, 76, 82, 88, 92, 94, 84, 82, 88, 100],
-    seo: { title: 'Restaurant Marketing & Private Dining Bookings | Stay Booked', description: "Marketing systems for restaurants and private dining: fill tables weeknights, book events and private dining with automated follow-up." },
+    seo: { title: 'Restaurant Marketing & Private Dining Bookings | StayBooked', description: "Marketing systems for restaurants and private dining: fill tables weeknights, book events and private dining with automated follow-up." },
   },
   {
     id: 'brand',
@@ -184,7 +184,7 @@ export const NICHES: Niche[] = [
     tuned: 'launches, drops, and promo windows',
     varies: 'campaign & season',
     demand: [66, 60, 56, 62, 72, 66, 60, 66, 76, 84, 100, 100],
-    seo: { title: 'Brand & Product Promotion Campaigns | Stay Booked', description: "Launch and promotion campaigns for brands and products: multi-platform advertising, creative and automated follow-up that converts." },
+    seo: { title: 'Brand & Product Promotion Campaigns | StayBooked', description: "Launch and promotion campaigns for brands and products: multi-platform advertising, creative and automated follow-up that converts." },
   },
   {
     id: 'real-estate',
@@ -200,7 +200,7 @@ export const NICHES: Niche[] = [
     tuned: 'your listings, neighborhoods, and price bands',
     varies: 'market & listing volume',
     demand: [46, 52, 72, 82, 92, 96, 100, 92, 76, 68, 58, 48],
-    seo: { title: 'Real Estate Marketing That Books Listings & Buyers | Stay Booked', description: "Lead generation for residential, luxury and brokerage real estate: seller and buyer campaigns with five-minute follow-up." },
+    seo: { title: 'Real Estate Marketing That Books Listings & Buyers | StayBooked', description: "Lead generation for residential, luxury and brokerage real estate: seller and buyer campaigns with five-minute follow-up." },
   },
   {
     id: 'private-schools',
@@ -216,6 +216,6 @@ export const NICHES: Niche[] = [
     tuned: 'open houses, application deadlines, and grade-level openings',
     varies: 'school size & enrollment season',
     demand: [90, 86, 78, 68, 58, 48, 44, 76, 84, 82, 88, 72],
-    seo: { title: 'Private School Marketing: More Campus Tours & Enrollments | Stay Booked', description: 'Lead generation for private elementary, middle and high schools: ads that reach parents deciding where to enroll, with AI follow-up that books the campus tour.' },
+    seo: { title: 'Private School Marketing: More Campus Tours & Enrollments | StayBooked', description: 'Lead generation for private elementary, middle and high schools: ads that reach parents deciding where to enroll, with AI follow-up that books the campus tour.' },
   },
 ]

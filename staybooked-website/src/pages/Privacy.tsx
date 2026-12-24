@@ -2,7 +2,7 @@ import LegalPage, { type LegalSection } from '@/components/sections/LegalPage'
 import { COMPANY } from '@/lib/company'
 
 export const PRIVACY_INTRO = [
-  'Stay Booked Marketing LLC ("Stay Booked," "we," "us," or "our") respects your privacy and is committed to protecting the personal information you share with us. This Privacy Policy explains how we collect, use, disclose, and safeguard information when you visit our website, submit an inquiry, or engage our services.',
+  'Stay Booked Marketing LLC ("StayBooked," "we," "us," or "our") respects your privacy and is committed to protecting the personal information you share with us. This Privacy Policy explains how we collect, use, disclose, and safeguard information when you visit our website, submit an inquiry, or engage our services.',
 ]
 
 export const PRIVACY_SECTIONS: LegalSection[] = [
@@ -121,9 +121,9 @@ export const PRIVACY_SECTIONS: LegalSection[] = [
 export default function Privacy() {
   return (
     <LegalPage
-      docTitle="Privacy Policy | Stay Booked Marketing"
+      docTitle="Privacy Policy | StayBooked Marketing"
       title="Privacy Policy"
-      effectiveDate="August 16, 2026"
+      effectiveDate="December 23, 2026"
       intro={PRIVACY_INTRO}
       sections={PRIVACY_SECTIONS}
     />

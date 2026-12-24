@@ -1,3 +1,4 @@
+import { HOME_TITLE } from '@/lib/company'
 import { useEffect } from 'react'
 import { Reveal, RevealItem } from '@/components/ui/Reveal'
 import Navbar from '@/components/sections/Navbar'
@@ -22,9 +23,9 @@ const ART: Record<string, () => JSX.Element> = {
 
 export default function System() {
   useEffect(() => {
-    document.title = 'How Our Lead System Works | Stay Booked Marketing'
+    document.title = 'How Our Lead System Works | StayBooked Marketing'
     return () => {
-      document.title = 'Modern advertising, built to scale your business | StayBooked Marketing'
+      document.title = HOME_TITLE
     }
   }, [])
 

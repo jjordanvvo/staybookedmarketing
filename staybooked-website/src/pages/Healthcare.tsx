@@ -5,7 +5,7 @@ import Navbar from '@/components/sections/Navbar'
 import Faq, { type FaqEntry } from '@/components/sections/Faq'
 import Bloom from '@/components/ui/Bloom'
 import AnimatedLabel from '@/components/ui/AnimatedLabel'
-import { COMPANY } from '@/lib/company'
+import { COMPANY, HOME_TITLE } from '@/lib/company'
 
 // The compliance pillars — short versions; the full detail lives in the FAQ
 // accordion below, moved verbatim from the old main-site FAQ.
@@ -79,7 +79,7 @@ export const HEALTHCARE_FAQS: FaqEntry[] = [
  */
 export default function Healthcare() {
   useEffect(() => {
-    document.title = 'Healthcare Marketing | Stay Booked Marketing'
+    document.title = 'Healthcare Marketing | StayBooked Marketing'
     // FAQPage schema for AI Overviews / answer engines (client-rendered page)
     const ld = document.createElement('script')
     ld.type = 'application/ld+json'
@@ -95,7 +95,7 @@ export default function Healthcare() {
     })
     document.head.appendChild(ld)
     return () => {
-      document.title = 'Modern advertising, built to scale your business | StayBooked Marketing'
+      document.title = HOME_TITLE
       document.getElementById('hc-faq-schema')?.remove()
     }
   }, [])

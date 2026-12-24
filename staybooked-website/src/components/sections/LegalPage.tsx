@@ -1,3 +1,4 @@
+import { HOME_TITLE } from '@/lib/company'
 import { useEffect } from 'react'
 import { Reveal, RevealItem } from '@/components/ui/Reveal'
 import Navbar from '@/components/sections/Navbar'
@@ -34,7 +35,7 @@ export default function LegalPage({ docTitle, title, effectiveDate, intro, secti
   useEffect(() => {
     document.title = docTitle
     return () => {
-      document.title = 'Modern advertising, built to scale your business | StayBooked Marketing'
+      document.title = HOME_TITLE
     }
   }, [docTitle])
 

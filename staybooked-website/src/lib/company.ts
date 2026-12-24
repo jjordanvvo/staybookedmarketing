@@ -1,7 +1,7 @@
 /**
- * The company's contact details, exactly as they are on its Google, Facebook and LinkedIn listings and its Florida LLC
- * filing. Search engines compare these between places, so every page takes them from here. index.html carries its own
- * copy (it is plain HTML): change both.
+ * The company's contact details, one source for every page (search engines compare them between places).
+ * The brand is written "StayBooked"; only the registered company name is "Stay Booked Marketing LLC".
+ * index.html, public/404.html and public/growth-calculator carry their own copies (plain HTML): change those too.
  */
 export const COMPANY = {
   legalName: 'Stay Booked Marketing LLC',
@@ -29,3 +29,8 @@ export const COMPANY_SCHEMA = {
     addressCountry: 'US',
   },
 }
+
+/** What Google shows for the home page. index.html has the same words. */
+export const HOME_TITLE = 'A New Way to Scale Your Business | StayBooked Marketing'
+export const HOME_DESCRIPTION =
+  'We help businesses attract high-quality leads through AI-powered lead generation systems and strategic social media marketing.'

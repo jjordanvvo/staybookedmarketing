@@ -1,3 +1,4 @@
+import { HOME_TITLE } from '@/lib/company'
 import { useEffect } from 'react'
 import { Reveal, RevealItem } from '@/components/ui/Reveal'
 import Navbar from '@/components/sections/Navbar'
@@ -33,9 +34,9 @@ const AGENDA = [
 
 export default function Book() {
   useEffect(() => {
-    document.title = 'Book a Strategy Call | Stay Booked Marketing'
+    document.title = 'Book a Strategy Call | StayBooked Marketing'
     return () => {
-      document.title = 'Modern advertising, built to scale your business | StayBooked Marketing'
+      document.title = HOME_TITLE
     }
   }, [])
 
@@ -74,7 +75,7 @@ export default function Book() {
                 <>
                   <iframe
                     src={EMBED_URL}
-                    title="Book a strategy call with Stay Booked Marketing"
+                    title="Book a strategy call with StayBooked Marketing"
                     loading="lazy"
                     allow="clipboard-write; fullscreen"
                   />
