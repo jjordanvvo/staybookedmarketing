@@ -1,4 +1,5 @@
 import LegalPage, { type LegalSection } from '@/components/sections/LegalPage'
+import { COMPANY } from '@/lib/company'
 
 export const PRIVACY_INTRO = [
   'Stay Booked Marketing LLC ("Stay Booked," "we," "us," or "our") respects your privacy and is committed to protecting the personal information you share with us. This Privacy Policy explains how we collect, use, disclose, and safeguard information when you visit our website, submit an inquiry, or engage our services.',
@@ -111,8 +112,8 @@ export const PRIVACY_SECTIONS: LegalSection[] = [
       'If you have questions about this Privacy Policy or wish to exercise your privacy rights, please contact us at:',
     ],
     contact: {
-      lines: ['Stay Booked Marketing LLC', '1645 Abyss Drive, Odessa, FL 33556'],
-      email: 'trevor@staybookedmarketing.com',
+      lines: [COMPANY.legalName, COMPANY.address, COMPANY.phone],
+      email: COMPANY.email,
     },
   },
 ]

@@ -1,5 +1,5 @@
 import { useEffect, useRef } from 'react'
-import { anchorOf, BLOOM, drawShape, drawThread, mainStrokes, mixRGB, newAnchor, pointOn, project, THREAD_N, threadPath, tipPoints, TONES, turnOf, type Pose, type Shape } from './engine'
+import { anchorOf, BLOOM, drawShape, drawThread, lineLength, mainStrokes, mixRGB, newAnchor, pointOn, project, THREAD_N, threadPath, tipPoints, TONES, turnOf, type Pose, type Shape } from './engine'
 import { SHAPES } from './shapes'
 import { blank, blend, HOW_SHAPES, SCENES, SCENE_SHAPE, stageBus, type Scene } from './scenes'
 import { MOBILE_MAX } from './Word'
@@ -67,7 +67,9 @@ export default function AliveStage() {
     const finePointer = window.matchMedia('(pointer: fine)').matches
     let vw = 0, vh = 0, sx = 1, sy = 1, mobile = false
     let ch = 0, vh0 = 0 // the canvas's height, and the window's as it was when the canvas was sized
-    let ease = 1, slow = 0, fast = 0 // sharpness is stepped down (never up) if frames keep arriving late
+    // Sharpness: if frames keep arriving late the canvas tries one step fewer pixels, and keeps it only if that made the
+    // page faster. Some screens and battery savers simply run slowly, and dropping pixels there only blurs the drawing.
+    let ease = 1, slow = 0, seen = 0, sumMs = 0, before = 0, settled = false
     let secs: Sec[] = []
     let movers: Mover[] = [] // the titles: each gets its own place in the window as --p
     let waiting: { el: HTMLElement; top: number }[] = [] // copy that has not eased in yet
@@ -95,7 +97,7 @@ export default function AliveStage() {
       const real = window.devicePixelRatio || 1
       let dpr = Math.min(real, 3)
       if (vw * ch * dpr * dpr > 9.5e6) dpr = Math.sqrt(9.5e6 / (vw * ch))
-      dpr = Math.max(Math.min(1, real), dpr * ease)
+      dpr = Math.max(Math.min(1.5, real), dpr * ease) // never below 1.5 on a sharp screen
       cv.width = Math.round(vw * dpr); cv.height = Math.round(ch * dpr)
       const exact = dpr === real
       cv.style.width = (exact ? cv.width / real : vw) + 'px'; cv.style.height = (exact ? cv.height / real : ch) + 'px'
@@ -334,11 +336,13 @@ export default function AliveStage() {
       if (!secs.length) return
       const gapMs = now - last
       const dt = Math.min(0.05, gapMs / 1000); last = now
-      // a second of late frames (under ~45 a second) and the canvas drops a step of resolution; three steps at most
-      if (gapMs < 200) { if (gapMs > 22) slow++; else fast++ }
-      if (slow + fast >= 60) {
-        if (slow > 40 && ease > 0.62) { ease *= 0.85; resize(true) }
-        slow = fast = 0
+      // most of 90 frames late (under ~45 a second): try the lighter canvas once, then keep whichever was better
+      if (!settled && gapMs < 200) { seen++; sumMs += gapMs; if (gapMs > 22) slow++ }
+      if (seen >= 90) {
+        const mean = sumMs / seen
+        if (ease < 1) { settled = true; if (mean > before * 0.85) { ease = 1; resize(true) } }
+        else if (slow > 60) { before = mean; ease = 0.75; resize(true) }
+        slow = seen = sumMs = 0
       }
       const time = reduce ? 6 : (now - t0) / 1000
       const y = window.scrollY, mid = y + vh * 0.5
@@ -435,6 +439,8 @@ export default function AliveStage() {
         pb.to = clamp01((tau - 0.53) / 0.47)
         const done = smooth(clamp01((tau - 0.9) / 0.1))
         pb.pen = 1 - done * (1 - (pb.pen ?? 0)); pb.penAt = done > 0 && pb.pen > 0.99 ? 0 : pb.to - 1e-4
+        pa.pen = (pa.pen ?? 0) * (1 - smooth(clamp01(tau / 0.05))) // the light leaves the old shape before the line is pulled out from under it
+        pb.joined = !mobile
         strA = 1 - smooth(clamp01(tau / 0.22)); strB = smooth(clamp01((tau - 0.78) / 0.22))
       }
 
@@ -472,8 +478,9 @@ export default function AliveStage() {
           anchorOf(ALL[cur] ?? BLOOM, pa, true, A1); anchorOf(ALL[nxt] ?? BLOOM, pb, false, A2)
           const mean = (pa.R + pb.R) / 2, reach = Math.max(mean * 0.9, Math.hypot(A2.x - A1.x, A2.y - A1.y) * 0.42)
           threadPath(TH, A1, A2, reach, reach, mean * 0.07, cur.length * 7 + nxt.length * 13 + cur.charCodeAt(0))
-          const head = clamp01(tau / 0.5)
-          drawThread(ctx, { pts: TH, from: clamp01((tau - 0.5) / 0.5), to: head, a: A1, b: A2, Ra: pa.R, Rb: pb.R, hi: pa.hi, lo: pa.lo, hi2: pb.hi, lo2: pb.lo, alpha: pa.alpha, shadow: 1, head: head < 1 ? 1 : 0 })
+          // the light runs along the thread, then on into the next shape, its tail following it off the thread
+          const head = clamp01(tau / 0.5), past = head < 1 ? 0 : (pb.to ?? 0) * lineLength(ALL[nxt] ?? BLOOM, pb)
+          drawThread(ctx, { pts: TH, from: clamp01((tau - 0.5) / 0.5), to: head, a: A1, b: A2, Ra: pa.R, Rb: pb.R, hi: pa.hi, lo: pa.lo, hi2: pb.hi, lo2: pb.lo, alpha: pa.alpha, shadow: 1, head: smooth(clamp01(head / 0.16)), past })
         }
         put(nxtKey, nxt, pb, strB)
       }

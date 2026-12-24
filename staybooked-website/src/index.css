@@ -2016,6 +2016,19 @@ body { font-weight: 400; line-height: 1.65; }
 .footer-phone { font-size: 0.9rem; font-weight: 400; color: rgba(240, 235, 224, 0.82); }
 .footer-privacy { font-size: 0.9rem; color: rgba(240, 235, 224, 0.82); }
 .footer-logo { height: 44px; }
+/* phone, email and address, one under the other (12/23) */
+.footer-contact { display: flex; flex-direction: column; gap: 4px; font-style: normal; line-height: 1.5; }
+.footer-contact a { text-decoration: none; }
+.footer-contact a:hover { text-decoration: underline; }
+@media (max-width: 1240px) {
+  .footer { flex-direction: column; align-items: center; gap: 20px; text-align: center; }
+  .footer .footer-socials { margin-right: 0; }
+  .footer-contact { align-items: center; gap: 0; }
+  .footer-contact > * { min-height: 44px; display: inline-flex; align-items: center; }
+  .footer .footer-legal { flex-wrap: wrap; justify-content: center; gap: 8px 24px; }
+  .footer .footer-legal > * { white-space: nowrap; }
+  .footer .footer-legal > span { flex-basis: 100%; text-align: center; }
+}
 .footer-linkedin,
 .footer-instagram { min-width: 44px; min-height: 44px; justify-content: center; color: rgba(240, 235, 224, 0.82); }
 

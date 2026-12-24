@@ -1,4 +1,5 @@
 import LegalPage, { type LegalSection } from '@/components/sections/LegalPage'
+import { COMPANY } from '@/lib/company'
 
 export const TERMS_INTRO = [
   'These Terms of Service ("Terms") govern your access to and use of the website and services provided by Stay Booked Marketing LLC ("Stay Booked," "we," "us," or "our"). By accessing our website or using our services, you agree to be bound by these Terms. If you do not agree, please do not use our website or services.',
@@ -133,8 +134,8 @@ export const TERMS_SECTIONS: LegalSection[] = [
     heading: '21. Contact Us',
     paras: ['If you have questions about these Terms, please contact us at:'],
     contact: {
-      lines: ['Stay Booked Marketing LLC', '1645 Abyss Drive, Odessa, FL 33556'],
-      email: 'hello@staybookedmarketing.com',
+      lines: [COMPANY.legalName, COMPANY.address, COMPANY.phone],
+      email: COMPANY.email,
     },
   },
 ]

@@ -1,3 +1,5 @@
+import { GUARANTEE } from './terms'
+
 /** Site FAQ data — shared by the Faq section, site search, and the
  *  prerendered FAQPage schema (scripts/prerender.ts). */
 export type FaqEntry = { q: string; a: string }
@@ -13,7 +15,7 @@ export const FAQS: FaqEntry[] = [
   },
   {
     q: "What if it doesn't work?",
-    a: "We set a goal together on the strategy call. If we don't hit it within 90 days, we keep working for free until we do.",
+    a: `We set clear, measurable goals together at the start. ${GUARANTEE}`,
   },
   {
     q: 'Do you require a long-term contract?',

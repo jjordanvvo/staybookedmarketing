@@ -24,6 +24,8 @@ import { join, dirname } from 'node:path'
 import { NICHES } from '../src/lib/niches'
 import { SPEED_EVIDENCE } from '../src/lib/evidence'
 import { FAQS } from '../src/lib/faqs'
+import { COMPANY, COMPANY_SCHEMA } from '../src/lib/company'
+import { GUARANTEE } from '../src/lib/terms'
 import { ABOUT } from '../src/lib/about'
 import { STEPS as HOW_STEPS, SERVICE_LINKS } from '../src/components/sections/HowWeWork'
 import { FOLDERS, HOW } from '../src/components/sections/WorkFolders'
@@ -191,6 +193,11 @@ const homeContent = [
     'faq',
     'section-offwhite',
   ),
+  section(
+    title("Let's get you booked.") +
+      `<p class="body">${esc(COMPANY.legalName)}, ${esc(COMPANY.address)}. <a href="${COMPANY.phoneHref}">${COMPANY.phone}</a>. <a href="mailto:${COMPANY.email}">${COMPANY.email}</a></p>`,
+    'contact',
+  ),
 ].join('')
 
 /* ---------- routes ---------- */
@@ -241,7 +248,7 @@ const routes: Route[] = [
         `<p class="body"><strong>What we book:</strong> ${n.books.map(esc).join(', ')}.</p>` +
         `<p class="body"><strong>The system is tuned around</strong> ${esc(n.tuned)}.</p>` +
         `<p class="body"><strong>Your AI books in real time and reports to</strong> ${esc(n.handoff)}.</p>` +
-        `<p class="body"><strong>Pricing:</strong> every program is quoted for your business after a free strategy call. No startup fee, and if we don't hit the goal we set together within 90 days, we keep working for free until we do. Ad spend goes directly to the ad platforms. <a href="/book">Book a strategy call</a> or <a href="/#industries">see every niche</a>.</p>`,
+        `<p class="body"><strong>Pricing:</strong> every program is quoted for your business after a free strategy call. No startup fee. ${esc(GUARANTEE)} Ad spend goes directly to the ad platforms. <a href="/book">Book a strategy call</a> or <a href="/#industries">see every niche</a>.</p>`,
       `nd-${n.id}`,
       'section-offwhite',
     )
@@ -259,6 +266,7 @@ const routes: Route[] = [
           '@type': 'ProfessionalService',
           name: 'Stay Booked Marketing',
           url: SITE,
+          ...COMPANY_SCHEMA,
         },
         areaServed: 'United States',
       }),

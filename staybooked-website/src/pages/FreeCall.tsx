@@ -5,6 +5,7 @@ import { Reveal, RevealItem, EASE } from '@/components/ui/Reveal'
 import Navbar from '@/components/sections/Navbar'
 import Bloom from '@/components/ui/Bloom'
 import { SPEED_EVIDENCE } from '@/lib/evidence'
+import { COMPANY } from '@/lib/company'
 
 export const STEPS = [
   {
@@ -201,7 +202,11 @@ export default function FreeCall() {
       <footer className="footer lp-footer">
         <Bloom className="footer-logo" />
         <span className="footer-domain">staybookedmarketing.com</span>
-        <a className="footer-phone" href="tel:+18134805818">(813) 480-5818</a>
+        <address className="footer-contact">
+          <a className="footer-phone" href={COMPANY.phoneHref}>{COMPANY.phone}</a>
+          <a className="footer-phone" href={`mailto:${COMPANY.email}`}>{COMPANY.email}</a>
+          <span className="footer-phone">{COMPANY.address}</span>
+        </address>
         <div className="footer-legal">
           <span className="footer-phone">© {new Date().getFullYear()} Stay Booked Marketing LLC</span>
           <Link className="footer-privacy" to="/privacy">Privacy Policy</Link>

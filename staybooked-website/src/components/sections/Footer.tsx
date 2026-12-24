@@ -1,11 +1,16 @@
 import { Link } from 'react-router-dom'
 import Bloom from '@/components/ui/Bloom'
+import { COMPANY } from '@/lib/company'
 
 export default function Footer() {
   return (
     <footer className="footer">
       <Bloom className="footer-logo" />
-      <a className="footer-phone" href="tel:+18134805818">(813) 480-5818</a>
+      <address className="footer-contact">
+        <a className="footer-phone" href={COMPANY.phoneHref}>{COMPANY.phone}</a>
+        <a className="footer-phone" href={`mailto:${COMPANY.email}`}>{COMPANY.email}</a>
+        <span className="footer-phone">{COMPANY.address}</span>
+      </address>
       <div className="footer-legal">
         <span className="footer-phone">© {new Date().getFullYear()} Stay Booked Marketing LLC</span>
         <Link className="footer-privacy" to="/privacy">Privacy Policy</Link>

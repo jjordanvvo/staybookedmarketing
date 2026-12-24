@@ -1,3 +1,5 @@
+import { GUARANTEE_SHORT } from './terms'
+
 /**
  * What we sell, in one place (12/18). The home menu, the /services page, the
  * problems section, the search index and the prerender all read from here,
@@ -122,7 +124,7 @@ export const PROBLEMS = [
 
 /** The black strip under the hero: proof first, then the terms. */
 export const STRIP = [
-  { strong: '90-day guarantee', rest: "If we don't hit the goal we set together, we work free until we do" },
+  { strong: '90-day performance guarantee', rest: GUARANTEE_SHORT },
   { strong: 'Replies in minutes', rest: 'Every new lead hears back, nights and weekends included' },
   { strong: 'No startup fee', rest: 'You pay for the program, not the setup' },
   { strong: 'You own everything', rest: 'Ad accounts, audiences and leads stay in your name' },

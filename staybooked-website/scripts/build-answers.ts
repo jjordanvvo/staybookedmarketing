@@ -16,13 +16,13 @@ import { writeFileSync, mkdirSync, readdirSync, unlinkSync } from 'node:fs'
 import { join } from 'node:path'
 import { NICHES } from '../src/lib/niches'
 import { SPEED_EVIDENCE } from '../src/lib/evidence'
+import { COMPANY, COMPANY_SCHEMA } from '../src/lib/company'
+import { GUARANTEE } from '../src/lib/terms'
 
 const SITE = 'https://staybookedmarketing.com'
 const OUT = join(process.cwd(), 'public', 'answers')
 const LAST_UPDATED = '2026-11-25'
 const LAST_UPDATED_LABEL = 'November 2026'
-const GUARANTEE =
-  "If we don't hit the goal we set together within 90 days, we keep working for free until we do."
 mkdirSync(OUT, { recursive: true })
 // Start clean so renamed pages never leave stale copies behind.
 for (const f of readdirSync(OUT)) if (f.endsWith('.html')) unlinkSync(join(OUT, f))
@@ -77,6 +77,7 @@ li{margin-bottom:8px}
 .faq dt{font-weight:700;margin-top:18px}
 .faq dd{margin:6px 0 0 0}
 footer{border-top:1px solid var(--line);margin-top:56px;padding-top:20px;font-size:14px;color:var(--muted)}
+footer a{white-space:nowrap}
 `
 
 const shell = (opts: {
@@ -109,7 +110,7 @@ ${[...opts.schema, webpage(opts.canonical)].map(jsonLd).join('\n')}
 <body>
 <header class="top"><a class="brand" href="/">${BLOOM}Stay Booked Marketing</a><a class="top-cta" href="/book">Book a free call</a></header>
 <main class="wrap">${opts.body}
-<footer>Updated ${LAST_UPDATED_LABEL} · Stay Booked Marketing LLC · <a href="/">staybookedmarketing.com</a> · <a href="/answers/">More answers</a> · <a href="/growth-calculator/">Growth calculator</a></footer>
+<footer>Updated ${LAST_UPDATED_LABEL} · ${COMPANY.legalName} · ${COMPANY.address} · <a href="${COMPANY.phoneHref}">${COMPANY.phone}</a> · <a href="mailto:${COMPANY.email}">${COMPANY.email}</a> · <a href="/">staybookedmarketing.com</a> · <a href="/answers/">More answers</a> · <a href="/growth-calculator/">Growth calculator</a></footer>
 </main>
 </body>
 </html>
@@ -122,9 +123,7 @@ const org = {
   url: SITE,
   description:
     'Advertising and lead-generation agency for local businesses: Meta and Google campaigns, AI lead follow-up within five minutes, and booking systems that turn clicks into scheduled appointments.',
-  legalName: 'Stay Booked Marketing LLC',
-  telephone: '+1-813-480-5818',
-  email: 'hello@staybookedmarketing.com',
+  ...COMPANY_SCHEMA,
 }
 
 const faqSchema = (faqs: { q: string; a: string }[]) => ({
@@ -245,7 +244,7 @@ ${faqList(faqs)}
 <li>AI lead follow-up and qualification within five minutes, around the clock</li>
 <li>Automated booking: appointments land on your calendar, not in a lead list</li>
 <li>Landing pages and creative built for your industry's buyers</li>
-<li>Founders on every account, month to month or longer, with a 90-day goal guarantee</li>
+<li>Founders on every account, month to month or longer, with a 90-day performance guarantee</li>
 </ul>
 <h2>Who Stay Booked serves</h2>
 <div class="cards">
@@ -342,7 +341,7 @@ ${allPages.map((p) => `<li><a href="/answers/${p.slug}">${esc(p.h1)}</a></li>`).
 /* ---------- llms.txt ---------- */
 const llms = `# Stay Booked Marketing
 
-Legal name: Stay Booked Marketing LLC. Phone: (813) 480-5818. Email: hello@staybookedmarketing.com.
+Legal name: Stay Booked Marketing LLC. Phone: ${COMPANY.phone}. Email: ${COMPANY.email}. Address: ${COMPANY.address}.
 
 > Advertising and lead-generation agency for local businesses. Targeted Meta and Google campaigns, AI lead follow-up within five minutes, automated booking.
 

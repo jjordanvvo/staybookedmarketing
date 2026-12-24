@@ -1,6 +1,7 @@
 import { Reveal, RevealItem } from '@/components/ui/Reveal'
 import LeadForm from '@/components/ui/LeadForm'
 import StepTree from '@/components/ui/StepTree'
+import { GUARANTEE } from '@/lib/terms'
 
 /**
  * See what we can do for you. The four next steps grow as a small tree you
@@ -23,7 +24,7 @@ export default function SeeWhatWeCanDo() {
         <div className="swc-side">
           <Reveal amount={0.3}>
             <RevealItem as="p" className="swc-guarantee">
-              <strong>90-day guarantee.</strong> If we don't hit the goal we set together, we keep working for free until we do.
+              <strong>90-day performance guarantee.</strong> {GUARANTEE}
             </RevealItem>
           </Reveal>
           <Reveal className="swc-form" amount={0.1}>

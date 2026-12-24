@@ -173,6 +173,8 @@ export type Pose = {
   hi: RGB; lo: RGB
   /** the pen point travelling the line, trailing clay: its strength, and where it is (0..1) */
   pen?: number; penAt?: number
+  /** the light came in along a thread: its tail is still on that thread, so it is not shortened to fit this line */
+  joined?: boolean
   /** dark rim on the ribbon's edges, and the flat shadow it throws on the page */
   edge?: number; shadow?: number
   /** which detail level to draw (0 full, 1 light) */
@@ -190,12 +192,67 @@ const side = new Int8Array(MAXN), rim = new Float32Array(MAXN), wid = new Float3
 const shade = new Uint8Array(MAXN), ckey = new Float32Array(MAXN), corder = new Uint16Array(MAXN)
 const win = new Uint8Array(MAXN) // 1 for each piece of the line that is down this frame
 const BG: RGB = [115, 152, 201] // the page blue: a faded ribbon is mixed toward it instead of made see-through
-const GLINT: RGB = [255, 158, 128] // the pen point leaves a clay trail (the palette's orange)
 const tmp = { x: 0, y: 0, z: 0, k: 1 }
+/** how far pieces of tape run past each end so no seam shows: a little over half a real pixel, or it shows as nicks on sharp screens */
+let lap = 0.6
+const setLap = (ctx: CanvasRenderingContext2D) => { lap = 0.6 / Math.max(1, ctx.getTransform().a) }
 const PAL = 40
-const FADES = 12 // steps in the pen trail's fade
 const pal: string[] = new Array(PAL + 1)
 let drawn: Level = BLOOM.levels[0]
+
+// ---- the light that runs along the line (12/23, Kolby: the old trail read as a chain of beads next to the ribbon) ----
+// It is light, not tape: soft round glows laid so close together along the exact line that they melt into one stroke,
+// placed by distance back from the point, so nothing steps, beads or shimmers as it moves. Two sheets: the wide glow, and
+// the bright core over it. Wherever a loop passes in front, that loop is cut out of both sheets.
+const GLOW: RGB = [255, 128, 78], EMBER: RGB = [255, 142, 98], HOT: RGB = [255, 247, 232]
+const TINTS = 24 // core colours from ember (the tail) to white-hot (the point)
+const SPR = 128
+const TRAIL = 1.4 // how long the light is, in shape radii
+type Sheet = { cv: HTMLCanvasElement; cx: CanvasRenderingContext2D }
+const sheet = (): Sheet => { const cv = document.createElement('canvas'); return { cv, cx: cv.getContext('2d')! } }
+let glowSpr: HTMLCanvasElement | null = null, coreSpr: HTMLCanvasElement[] = []
+let sheets: Sheet[] = [] // [glow, core] for the light's front half, then for its back half
+/** a round glow that falls off smoothly to nothing (`flat`: how much of the middle stays full) */
+function sprite(c: RGB, flat: number) {
+  const { cv, cx } = sheet()
+  cv.width = cv.height = SPR
+  const g = cx.createRadialGradient(SPR / 2, SPR / 2, 0, SPR / 2, SPR / 2, SPR / 2)
+  for (let i = 0; i <= 24; i++) {
+    const u = i / 24, v = Math.max(0, (u - flat) / (1 - flat)), e = Math.exp(-5), a = (Math.exp(-5 * v * v) - e) / (1 - e)
+    g.addColorStop(u, `rgba(${c[0]},${c[1]},${c[2]},${a.toFixed(4)})`)
+  }
+  cx.fillStyle = g; cx.fillRect(0, 0, SPR, SPR)
+  return cv
+}
+function sprites() {
+  if (glowSpr) return
+  glowSpr = sprite(GLOW, 0)
+  coreSpr = Array.from({ length: TINTS }, (_, i) => sprite(mixRGB(EMBER, HOT, i / (TINTS - 1)), 0.3))
+  sheets = [sheet(), sheet(), sheet(), sheet()]
+}
+const ease01 = (u: number) => { const v = u < 0 ? 0 : u > 1 ? 1 : u; return v * v * (3 - 2 * v) }
+/** One glow of the wide light. d: how far back from the point (0..1), w: the line's own weight, gap: distance to the next. */
+function stampGlow(cx: CanvasRenderingContext2D, x: number, y: number, d: number, w: number, gap: number, str: number) {
+  const fade = 1 - ease01(d), r = w * (1.7 + 1.9 * fade), full = 0.62 * Math.pow(fade, 1.5) * str
+  const a = 1 - Math.pow(1 - full, gap / (r * 0.78))
+  if (a < 0.002) return
+  cx.globalAlpha = a; cx.drawImage(glowSpr!, x - r, y - r, r * 2, r * 2)
+}
+/** One glow of the bright core. */
+function stampCore(cx: CanvasRenderingContext2D, x: number, y: number, d: number, w: number, gap: number, str: number) {
+  const fade = 1 - ease01(d), heat = Math.pow(Math.max(0, 1 - d / 0.34), 1.6), r = w * (0.3 + 0.62 * Math.pow(fade, 0.8)), full = 0.97 * Math.pow(fade, 0.9) * str
+  const a = 1 - Math.pow(1 - full, gap / (r * 1.05))
+  if (a < 0.002) return
+  cx.globalAlpha = a; cx.drawImage(coreSpr[Math.round(heat * (TINTS - 1))], x - r, y - r, r * 2, r * 2)
+}
+/** The point itself: a white-hot spark in a warm bloom. */
+function stampPoint(glow: CanvasRenderingContext2D, core: CanvasRenderingContext2D, x: number, y: number, w: number, str: number) {
+  glow.globalAlpha = 0.6 * str; glow.drawImage(glowSpr!, x - w * 4.6, y - w * 4.6, w * 9.2, w * 9.2)
+  core.globalAlpha = str; core.drawImage(coreSpr[TINTS - 1], x - w * 1.25, y - w * 1.25, w * 2.5, w * 2.5)
+}
+/** the light's glows this frame: place, distance back (0..1), line weight, and which length of tape each one is on */
+const MAXS = 1200
+const lx = new Float32Array(MAXS), ly = new Float32Array(MAXS), ld = new Float32Array(MAXS), lw_ = new Float32Array(MAXS), lc = new Int16Array(MAXS), li = new Int16Array(MAXS)
 
 /** Model-plane point -> screen, for drawings that live in the shape's own plane. */
 export function project(p: Pose, x: number, y: number, z = 0) {
@@ -221,7 +278,7 @@ export function tipPoints() { return drawn.tips.map((i) => ({ x: mx[i], y: my[i]
 export function drawShape(ctx: CanvasRenderingContext2D, shape: Shape, p: Pose) {
   if (p.alpha <= 0.004 || p.R < 2) return
   const lv = shape.levels[p.lod ?? 0], { N, X, Y, Z, V, E, RX, RY } = lv
-  drawn = lv
+  drawn = lv; setLap(ctx)
   const kn = p.knot, zs = p.depth * kn
   const nib = 1 + (shape.nib - 1) * kn, hairW = HAIR * (1 + (shape.hair - 1) * kn) * p.R
   // the pen lifts between strokes: those stretches only fill in once the strokes are nearly on the ring (and are
@@ -333,9 +390,6 @@ export function drawShape(ctx: CanvasRenderingContext2D, shape: Shape, p: Pose) 
   const edgeCol = `rgba(44,64,88,${edgeA})`
   const penS = (p.pen ?? 0) * kn * kn
   const penOn = penS > 0.01
-  // the pen point glides between the line's points, so it never ticks from one to the next
-  const headAt = ((((p.penAt ?? 0) % 1) + 1) % 1) * N, head = Math.floor(headAt) % N, headF = headAt - Math.floor(headAt)
-  const TRAIL = Math.round(N / 9)
   const formed = kn > 0.96
   for (let i = 0; i < N; i++) shade[i] = Math.round(Math.max(0, Math.min(1, lit[i])) * PAL)
   // one piece of tape, added to the open path: wound the same way every time (so overlaps never cancel) and
@@ -344,7 +398,7 @@ export function drawShape(ctx: CanvasRenderingContext2D, shape: Shape, p: Pose) 
     const j = i + 1 === N ? 0 : i + 1
     let ux = mx[j] - mx[i], uy = my[j] - my[i]
     const l = Math.hypot(ux, uy) || 1
-    ux = (ux / l) * 0.6; uy = (uy / l) * 0.6
+    ux = (ux / l) * lap; uy = (uy / l) * lap
     if (side[i] > 0) {
       ctx.moveTo(mx[i] - ox[i] * w - ux, my[i] - oy[i] * w - uy); ctx.lineTo(mx[i] + ox[i] * w - ux, my[i] + oy[i] * w - uy)
       ctx.lineTo(mx[j] + ox[j] * w + ux, my[j] + oy[j] * w + uy); ctx.lineTo(mx[j] - ox[j] * w + ux, my[j] - oy[j] * w + uy)
@@ -367,7 +421,7 @@ export function drawShape(ctx: CanvasRenderingContext2D, shape: Shape, p: Pose) 
   corder.subarray(0, NC).sort((u, v) => ckey[u] - ckey[v])
   for (let n = 0; n < NC; n++) {
     const c0 = corder[n] * CH, c1 = Math.min(N, c0 + CH)
-    let odd = false, edged = false, trail = 0
+    let odd = false, edged = false
     for (let i = c0; i < c1; i++) {
       const c = shade[i]
       let seen = false
@@ -420,34 +474,118 @@ export function drawShape(ctx: CanvasRenderingContext2D, shape: Shape, p: Pose) 
       }
       if (edged) ctx.stroke()
     }
-    if (penOn) {
-      // the trail fades by colour, not by see-through, so its round joints never show as beads; twelve steps of fade
-      for (let i = c0; i < c1; i++) { const d = (headAt - i + N) % N; if (V[i] && win[i] && d < TRAIL) trail |= 1 << Math.min(FADES - 1, Math.floor((1 - d / TRAIL) * FADES)) }
-      const t = shade[c0] / PAL, r0 = p.lo[0] + (p.hi[0] - p.lo[0]) * t, g0 = p.lo[1] + (p.hi[1] - p.lo[1]) * t, b0 = p.lo[2] + (p.hi[2] - p.lo[2]) * t
-      for (let lv = 0; trail && lv < FADES; lv++) {
-        if (!(trail & (1 << lv))) continue
-        const fade = (lv + 0.5) / FADES, g = fade * fade * penS * a
-        ctx.strokeStyle = `rgb(${(r0 + (GLINT[0] - r0) * g) | 0},${(g0 + (GLINT[1] - g0) * g) | 0},${(b0 + (GLINT[2] - b0) * g) | 0})`
-        ctx.lineCap = 'round'; ctx.lineWidth = Math.max(1.5, hairW * mk[c0] * (0.5 + 1.1 * fade))
-        ctx.beginPath()
-        for (let i = c0; i < c1; i++) {
-          const d = (headAt - i + N) % N
-          if (!V[i] || !win[i] || d >= TRAIL || Math.min(FADES - 1, Math.floor((1 - d / TRAIL) * FADES)) !== lv) continue
-          const j = i + 1 === N ? 0 : i + 1
-          ctx.moveTo(mx[i], my[i]); ctx.lineTo(mx[j], my[j])
+  }
+  if (penOn) light(ctx, p, N, hairW, CH, NC, penS * a, wa, cutB)
+}
+
+/** The light on a shape's line (drawShape has just laid the line out in the scratch buffers). */
+function light(ctx: CanvasRenderingContext2D, p: Pose, N: number, hairW: number, CH: number, NC: number, str: number, wa: number, cutB: number) {
+  sprites()
+  const { V, runs } = drawn
+  const at = ((((p.penAt ?? 0) % 1) + 1) % 1) * N, head = Math.floor(at) % N
+  if (!V[head] || !win[head]) return
+  const len = TRAIL * p.R, gap = Math.max(0.9, hairW * 0.13)
+  const loop = runs.length === 1 && V[N - 1] === 1
+  // walk back along the line from the point, setting a glow down every `gap` pixels
+  const hj = head + 1 === N ? 0 : head + 1, hf = head === cutB ? 1 : at - Math.floor(at)
+  let x = mx[head] + (mx[hj] - mx[head]) * hf, y = my[head] + (my[hj] - my[head]) * hf
+  const px = x, py = y, pw = hairW * mk[head]
+  let n = 0, i = head, walked = 0, next = 0, tail = head
+  while (n < MAXS && walked < len) {
+    const dx = mx[i] - x, dy = my[i] - y, l = Math.hypot(dx, dy)
+    while (next <= walked + l && next < len && n < MAXS) {
+      const u = l ? (next - walked) / l : 0
+      lx[n] = x + dx * u; ly[n] = y + dy * u; ld[n] = next / len; lw_[n] = hairW * mk[i]; lc[n] = Math.floor(i / CH); li[n] = i
+      n++; next += gap
+    }
+    walked += l; x = mx[i]; y = my[i]; tail = i
+    const back = i === 0 ? N - 1 : i - 1
+    if ((i === 0 && !loop) || !V[back] || !win[back] || i <= wa) break // the start of the stroke, or of what is drawn
+    i = back
+  }
+  if (!n) return
+  // a line that has only just set off gets a light as long as it is, not one cut short
+  if (next < len && !p.joined) { const k = len / Math.max(next, 1); for (let q = 0; q < n; q++) ld[q] = Math.min(1, ld[q] * k) }
+  const soft = p.joined ? 1 : ease01(next / (p.R * 0.12))
+
+  // The light is longer than one loop, so it can pass in front of its own tail. It is laid down in two halves, each on
+  // its own sheets and each shorter than a loop: then any tape in front of a half can simply be cut out of it. Laying
+  // one sheet over the other gives exactly what one long run of glows would, so the join does not show.
+  const m = ctx.getTransform(), cut = n >> 1, perStep = Math.max(0.5, walked / Math.max(1, (head - tail + N) % N))
+  const near = Math.ceil((p.R * 0.3) / perStep), wide = Math.max(1, Math.round((hairW * 0.42) / gap)) // the wide glow needs fewer, stronger steps
+  const box = [[0, 0, 0, 0], [0, 0, 0, 0]]
+  for (let half = 0; half < 2; half++) {
+    const q0 = half ? cut : 0, q1 = half ? n : cut, front = !half
+    if (q1 <= q0) continue
+    // the sheets cover this half and its glow, in the page canvas's own pixels, so nothing is ever resampled
+    const pad = pw * (front ? 5.4 : 4) + 2
+    let x0 = 1e9, y0 = 1e9, x1 = -1e9, y1 = -1e9
+    for (let q = q0; q < q1; q++) { x0 = Math.min(x0, lx[q]); x1 = Math.max(x1, lx[q]); y0 = Math.min(y0, ly[q]); y1 = Math.max(y1, ly[q]) }
+    const bx = Math.max(0, Math.floor((x0 - pad) * m.a + m.e)), by = Math.max(0, Math.floor((y0 - pad) * m.d + m.f))
+    const bw = Math.min(ctx.canvas.width, Math.ceil((x1 + pad) * m.a + m.e)) - bx, bh = Math.min(ctx.canvas.height, Math.ceil((y1 + pad) * m.d + m.f)) - by
+    if (bw < 1 || bh < 1) continue
+    box[half] = [bx, by, bw, bh]
+    const G = sheets[half * 2].cx, C = sheets[half * 2 + 1].cx
+    for (const cx of [G, C]) {
+      const cv = cx.canvas
+      if (cv.width < bw || cv.height < bh) { cv.width = Math.max(cv.width, bw + 64); cv.height = Math.max(cv.height, bh + 64) }
+      cx.setTransform(1, 0, 0, 1, 0, 0); cx.globalCompositeOperation = 'source-over'; cx.clearRect(0, 0, cv.width, cv.height)
+      cx.setTransform(m.a, 0, 0, m.d, m.e - bx, m.f - by)
+      cx.lineCap = 'round'
+    }
+    // back to front, as the tape was: each length lays its glows down, and any other length that comes after them (so
+    // passes in front) is cut out. The lengths just before and after this half are its own tape, not a crossing.
+    const iTail = li[q1 - 1], span = ((li[q0] - iTail + N) % N) + near * 2
+    const own = (c: number) => ((c * CH - iTail + near + N * 2) % N) <= span || ((Math.min(N, (c + 1) * CH) - 1 - iTail + near + N * 2) % N) <= span
+    let begun = false
+    for (let k = 0; k < NC; k++) {
+      const c = corder[k], c0 = c * CH, c1 = Math.min(N, c0 + CH)
+      if (own(c)) {
+        for (let q = q1 - 1; q >= q0; q--) {
+          if (lc[q] !== c) continue
+          begun = true
+          if (q % wide === 0) stampGlow(G, lx[q], ly[q], ld[q], lw_[q], gap * wide, str * soft)
+          stampCore(C, lx[q], ly[q], ld[q], lw_[q], gap, str * soft)
         }
-        ctx.stroke()
+        if (front && lc[0] === c) stampPoint(G, C, px, py, pw, str * soft)
+        continue
       }
-      if (trail && head >= c0 && head < c1 && V[head]) {
-        const j = head + 1 === N ? 0 : head + 1
-        ctx.globalAlpha = a * penS
-        ctx.fillStyle = '#FFF6D6'
-        const hf = head === cutB ? 1 : headF // at the growing end of the line the pen point sits on the cut itself
-        ctx.beginPath(); ctx.arc(mx[head] + (mx[j] - mx[head]) * hf, my[head] + (my[j] - my[head]) * hf, Math.max(2.5, hairW * mk[head] * 1.15), 0, TAU); ctx.fill()
-        ctx.globalAlpha = 1
+      if (!begun) continue
+      let seen = false
+      for (let q = c0; q < c1; q++) if (V[q] && win[q] && mx[q] > x0 - pad * 2 && mx[q] < x1 + pad * 2 && my[q] > y0 - pad * 2 && my[q] < y1 + pad * 2) { seen = true; break }
+      if (!seen) continue
+      for (const cx of [G, C]) {
+        cx.globalCompositeOperation = 'destination-out'; cx.globalAlpha = 1; cx.fillStyle = cx.strokeStyle = '#000'
+        cx.beginPath()
+        for (let q = c0; q < c1; q++) {
+          if (!V[q] || !win[q]) continue
+          // wound one way and run a hair past each end, like the tape itself, so no light leaks between pieces
+          const j = q + 1 === N ? 0 : q + 1, f = side[q] > 0 ? 1 : -1
+          let ux = mx[j] - mx[q], uy = my[j] - my[q]
+          const l = Math.hypot(ux, uy) || 1
+          ux = (ux / l) * lap; uy = (uy / l) * lap
+          cx.moveTo(mx[q] - ox[q] * f - ux, my[q] - oy[q] * f - uy); cx.lineTo(mx[q] + ox[q] * f - ux, my[q] + oy[q] * f - uy)
+          cx.lineTo(mx[j] + ox[j] * f + ux, my[j] + oy[j] * f + uy); cx.lineTo(mx[j] - ox[j] * f + ux, my[j] - oy[j] * f + uy); cx.closePath()
+        }
+        cx.fill()
+        cx.lineWidth = Math.max(0.6, hairW * mk[c0]); cx.beginPath()
+        for (let q = c0; q < c1; q++) {
+          if (!V[q] || !win[q]) continue
+          const j = q + 1 === N ? 0 : q + 1
+          cx.moveTo(mx[q], my[q]); cx.lineTo(mx[j], my[j])
+        }
+        cx.stroke()
+        cx.globalCompositeOperation = 'source-over'
       }
     }
   }
+  ctx.save()
+  ctx.setTransform(1, 0, 0, 1, 0, 0); ctx.globalAlpha = 1
+  for (const [sh, half] of [[2, 1], [0, 0], [3, 1], [1, 0]]) { // both glows, then both cores, the tail first
+    const [bx, by, bw, bh] = box[half]
+    if (bw > 0) ctx.drawImage(sheets[sh].cv, 0, 0, bw, bh, bx, by, bw, bh)
+  }
+  ctx.restore()
 }
 
 /** The same ribbon as a flat one-colour mark (the nav logo): no light, no depth, one fill. */
@@ -516,6 +654,14 @@ export function anchorOf(shape: Shape, p: Pose, end: boolean, out: Anchor) {
   return out
 }
 
+/** About how long a shape's whole line is on screen (px), and how long the light on it is. */
+export function lineLength(shape: Shape, p: Pose) {
+  const { N, X, Y, V } = shape.levels[1]
+  let sum = 0
+  for (let i = 0; i < N; i++) if (V[i]) { const j = i + 1 === N ? 0 : i + 1; sum += Math.hypot(X[j] - X[i], Y[j] - Y[i]) }
+  return sum * p.R
+}
+
 /** Points along a thread */
 export const THREAD_N = 96
 /**
@@ -546,8 +692,10 @@ export type Thread = {
   hi: RGB; lo: RGB; hi2: RGB; lo2: RGB
   alpha: number
   shadow?: number; edge?: number
-  /** the pen point at the growing end, trailing clay */
+  /** the light at the growing end */
   head?: number
+  /** how far (px) the light has run on past this thread's end, into the next shape: its tail is still leaving the thread */
+  past?: number
 }
 const TQ = THREAD_N + 2
 const qx = new Float32Array(TQ), qy = new Float32Array(TQ), qox = new Float32Array(TQ), qoy = new Float32Array(TQ), qu = new Float32Array(TQ)
@@ -556,7 +704,7 @@ export function drawThread(ctx: CanvasRenderingContext2D, t: Thread) {
   const last = THREAD_N - 1, P = t.pts
   const wa = Math.max(0, Math.min(1, t.from)) * last, wb = Math.max(0, Math.min(1, t.to)) * last
   if (wb - wa < 0.01 || t.alpha <= 0.004) return
-  const al = Math.min(1, t.alpha)
+  const al = Math.min(1, t.alpha); setLap(ctx)
   // the points that are down, the cut ends first and last
   const ia = Math.min(last - 1, Math.floor(wa)), ib = Math.max(ia, Math.min(last - 1, Math.ceil(wb) - 1))
   let n = 0
@@ -571,7 +719,7 @@ export function drawThread(ctx: CanvasRenderingContext2D, t: Thread) {
   const quad = (i: number, dx: number, dy: number) => {
     let ux = qx[i + 1] - qx[i], uy = qy[i + 1] - qy[i]
     const l = Math.hypot(ux, uy) || 1
-    ux = (ux / l) * 0.6; uy = (uy / l) * 0.6
+    ux = (ux / l) * lap; uy = (uy / l) * lap
     ctx.moveTo(qx[i] - qox[i] - ux + dx, qy[i] - qoy[i] - uy + dy); ctx.lineTo(qx[i] + qox[i] - ux + dx, qy[i] + qoy[i] - uy + dy)
     ctx.lineTo(qx[i + 1] + qox[i + 1] + ux + dx, qy[i + 1] + qoy[i + 1] + uy + dy); ctx.lineTo(qx[i + 1] - qox[i + 1] + ux + dx, qy[i + 1] - qoy[i + 1] + uy + dy)
     ctx.closePath()
@@ -621,20 +769,24 @@ export function drawThread(ctx: CanvasRenderingContext2D, t: Thread) {
   }
   const hd = (t.head ?? 0) * al
   if (hd > 0.01) {
-    // the clay trail behind the pen point, fading back along the line, then the point itself
-    const back = Math.min(n - 1, Math.round(THREAD_N / 6))
-    for (let s = 0; s < 6; s++) {
-      const to = n - 1 - Math.round((back * s) / 6), from = Math.max(0, n - 1 - Math.round((back * (s + 1)) / 6))
-      if (to <= from) continue
-      const fade = 1 - (s + 0.5) / 6, g = fade * fade * hd, u = qu[to]
-      const r0 = t.hi[0] + (t.hi2[0] - t.hi[0]) * u, g0 = t.hi[1] + (t.hi2[1] - t.hi[1]) * u, b0 = t.hi[2] + (t.hi2[2] - t.hi[2]) * u
-      ctx.strokeStyle = `rgb(${(r0 + (GLINT[0] - r0) * g) | 0},${(g0 + (GLINT[1] - g0) * g) | 0},${(b0 + (GLINT[2] - b0) * g) | 0})`
-      ctx.lineWidth = Math.max(1.5, hairAt(u) * (0.5 + 1.1 * fade)); line(from, to, 0, 0)
+    // the same light as on the shapes, laid straight on the page (a thread never passes behind anything)
+    sprites()
+    const len = (TRAIL * (t.Ra + t.Rb)) / 2, past = t.past ?? 0
+    const run = (step: number, each: (x: number, y: number, d: number, w: number) => void) => {
+      let walked = past, next = Math.ceil(past / step) * step
+      for (let i = n - 1; i > 0 && walked < len; i--) {
+        const dx = qx[i - 1] - qx[i], dy = qy[i - 1] - qy[i], l = Math.hypot(dx, dy), w = hairAt(qu[i])
+        for (; next <= walked + l && next < len; next += step) { const u = l ? (next - walked) / l : 0; each(qx[i] + dx * u, qy[i] + dy * u, next / len, w) }
+        walked += l
+      }
     }
-    ctx.globalAlpha = hd
-    ctx.fillStyle = '#FFF6D6'
-    ctx.beginPath(); ctx.arc(qx[n - 1], qy[n - 1], Math.max(2.5, hairAt(qu[n - 1]) * 1.15), 0, TAU); ctx.fill()
-    ctx.globalAlpha = 1
+    const w0 = hairAt(qu[n - 1]), gap = Math.max(0.9, w0 * 0.13)
+    ctx.save()
+    run(gap * 3, (x, y, d, w) => stampGlow(ctx, x, y, d, w, gap * 3, hd))
+    if (!past) { ctx.globalAlpha = 0.6 * hd; ctx.drawImage(glowSpr!, qx[n - 1] - w0 * 4.6, qy[n - 1] - w0 * 4.6, w0 * 9.2, w0 * 9.2) }
+    run(gap, (x, y, d, w) => stampCore(ctx, x, y, d, w, gap, hd))
+    if (!past) { ctx.globalAlpha = hd; ctx.drawImage(coreSpr[TINTS - 1], qx[n - 1] - w0 * 1.25, qy[n - 1] - w0 * 1.25, w0 * 2.5, w0 * 2.5) }
+    ctx.restore()
   }
 }
 
