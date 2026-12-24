@@ -1050,49 +1050,6 @@ ul { list-style: none; }
 
 /* ---- /free-call landing page ---- */
 
-/* Cinematic cold-open: tan curtain in two halves, the SBM mark stamped on
-   the seam, a hairline cut where it will part. Fixed above everything,
-   never intercepts input, unmounted by React when the part completes. */
-.lp-intro {
-  position: fixed;
-  inset: 0;
-  z-index: 300;
-  pointer-events: none;
-}
-
-.lp-intro-panel {
-  position: absolute;
-  left: 0;
-  width: 100%;
-  height: 50.5%;              /* halves overlap 1% at center — no seam pixel */
-  background: var(--logo-fill);
-  will-change: transform;
-}
-.lp-intro-top { top: 0; }
-.lp-intro-bottom { bottom: 0; }
-
-/* Stamp — centered without transforms (framer owns transform for the press),
-   square, sized to read as a seal rather than a splash screen */
-.lp-intro-mark {
-  position: absolute;
-  inset: 0;
-  margin: auto;
-  width: min(46vw, 300px);
-  height: min(46vw, 300px);
-  will-change: transform, opacity, filter;
-}
-
-/* The cut line the curtain parts along */
-.lp-intro-rule {
-  position: absolute;
-  top: 50%;
-  left: 8vw;
-  right: 8vw;
-  height: 1px;
-  background: rgba(20, 20, 20, 0.35);
-  transform-origin: center;
-}
-
 .lp-hero {
   position: relative;          /* anchors the ghost-mark */
   overflow: hidden;            /* the ghost bleeds off the section edge */
@@ -1109,21 +1066,6 @@ ul { list-style: none; }
 
 /* Giant outlined ghost-mark — same stroke treatment as the service numbers,
    deliberately clipped by the section edge for the editorial feel */
-.lp-ghost {
-  position: absolute;
-  right: -0.08em;
-  bottom: -0.22em;
-  font-family: var(--font-display);
-  font-weight: 800;
-  font-size: clamp(7rem, 24vw, 20rem);
-  line-height: 1;
-  letter-spacing: -0.03em;
-  text-transform: uppercase;
-  color: transparent;
-  -webkit-text-stroke: 1.5px var(--border);
-  pointer-events: none;
-  user-select: none;
-}
 
 /* Masked headline lines — each swings up from behind its own mask */
 .lp-line-mask {
@@ -1504,8 +1446,6 @@ ul { list-style: none; }
   /* Stats stack: figure above its sentence, tighter rows */
   .lp-stat-row { grid-template-columns: 1fr; gap: 12px; padding: 24px 0; }
   .lp-stat-figure { font-size: clamp(2.8rem, 14vw, 4rem); }
-  .lp-intro-mark { width: min(58vw, 240px); height: min(58vw, 240px); }
-  .lp-ghost { font-size: clamp(5rem, 27vw, 9rem); }
 }
 
 /* ============================================================
@@ -1532,10 +1472,8 @@ ul { list-style: none; }
     scroll-behavior: auto;
   }
   /* /free-call intro: React skips mounting it, but belt-and-suspenders */
-  .lp-intro { display: none !important; }
   .lp-cta-hero::after { animation: none !important; }
-  .lp-line, .lp-ghost { transform: none !important; }
-  .stagger,
+  .lp-line,  .stagger,
   .stagger.heading {
     opacity: 1 !important;
     transform: none !important;
@@ -3459,3 +3397,19 @@ html:root .contact-section .lf-opt,html:root .contact-section .lf-consent,html:r
 /* small parts that sat on fixed light or dark values */
 html:root .swc .fc-input::placeholder, html:root .fc .fc-input::placeholder { color: #F4F2FB; opacity: 0.85; }
 @media (max-width: 760px) { html:root .hero .hero-rest { text-shadow: 0 0 10px #7398C9, 0 0 22px #7398C9, 0 0 36px #7398C9 !important; } }
+
+/* ============================================================
+   INNER PAGES match the home page (12/23): heavy caps headlines, reading text in normal sentences. Labels, buttons
+   and the menu stay in caps. The home page has its own rules in styles/alive.css.
+   ============================================================ */
+html:not(:has(.alive)) body :is(h1, h2, h3, h4, .title, .contact-headline, .fc-title, .sys-title, .lp-headline, .hw2-word, .legal-title, .fold-name):not(.nav *, .footer *) { font-weight: 800 !important; letter-spacing: -0.03em !important; }
+html:not(:has(.alive)) body :is(p, dd, li, blockquote, label, .body):not(.nav *, .nav-menu *, .footer *, h1 *, h2 *, h3 *),
+html:not(:has(.alive)) body :is(p, dd, li, blockquote, label, .body):not(.nav *, .nav-menu *, .footer *, h1 *, h2 *, h3 *) :not(h1, h2, h3, h4, h1 *, h2 *, h3 *, h4 *, button, button *, .anim-btn, .anim-btn *) { text-transform: none !important; }
+/* thin body text read as gray */
+.legal-body, .legal-list, .body, .lp-point { font-weight: 400; }
+/* a list row's name sits on its own line above its text */
+html:not(:has(.alive)) .ind-row .ind-name { display: block; margin-bottom: 6px; font-family: var(--font-site) !important; font-weight: 800; letter-spacing: -0.02em; text-transform: uppercase !important; }
+/* the system page's drawings, in the site's colors */
+.sys-box { fill: #F4F2FB; stroke: #1F194B40; }
+.sys-cell { fill: #F4F2FB; }
+.sys-cell-on, .sys-node-end { fill: #FF9E80; }

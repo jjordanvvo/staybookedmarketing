@@ -1,9 +1,8 @@
-import { useEffect, useRef, useState } from 'react'
+import { useEffect } from 'react'
 import { Link } from 'react-router-dom'
-import { motion, useReducedMotion, useScroll, useTransform } from 'framer-motion'
+import { motion, useReducedMotion } from 'framer-motion'
 import { Reveal, RevealItem, EASE } from '@/components/ui/Reveal'
 import Navbar from '@/components/sections/Navbar'
-import logoTile from '@/assets/logo.webp'
 import Bloom from '@/components/ui/Bloom'
 import { SPEED_EVIDENCE } from '@/lib/evidence'
 
@@ -36,84 +35,15 @@ export const WHY_POINTS = [
 ]
 
 /**
- * Cinematic cold-open, played once on load (skipped entirely under
- * prefers-reduced-motion):
- *
- *   0.00s  tan curtain covers the screen
- *   0.00s  the SBM mark presses in — scale overshoots down like a stamp,
- *          sharpening from blur, then holds
- *   0.70s  a hairline "cut" draws across the center seam and fades
- *   1.05s  the curtain parts along the cut — top half up, bottom half down —
- *          revealing the hero beneath; the stamp dissolves as it opens
- *   1.95s  overlay unmounts
- *
- * Transform/opacity only; both panels and the mark are composited layers.
- */
-function Intro({ onDone }: { onDone: () => void }) {
-  return (
-    <div className="lp-intro" aria-hidden="true">
-      <motion.div
-        className="lp-intro-panel lp-intro-top"
-        initial={{ y: 0 }}
-        animate={{ y: '-100.5%' }}
-        transition={{ delay: 1.05, duration: 0.9, ease: EASE }}
-      />
-      <motion.div
-        className="lp-intro-panel lp-intro-bottom"
-        initial={{ y: 0 }}
-        animate={{ y: '100.5%' }}
-        transition={{ delay: 1.05, duration: 0.9, ease: EASE }}
-        onAnimationComplete={onDone}
-      />
-      {/* The stamp — the actual logo tile, so it blends seamlessly into the
-          tan curtain and reads as printed on it */}
-      <motion.img
-        className="lp-intro-mark"
-        src={logoTile}
-        alt=""
-        initial={{ opacity: 0, scale: 1.18, filter: 'blur(12px)' }}
-        animate={{
-          opacity: [0, 1, 1, 0],
-          scale: [1.18, 0.985, 1, 1.06],
-          filter: ['blur(12px)', 'blur(0px)', 'blur(0px)', 'blur(5px)'],
-        }}
-        transition={{ duration: 1.45, times: [0, 0.42, 0.78, 1], ease: EASE }}
-      />
-      {/* The cut line the curtain will part along */}
-      <motion.div
-        className="lp-intro-rule"
-        initial={{ scaleX: 0, opacity: 0 }}
-        animate={{ scaleX: [0, 1, 1], opacity: [0, 1, 0] }}
-        transition={{ delay: 0.7, duration: 0.8, times: [0, 0.55, 1], ease: EASE }}
-      />
-    </div>
-  )
-}
-
-/**
  * /free-call — single-purpose ad landing page for psychiatric and mental
  * health practices. One job: convert ad traffic into a booked strategy call.
  * Carries the site-wide nav; every CTA is the booking calendar. Sourced
  * 2026 speed-to-lead research makes the case for fast follow-up.
  *
- * Hero choreography (starts while the curtain is still parting, so the page
- * feels continuous): headline lines swing up from behind masks (1.12s/1.30s),
- * the giant outlined "Booked." ghost-mark breathes in behind the content
- * (1.55s) and drifts on scroll, support copy blur-rises (1.70s), and the CTA
- * springs in (1.95s) with a one-time sheen sweep (2.7s, CSS).
+ * Hero: headline lines rise from behind masks, then the copy and the button follow.
  */
 export default function FreeCall() {
   const reduce = useReducedMotion()
-  const [introDone, setIntroDone] = useState(false)
-  const showIntro = !reduce && !introDone
-
-  // Ghost-mark parallax: drifts down slightly as the hero scrolls away.
-  const heroRef = useRef<HTMLElement>(null)
-  const { scrollYProgress } = useScroll({
-    target: heroRef,
-    offset: ['start start', 'end start'],
-  })
-  const ghostY = useTransform(scrollYProgress, [0, 1], [0, 70])
 
   useEffect(() => {
     document.title = 'Book a Free Call | Stay Booked Marketing'
@@ -122,48 +52,14 @@ export default function FreeCall() {
     }
   }, [])
 
-  // Safety net: animation clocks pause in hidden tabs, so a page opened in the
-  // background plays its intro when the visitor arrives — good. But if the
-  // completion callback ever failed to fire, the curtain would strand the page.
-  // Retire the overlay after 5s of *visible* time, no matter what.
-  useEffect(() => {
-    if (reduce || introDone) return
-    let timer: number | undefined
-    const arm = () => {
-      if (document.visibilityState === 'visible' && timer === undefined) {
-        timer = window.setTimeout(() => setIntroDone(true), 5000)
-      }
-    }
-    arm()
-    document.addEventListener('visibilitychange', arm)
-    return () => {
-      window.clearTimeout(timer)
-      document.removeEventListener('visibilitychange', arm)
-    }
-  }, [reduce, introDone])
-
   return (
     <>
-      {showIntro && <Intro onDone={() => setIntroDone(true)} />}
-
       {/* 1. The one site-wide nav; the spacer keeps the hero clear of the fixed bar */}
       <Navbar />
       <div className="nav-spacer" aria-hidden="true" />
 
-      {/* 2. Hero — bold statement + primary CTA, choreographed off the intro */}
-      <section ref={heroRef} className="lp-hero">
-        {/* Giant outlined ghost-mark — echoes the outlined service numbers */}
-        <motion.span
-          className="lp-ghost"
-          aria-hidden="true"
-          style={reduce ? undefined : { y: ghostY }}
-          initial={reduce ? false : { opacity: 0 }}
-          animate={{ opacity: 1 }}
-          transition={{ delay: 1.55, duration: 1.4, ease: EASE }}
-        >
-          Booked.
-        </motion.span>
-
+      {/* 2. Hero — bold statement + primary CTA */}
+      <section className="lp-hero">
         <div className="lp-hero-inner">
           <h1 className="lp-headline">
             <span className="lp-line-mask">
@@ -171,7 +67,7 @@ export default function FreeCall() {
                 className="lp-line"
                 initial={reduce ? false : { y: '115%', rotate: 2.5 }}
                 animate={{ y: '0%', rotate: 0 }}
-                transition={{ delay: 1.12, duration: 0.95, ease: EASE }}
+                transition={{ delay: 0.05, duration: 0.95, ease: EASE }}
               >
                 More Patients for Your Practice.
               </motion.span>
@@ -181,7 +77,7 @@ export default function FreeCall() {
                 className="lp-line"
                 initial={reduce ? false : { y: '115%', rotate: 2.5 }}
                 animate={{ y: '0%', rotate: 0 }}
-                transition={{ delay: 1.3, duration: 0.95, ease: EASE }}
+                transition={{ delay: 0.18, duration: 0.95, ease: EASE }}
               >
                 Without the Chasing.
               </motion.span>
@@ -192,7 +88,7 @@ export default function FreeCall() {
             className="body lp-support"
             initial={reduce ? false : { opacity: 0, y: 24, filter: 'blur(8px)' }}
             animate={{ opacity: 1, y: 0, filter: 'blur(0px)' }}
-            transition={{ delay: 1.7, duration: 0.8, ease: EASE }}
+            transition={{ delay: 0.4, duration: 0.8, ease: EASE }}
           >
             We help psychiatric and mental health practices fill their calendars with qualified patients, using targeted ads and instant, automated follow-up. You focus on care. We keep the appointments coming.
           </motion.p>
@@ -203,9 +99,9 @@ export default function FreeCall() {
             initial={reduce ? false : { opacity: 0, y: 20, scale: 0.94 }}
             animate={{ opacity: 1, y: 0, scale: 1 }}
             transition={{
-              opacity: { delay: 1.95, duration: 0.5, ease: EASE },
-              y: { type: 'spring', stiffness: 90, damping: 14, delay: 1.95 },
-              scale: { type: 'spring', stiffness: 90, damping: 14, delay: 1.95 },
+              opacity: { delay: 0.55, duration: 0.5, ease: EASE },
+              y: { type: 'spring', stiffness: 90, damping: 14, delay: 0.55 },
+              scale: { type: 'spring', stiffness: 90, damping: 14, delay: 0.55 },
             }}
             whileTap={reduce ? undefined : { scale: 0.98 }}
           >
